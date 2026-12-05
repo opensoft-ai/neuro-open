@@ -10,7 +10,7 @@ const SAMPLE = app.makePath('database', 'samples', 'edf', 'S001R01.edf')
 test.group('exam files', (group) => {
   withDemo(group)
   group.teardown(() =>
-    rm(app.makePath('storage', 'edf', DEMO_CLINIC_ID, 'EX-2506'), { recursive: true, force: true })
+    rm(app.makePath('storage', 'edf', DEMO_CLINIC_ID, 'EX-2507'), { recursive: true, force: true })
   )
 
   test('signed-in users of the clinic download the EDF', async ({ client, assert }) => {
@@ -35,28 +35,28 @@ test.group('exam files', (group) => {
     const exam = await examOf('EX-2503')
     await db.table('exams').insert({
       clinic_id: exam.clinic_id,
-      code: 'EX-2506',
+      code: 'EX-2507',
       type: 'routine',
       priority: 'routine',
       status: 'pending',
       data: '{}',
     })
     const response = await client
-      .post('/api/exams/EX-2506/files')
+      .post('/api/exams/EX-2507/files')
       .loginAs(await userAs('reception'))
       .withCsrfToken()
       .file('file', SAMPLE)
     response.assertStatus(200)
-    response.assertBodyContains({ url: '/exams/EX-2506/files/S001R01.edf' })
-    const saved = await examOf('EX-2506')
-    assert.equal(saved.edf_path, `edf/${DEMO_CLINIC_ID}/EX-2506/S001R01.edf`)
+    response.assertBodyContains({ url: '/exams/EX-2507/files/S001R01.edf' })
+    const saved = await examOf('EX-2507')
+    assert.equal(saved.edf_path, `edf/${DEMO_CLINIC_ID}/EX-2507/S001R01.edf`)
     assert.equal(saved.data.channels, 64)
     assert.equal(saved.data.duration, '1 min')
     const log = await db.from('exam_log').where({ exam_id: saved.id, action: 'file_uploaded' })
     assert.lengthOf(log, 1)
 
     const broken = await client
-      .post('/api/exams/EX-2506/files')
+      .post('/api/exams/EX-2507/files')
       .loginAs(await userAs('reception'))
       .withCsrfToken()
       .accept('json')

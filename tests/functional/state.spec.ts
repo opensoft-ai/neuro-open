@@ -82,7 +82,7 @@ test.group('state api', (group) => {
   test('new exams are inserted once and linked to the patient', async ({ client, assert }) => {
     const state = await stateOf('reception')
     const code = state['neuroopen-next-code']
-    assert.equal(code, 'EX-2506')
+    assert.equal(code, 'EX-2507')
     const exam = {
       id: code,
       patient: 'Rodrigo Almeida',
@@ -105,7 +105,7 @@ test.group('state api', (group) => {
     assert.equal(rows[0].data.channels, 21)
     assert.isNotNull(rows[0].patient_id)
     const next = await stateOf('reception')
-    assert.equal(next['neuroopen-next-code'], 'EX-2507')
+    assert.equal(next['neuroopen-next-code'], 'EX-2508')
   })
 
   test('patients are upserted by record number', async ({ client, assert }) => {

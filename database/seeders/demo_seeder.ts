@@ -177,6 +177,29 @@ const ROUTINE_TUSS: [string, string] = [
 
 const EXAMS = [
   {
+    code: 'EX-2506',
+    mrn: 'P-20102',
+    type: 'routine',
+    priority: 'routine',
+    status: 'pending',
+    receivedMin: 45,
+    doctor: null,
+    data: {
+      device: 'Nihon Kohden',
+      questionnaire: true,
+      indication:
+        'Cefaleia recorrente com episódios de ausência. Registro feito; arquivo ainda não enviado.',
+      order: order(
+        ['Dra. Patrícia Gomes', 'CRM-SP 222222'],
+        ['G40.9', 'Epilepsia, não especificada'],
+        ROUTINE_TUSS,
+        'SulAmérica',
+        '0009988776',
+        '610045'
+      ),
+    },
+  },
+  {
     code: 'EX-2505',
     mrn: 'P-20103',
     type: 'prolonged',
@@ -413,7 +436,7 @@ export default class DemoSeeder extends BaseSeeder {
           priority: e.priority,
           status: e.status,
           doctor_id: e.doctor ? ids[e.doctor] : null,
-          edf_path: `${dir}/${e.edf}`,
+          edf_path: e.edf ? `${dir}/${e.edf}` : null,
           data: json({
             ...e.data,
             ...(e.annotations ? { edfAnnotations: `${dir}/${e.annotations}` } : {}),
@@ -435,14 +458,18 @@ export default class DemoSeeder extends BaseSeeder {
       const patient = PATIENTS.find((p) => p.mrn === e.mrn)!
       const entries = [
         log(e.receivedMin + 25, 'patricia', 'created', `${patient.name} · ${patient.mrn}`),
-        log(
-          e.receivedMin + 2,
-          'carlos',
-          'file_uploaded',
-          `${e.data.channels} canais · ${e.data.duration} · ${e.data.device}`
-        ),
         log(e.receivedMin, 'patricia', 'questionnaire'),
       ]
+      if (e.edf) {
+        entries.push(
+          log(
+            e.receivedMin + 2,
+            'carlos',
+            'file_uploaded',
+            `${e.data.channels} canais · ${e.data.duration} · ${e.data.device}`
+          )
+        )
+      }
       if (e.doctor) {
         const start =
           e.status === 'reported' ? (e.reportedMin ?? 60) + 40 : Math.round(e.receivedMin / 2)

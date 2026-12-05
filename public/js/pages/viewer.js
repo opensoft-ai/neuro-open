@@ -1523,7 +1523,7 @@ function montageOptions(cur) {
   const custom = Object.keys(MONTAGES).filter((k) => k.startsWith("c:"));
   return keys.map((m) => {
     const ok = !!MONTAGES[m];
-    return `<option value="${m}" ${m === cur ? "selected" : ""} ${ok ? "" : `disabled title="${esc(t("m_unavail"))}"`}>${t("m_" + m)}</option>`;
+    return `<option value="${m}" ${m === cur ? "selected" : ""} ${ok ? "" : "disabled"}>${t("m_" + m)}${ok ? "" : ` (${t("m_unavail")})`}</option>`;
   }).join("") + (custom.length ? `<optgroup label="${esc(t("me_mine"))}">${custom.map((k) =>
     `<option value="${esc(k)}" ${k === cur ? "selected" : ""}>${esc(MONTAGES[k].name || k)}</option>`).join("")}</optgroup>` : "");
 }

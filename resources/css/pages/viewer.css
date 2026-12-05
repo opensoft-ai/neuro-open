@@ -60,6 +60,7 @@
     @apply h-9 rounded-md border border-input bg-card pl-3 pr-8 text-sm shadow-xs outline-none
            appearance-none cursor-pointer focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25;
   }
+  .select option:disabled { @apply text-muted-foreground; }
   .textarea {
     @apply w-full rounded-md border border-input bg-card px-3 py-2 text-sm leading-relaxed shadow-xs outline-none
            placeholder:text-muted-foreground resize-y focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25;
