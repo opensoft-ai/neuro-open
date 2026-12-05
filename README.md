@@ -12,6 +12,8 @@ NeuroOpen covers the whole path of an EEG exam inside a clinic. Reception regist
 
 ![EEG viewer](public/images/gallery/viewer.png)
 
+<sub>All patients, physicians, clinics and documents shown in the screenshots are fictitious. The EEG traces come from public, de-identified PhysioNet datasets (see [Acknowledgments](#acknowledgments)).</sub>
+
 > [!IMPORTANT]
 > NeuroOpen is in **alpha** and is decision-support software under active development. It is **not a certified medical device**. Every report must be reviewed and signed by a qualified physician. Check your local rules before using it in clinical practice; in Brazil, for example, ANVISA RDC 657/2022.
 
@@ -56,6 +58,8 @@ NeuroOpen covers the whole path of an EEG exam inside a clinic. Reception regist
 | Worklist | Report | Dashboard |
 |---|---|---|
 | ![Worklist](public/images/gallery/worklist.png) | ![Signed report](public/images/gallery/report.png) | ![Dashboard](public/images/gallery/dashboard.png) |
+
+<sub>Demo data only. Every name, CPF, phone number and e-mail is fictitious.</sub>
 
 ## Tech stack
 
