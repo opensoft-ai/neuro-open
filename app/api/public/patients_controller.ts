@@ -27,6 +27,7 @@ export default class PatientsController {
         const existing = await trx
           .from('patients')
           .where('clinic_id', apiClient.clinicId)
+          .whereNull('deleted_at')
           .whereRaw("regexp_replace(cpf, '\\D', '', 'g') = ?", [cpf.replace(/\D/g, '')])
           .select('mrn')
           .first()

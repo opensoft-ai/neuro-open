@@ -10,6 +10,10 @@ export const logValidator = vine.create({
   detail: vine.string().maxLength(2000).optional(),
 })
 
+export const videoValidator = vine.create({
+  file: vine.file({ extnames: ['mp4', 'webm', 'mov', 'MP4', 'WEBM', 'MOV'], size: '1gb' }),
+})
+
 export const fileValidator = vine.create({
   kind: vine.enum(['edf', 'edfAnnotations']).optional(),
   file: vine.file({ extnames: ['edf', 'EDF'], size: '1gb' }),

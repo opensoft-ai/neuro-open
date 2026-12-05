@@ -58,7 +58,8 @@
   }
   /** Próximo prontuário livre (P-10483, P-10484…). */
   function nextMrn() {
-    const max = Math.max(10482, ...loadPatients().map((p) => +String(p.mrn).replace(/\D/g, "") || 0));
+    const reserved = +String(read("neuroopen-next-mrn", '""')).replace(/\D/g, "") - 1 || 0;
+    const max = Math.max(10482, reserved, ...loadPatients().map((p) => +String(p.mrn).replace(/\D/g, "") || 0));
     return `P-${max + 1}`;
   }
 
@@ -280,7 +281,20 @@
     { code: "40103200", label: "Eletroencefalograma prolongado (até 2 h)", types: ["prolonged"] },
     { code: "", label: "Vídeo-EEG (código conforme acordo com o convênio)", types: ["video"] },
   ];
-  const INSURANCES = ["Particular", "SUS", "Amil", "Bradesco Saúde", "SulAmérica", "Unimed", "Hapvida NotreDame", "Porto Saúde", "Cassi", "Outro"];
+  /** Aparelhos e convênios da clínica: exclusão sempre lógica (deletedAt), porque exames guardam o nome. */
+  const DEFAULT_CATALOGS = {
+    devices: ["Nihon Kohden", "Neurovirtual", "Neurosoft", "EMSA", "Neurotec", "Natus", "Micromed"],
+    insurances: ["SUS", "Amil", "Bradesco Saúde", "SulAmérica", "Unimed", "Hapvida NotreDame", "Porto Saúde", "Cassi"],
+  };
+  function loadCatalog(kind) {
+    const saved = read("neuroopen-catalogs", "{}")[kind];
+    return Array.isArray(saved) ? saved : DEFAULT_CATALOGS[kind].map((name, i) => ({ id: `${kind}-${i}`, name }));
+  }
+  function saveCatalog(kind, items) {
+    const all = read("neuroopen-catalogs", "{}");
+    for (const k of Object.keys(DEFAULT_CATALOGS)) all[k] = k === kind ? items : loadCatalog(k);
+    NeuroStore.setItem("neuroopen-catalogs", JSON.stringify(all));
+  }
   const REQUESTERS = [
     { name: "Dr. Marcos Vieira", crm: "CRM-SP 111111" },
     { name: "Dra. Patrícia Gomes", crm: "CRM-SP 222222" },
@@ -489,7 +503,7 @@
   window.NeuroData = { fmtDay, fmtShort, fmtFull, fmtAgo, fmtWhen, whenHtml, loadExams, history, pastExamsOf, loadPatients, savePatient, nextMrn,
     DEFAULT_TEMPLATES, DEFAULT_PHRASES, skeletonHtml, loadTemplates, saveTemplates, loadPhrases, savePhrases,
     UFS, loadClinic, saveClinic, DEFAULT_CLINIC, loadDoctor, saveDoctor, crmOf, credentialsOf, ROLES, loadUsers, saveUsers, isCoordinator, loadAssignments, assignExam, loadCritical, saveCritical, criticalOf, DEFAULT_SLA, loadSla, saveSla, slaOf,
-    CIDS, TUSS, INSURANCES, REQUESTERS, CONSENT_VERSION, demoOrder, orderOf,
+    CIDS, TUSS, loadCatalog, saveCatalog, REQUESTERS, CONSENT_VERSION, demoOrder, orderOf,
     codeOf, fakeHash, findReportByCode, lookupCode,
     LOG_ACTIONS, logAction, examLog,
     loadReviews, saveReviews, loadOpinions, saveOpinions, residentInfo, seniorDoctors };

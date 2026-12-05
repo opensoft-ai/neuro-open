@@ -27,10 +27,10 @@ const I18N = {
     prio_urgent: "Urgente", prio_routine: "Rotina",
     type_routine: "EEG de rotina", type_prolonged: "EEG prolongado", type_sleep: "EEG com sono", type_video: "Vídeo-EEG",
     act_pending: "Laudar", act_in_progress: "Continuar", act_reported: "Ver laudo", act_view: "Abrir",
-    menu_open: "Abrir no visualizador", menu_questionnaire: "Ver questionário", menu_download: "Baixar arquivo EDF",
+    menu_open: "Abrir no visualizador", menu_questionnaire: "Ver questionário", menu_download: "Baixar arquivo EDF", menu_attach: "Anexar arquivo EDF", attach_sending: "Enviando o EDF de {id}…", attach_done: "Arquivo EDF anexado a {id}.", attach_invalid: "Arquivo inválido. Envie um EDF ou EDF+.", attach_failed: "Não foi possível enviar o arquivo.",
     menu_make_urgent: "Marcar como urgente", menu_make_routine: "Marcar como rotina",
     unassigned: "Não atribuído", years: "anos", channels: "canais",
-    q_ok: "Questionário preenchido", q_missing: "Questionário pendente",
+    q_ok: "Questionário preenchido", edf_ok: "Arquivo EDF anexado: {name}", edf_missing: "Sem EDF", edf_missing_title: "Exame sem arquivo EDF anexado.", q_missing: "Questionário pendente",
     waiting: "há {t}",
     showing: "Mostrando {from}–{to} de {total} exames", showing_zero: "Nenhum exame",
     empty_title: "Nenhum exame encontrado", empty_desc: "Ajuste os filtros ou o termo de busca.",
@@ -76,10 +76,10 @@ const I18N = {
     prio_urgent: "Urgent", prio_routine: "Routine",
     type_routine: "Routine EEG", type_prolonged: "Prolonged EEG", type_sleep: "Sleep EEG", type_video: "Video-EEG",
     act_pending: "Report", act_in_progress: "Continue", act_reported: "View report", act_view: "Open",
-    menu_open: "Open in viewer", menu_questionnaire: "View questionnaire", menu_download: "Download EDF file",
+    menu_open: "Open in viewer", menu_questionnaire: "View questionnaire", menu_download: "Download EDF file", menu_attach: "Attach EDF file", attach_sending: "Uploading the EDF for {id}…", attach_done: "EDF file attached to {id}.", attach_invalid: "Invalid file. Upload an EDF or EDF+ file.", attach_failed: "Could not upload the file.",
     menu_make_urgent: "Mark as urgent", menu_make_routine: "Mark as routine",
     unassigned: "Unassigned", years: "y/o", channels: "channels",
-    q_ok: "Questionnaire completed", q_missing: "Questionnaire missing",
+    q_ok: "Questionnaire completed", edf_ok: "EDF file attached: {name}", edf_missing: "No EDF", edf_missing_title: "Exam without an EDF file attached.", q_missing: "Questionnaire missing",
     waiting: "{t} ago",
     showing: "Showing {from}–{to} of {total} exams", showing_zero: "No exams",
     empty_title: "No exams found", empty_desc: "Adjust the filters or the search term.",
@@ -314,8 +314,11 @@ function rowHtml(e) {
           <span title="${t(e.questionnaire ? "q_ok" : "q_missing")}" class="${e.questionnaire ? "text-emerald-500" : "text-amber-500"}">
             <i data-lucide="${e.questionnaire ? "clipboard-check" : "clipboard-x"}" class="h-3.5 w-3.5"></i>
           </span>
+          ${e.edf
+            ? `<span title="${esc(t("edf_ok", { name: decodeURIComponent(e.edf.split("/").pop()) }))}" class="text-emerald-500" data-edf="ok"><i data-lucide="audio-waveform" class="h-3.5 w-3.5"></i></span>`
+            : `<span title="${t("edf_missing_title")}" class="badge border-amber-200 bg-amber-50 px-1.5 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300" data-edf="missing"><i data-lucide="file-x" class="h-3 w-3"></i>${t("edf_missing")}</span>`}
         </div>
-        <p class="mt-0.5 whitespace-nowrap pl-6 text-xs text-muted-foreground">${e.duration} · ${e.channels} ${t("channels")}</p>
+        <p class="mt-0.5 whitespace-nowrap pl-6 text-xs text-muted-foreground">${e.edf ? `${esc(e.duration)} · ${e.channels} ${t("channels")}` : "—"}</p>
         <p class="max-w-[190px] truncate pl-6 text-xs text-muted-foreground" title="${esc(e.device || "")}">${esc(e.device || "—")}</p>
       </td>
       <td class="px-4 py-3">
@@ -502,7 +505,7 @@ function openMenu(btn, id) {
   menu.innerHTML =
     item("open", "monitor", t("menu_open")) +
     item("questionnaire", "clipboard-list", t("menu_questionnaire")) +
-    item("download", "download", t("menu_download")) +
+    (e.edf ? item("download", "download", t("menu_download")) : canRegister() ? item("attach", "file-up", t("menu_attach")) : "") +
     (canSeeLog() ? item("log", "scroll-text", t("menu_log")) : "") +
     (canTake(e) ? item("take", "hand", t("menu_take")) : "") +
     (canAssign(e) ? item("assign", "arrow-left-right", t("menu_assign")) : "") +
@@ -530,6 +533,27 @@ const isOpen = (e) => e.status === "pending" || e.status === "in_progress";
 // permissões do perfil (data.js ROLES): a recepção não vê o log do exame
 const roleOf = () => ({ doctor: "doctor", technician: "technician" })[window.NeuroSession?.user()?.profile] || "reception";
 const canSeeLog = () => NeuroData.ROLES[roleOf()].perms.includes("log");
+const canRegister = () => !window.NeuroSession?.user()?.resident && NeuroData.ROLES[roleOf()].perms.includes("exams");
+function attachEdf(e) {
+  const input = Object.assign(document.createElement("input"), { type: "file", accept: ".edf,.EDF" });
+  input.addEventListener("change", async () => {
+    const file = input.files[0];
+    if (!file) return;
+    toast(t("attach_sending", { id: e.id }), "file-up");
+    const body = new FormData();
+    body.append("file", file);
+    const res = await fetch(`/api/exams/${encodeURIComponent(e.id)}/files`, {
+      method: "POST", body,
+      headers: { Accept: "application/json", "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').content },
+    });
+    if (!res.ok) { toast(t(res.status === 422 ? "attach_invalid" : "attach_failed"), "circle-alert"); return; }
+    const { url, channels, duration } = await res.json();
+    Object.assign(e, { edf: url, channels, duration });
+    render();
+    toast(t("attach_done", { id: e.id }), "file-check");
+  });
+  input.click();
+}
 // coordenador redistribui qualquer exame em aberto; médico (não residente) assume exame sem dono
 const canAssign = (e) => isOpen(e) && NeuroData.isCoordinator(myName());
 const canTake = (e) => isOpen(e) && isDoctor() && !window.NeuroSession?.user()?.resident && !e.doctor;
@@ -669,8 +693,13 @@ document.addEventListener("click", (ev) => {
       openExam(e);
     } else if (action === "delete") {
       openDelete(e);
+    } else if (action === "attach") {
+      attachEdf(e);
+    } else if (action === "download") {
+      const a = Object.assign(document.createElement("a"), { href: e.edf, download: "" });
+      a.click();
     } else {
-      toast(t("toast_generic", { action: t("menu_" + action), name: e.patient }), action === "download" ? "download" : "clipboard-list");
+      toast(t("toast_generic", { action: t("menu_" + action), name: e.patient }), "clipboard-list");
     }
     return;
   }

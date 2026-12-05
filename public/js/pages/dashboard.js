@@ -12,7 +12,7 @@ const I18N = {
     stat_done: "Laudados hoje", stat_done_sub: "Últimas 24 horas",
     daily_title: "Exames recebidos", daily_total: "{n} exames · média de {avg}/dia",
     today: "Hoje", exams_n: "{n} exames", exam_1: "1 exame",
-    type_title: "Por tipo de exame", period: "Últimos {n} dias",
+    type_title: "Por tipo de exame", period: "Últimos {n} dias", period_range: "{from} a {to}", fl_custom: "Personalizado", fl_from: "De", fl_to: "Até", fl_range_error: "Escolha as duas datas, com o início antes do fim, nos últimos 90 dias.",
     fl_btn: "Filtros", fl_title: "Filtros", fl_period: "Período", fl_days: "{n} dias", fl_priority: "Prioridade", fl_urgent: "Urgente", fl_routine: "Rotina",
     fl_type: "Tipo de exame", fl_type_all: "Todos os tipos", fl_reset: "Limpar filtros", fl_apply: "Aplicar", close: "Fechar",
     fl_hint: "O período vale para gráficos, prazo e produtividade. Tipo e prioridade valem também para a fila atual.",
@@ -25,7 +25,7 @@ const I18N = {
     years: "anos", waiting: "há {t}", unassigned: "Não atribuído",
     sla_title: "Prazo do laudo", sla_edit: "Prazos", sla_rate: "dos laudos saíram no prazo", sla_of: "{a} de {b} laudos",
     prio_urgent: "Urgentes", prio_routine: "Rotina", sla_table: "Prazo por tipo", sla_cell: "{r} · urgente {u}",
-    prod_title: "Produtividade por médico", prod_sub: "Laudos assinados nos últimos {n} dias e fila atual",
+    prod_title: "Produtividade por médico", prod_sub: "Laudos assinados e fila atual · {period}",
     col_doctor: "Médico", col_reports: "Laudos", col_per_day: "{n}/dia útil", col_avg: "Tempo médio", col_median: "mediana {t}",
     col_sla: "No prazo", col_open: "Em aberto", col_late: "{n} atrasado(s)", col_risk: "{n} perto do prazo",
     risk_title: "Prazo vencendo", risk_sub: "Exames em aberto perto ou além do prazo", risk_empty: "Nenhum exame perto do prazo.",
@@ -45,7 +45,7 @@ const I18N = {
     stat_done: "Reported today", stat_done_sub: "Last 24 hours",
     daily_title: "Exams received", daily_total: "{n} exams · {avg}/day on average",
     today: "Today", exams_n: "{n} exams", exam_1: "1 exam",
-    type_title: "By exam type", period: "Last {n} days",
+    type_title: "By exam type", period: "Last {n} days", period_range: "{from} to {to}", fl_custom: "Custom", fl_from: "From", fl_to: "To", fl_range_error: "Pick both dates, start before end, within the last 90 days.",
     fl_btn: "Filters", fl_title: "Filters", fl_period: "Period", fl_days: "{n} days", fl_priority: "Priority", fl_urgent: "Urgent", fl_routine: "Routine",
     fl_type: "Exam type", fl_type_all: "All types", fl_reset: "Clear filters", fl_apply: "Apply", close: "Close",
     fl_hint: "The period applies to charts, deadlines and productivity. Type and priority also apply to the current queue.",
@@ -58,7 +58,7 @@ const I18N = {
     years: "y/o", waiting: "{t} ago", unassigned: "Unassigned",
     sla_title: "Report deadline", sla_edit: "Deadlines", sla_rate: "of reports were on time", sla_of: "{a} of {b} reports",
     prio_urgent: "Urgent", prio_routine: "Routine", sla_table: "Deadline by type", sla_cell: "{r} · urgent {u}",
-    prod_title: "Productivity by physician", prod_sub: "Reports signed in the last {n} days and current queue",
+    prod_title: "Productivity by physician", prod_sub: "Reports signed and current queue · {period}",
     col_doctor: "Physician", col_reports: "Reports", col_per_day: "{n}/workday", col_avg: "Average time", col_median: "median {t}",
     col_sla: "On time", col_open: "Open", col_late: "{n} overdue", col_risk: "{n} near deadline",
     risk_title: "Deadlines due", risk_sub: "Open exams near or past the deadline", risk_empty: "No exams near the deadline.",
@@ -77,7 +77,9 @@ const minSinceMidnight = Math.floor((NOW - TODAY.getTime()) / 60000);
 const TYPES = ["routine", "prolonged", "sleep", "video"];
 const TYPE_ICON = { routine: "activity", prolonged: "timer", sleep: "moon", video: "video" };
 
-const DEFAULT_FILTERS = { days: 30, type: "", priority: "" };
+const DAY = 86400000;
+const HISTORY_DAYS = 90;
+const DEFAULT_FILTERS = { days: 30, from: "", to: "", type: "", priority: "" };
 const state = { lang: NeuroStore.getItem("neuroopen-lang") || "pt", f: { ...DEFAULT_FILTERS } };
 const $ = (s) => document.querySelector(s);
 const t = (key, vars = {}) => (I18N[state.lang][key] ?? key).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? "");
@@ -86,10 +88,17 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 const initials = (name) => name.split(" ").filter(Boolean).map((p) => p[0]).slice(0, 2).join("").toUpperCase();
 const matches = (e) => (!state.f.type || e.type === state.f.type) && (!state.f.priority || e.priority === state.f.priority);
 const queue = () => exams.filter(matches);
-const queueInPeriod = () => queue().filter((e) => e.receivedMin < state.f.days * 1440);
-const pastInPeriod = () => {
-  const start = TODAY.getTime() - (state.f.days - 1) * 86400000;
-  return past.filter((p) => matches(p) && p.day >= start);
+const isoDay = (ms) => { const d = new Date(ms); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("-"); };
+const parseDay = (iso) => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d).getTime(); };
+const rangeOf = (f) => (f.days ? { start: TODAY.getTime() - (f.days - 1) * DAY, end: TODAY.getTime() } : { start: parseDay(f.from), end: parseDay(f.to) });
+const inPeriod = (ms) => { const { start, end } = rangeOf(state.f); return ms >= start && ms < end + DAY; };
+const queueInPeriod = () => queue().filter((e) => inPeriod(e.receivedAt));
+const pastInPeriod = () => past.filter((p) => matches(p) && inPeriod(p.day));
+const periodText = () => {
+  if (state.f.days) return t("period", { n: state.f.days });
+  const fmt = new Intl.DateTimeFormat(locale(), { day: "2-digit", month: "2-digit" });
+  const { start, end } = rangeOf(state.f);
+  return t("period_range", { from: fmt.format(start), to: fmt.format(end) });
 };
 const nExams = (n) => (n === 1 ? t("exam_1") : t("exams_n", { n }));
 
@@ -114,8 +123,8 @@ function renderStatic() {
     b.className = "lang-btn rounded px-2.5 py-1 transition-colors " +
       (b.dataset.lang === state.lang ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground");
   });
-  document.querySelectorAll("[data-period]").forEach((el) => (el.textContent = t("period", { n: state.f.days })));
-  $("#prod-sub").textContent = t("prod_sub", { n: state.f.days });
+  document.querySelectorAll("[data-period]").forEach((el) => (el.textContent = periodText()));
+  $("#prod-sub").textContent = t("prod_sub", { period: periodText() });
   $("#subtitle").textContent = t("subtitle", {
     date: new Intl.DateTimeFormat(locale(), { weekday: "long", day: "numeric", month: "long" }).format(new Date()),
   });
@@ -153,12 +162,13 @@ let dailyData = [];
 function computeDaily() {
   const days = [];
   const list = queue(), history = pastInPeriod();
-  for (let d = state.f.days - 1; d >= 0; d--) {
-    const day = new Date(TODAY); day.setDate(day.getDate() - d);
-    const n = d === 0
+  const { start, end } = rangeOf(state.f);
+  for (const day = new Date(start); day.getTime() <= end; day.setDate(day.getDate() + 1)) {
+    const today = day.getTime() === TODAY.getTime();
+    const n = today
       ? list.filter((e) => e.receivedMin <= minSinceMidnight).length
       : history.filter((p) => p.day === day.getTime()).length;
-    days.push({ date: day, n, today: d === 0 });
+    days.push({ date: new Date(day), n, today });
   }
   return days;
 }
@@ -378,26 +388,48 @@ const filterCount = () => [state.f.days !== DEFAULT_FILTERS.days, state.f.type, 
 
 function renderFilters() {
   document.querySelectorAll("[data-fl-days]").forEach((b) => {
-    b.textContent = t("fl_days", { n: b.dataset.flDays });
+    b.textContent = +b.dataset.flDays ? t("fl_days", { n: b.dataset.flDays }) : t("fl_custom");
     b.dataset.on = String(+b.dataset.flDays === draft.days);
   });
   document.querySelectorAll("[data-fl-prio]").forEach((b) => (b.dataset.on = String(b.dataset.flPrio === draft.priority)));
   $("#fl-type").innerHTML = ['<option value="">' + t("fl_type_all") + "</option>", ...TYPES.map((k) => `<option value="${k}">${t("type_" + k)}</option>`)].join("");
   $("#fl-type").value = draft.type;
+  $("#fl-range").classList.toggle("hidden", draft.days !== 0); $("#fl-range").classList.toggle("grid", draft.days === 0);
+  $("#fl-from").value = draft.from; $("#fl-to").value = draft.to;
+  $("#fl-range-error").classList.add("hidden");
+}
+function validRange(f) {
+  if (f.days) return true;
+  if (!f.from || !f.to) return false;
+  const start = parseDay(f.from), end = parseDay(f.to);
+  return start <= end && start >= TODAY.getTime() - (HISTORY_DAYS - 1) * DAY && end <= TODAY.getTime();
 }
 function openFilters() { draft = { ...state.f }; renderFilters(); flModal.classList.replace("hidden", "flex"); }
 const closeFilters = () => flModal.classList.replace("flex", "hidden");
 
 $("#fl-open").addEventListener("click", openFilters);
 $("#fl-type").addEventListener("change", (ev) => (draft.type = ev.target.value));
+$("#fl-from").addEventListener("change", (ev) => (draft.from = ev.target.value));
+$("#fl-to").addEventListener("change", (ev) => (draft.to = ev.target.value));
+$("#fl-from").min = $("#fl-to").min = isoDay(TODAY.getTime() - (HISTORY_DAYS - 1) * DAY);
+$("#fl-from").max = $("#fl-to").max = isoDay(TODAY.getTime());
 flModal.addEventListener("click", (ev) => {
   if (ev.target === flModal || ev.target.closest("[data-fl-close]")) return closeFilters();
   const days = ev.target.closest("[data-fl-days]");
-  if (days) { draft.days = +days.dataset.flDays; renderFilters(); return; }
+  if (days) {
+    if (!+days.dataset.flDays && draft.days) {
+      const { start, end } = rangeOf(draft);
+      Object.assign(draft, { from: isoDay(start), to: isoDay(end) });
+    }
+    draft.days = +days.dataset.flDays; renderFilters(); return;
+  }
   const prio = ev.target.closest("[data-fl-prio]");
   if (prio) { draft.priority = draft.priority === prio.dataset.flPrio ? "" : prio.dataset.flPrio; renderFilters(); return; }
   if (ev.target.closest("#fl-reset")) { draft = { ...DEFAULT_FILTERS }; renderFilters(); return; }
-  if (ev.target.closest("#fl-apply")) { state.f = { ...draft }; closeFilters(); renderAll(); }
+  if (ev.target.closest("#fl-apply")) {
+    if (!validRange(draft)) return $("#fl-range-error").classList.remove("hidden");
+    state.f = { ...draft }; closeFilters(); renderAll();
+  }
 });
 document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && flModal.classList.contains("flex")) closeFilters(); });
 

@@ -37,8 +37,15 @@
     USERS: Object.fromEntries(team.map((u) => [u.name, u])),
   };
 
+  const AI_OFF = {
+    pt: "Assistente IA desativado: o servidor não tem uma chave de API de IA configurada. Peça ao administrador para configurar a chave no .env.",
+    en: "AI assistant is off: the server has no AI API key configured. Ask the administrator to set the key in .env.",
+  };
+  const aiLinks = () => document.querySelectorAll('a[href="/assistant"]');
+
   function apply() {
     const lang = localStorage.getItem("neuroopen-lang") || "pt";
+    if (!me.ai) aiLinks().forEach((a) => { a.classList.add("opacity-50", "grayscale", "cursor-not-allowed"); a.setAttribute("aria-disabled", "true"); });
     document.querySelectorAll("[data-user-name]").forEach((el) => (el.textContent = user.name));
     document.querySelectorAll("[data-user-role]").forEach((el) => (el.textContent = user.role[lang]));
     document.querySelectorAll("[data-user-initials]").forEach((el) =>
@@ -50,6 +57,11 @@
   }
   document.addEventListener("click", (e) => {
     if (e.target.closest("[data-logout]")) { e.preventDefault(); logout(); }
+    if (!me.ai && e.target.closest('a[href="/assistant"]')) {
+      e.preventDefault();
+      const msg = AI_OFF[localStorage.getItem("neuroopen-lang") === "en" ? "en" : "pt"];
+      if (typeof window.toast === "function") window.toast(msg, "circle-alert"); else alert(msg);
+    }
     if (e.target.closest("[data-lang]")) setTimeout(apply);
   });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", apply); else apply();

@@ -43,11 +43,14 @@ const WRITE_PERMISSION: Record<string, Permission | 'any' | 'doctor'> = {
   'neuroopen-users': 'manageUsers',
   'neuroopen-clinic': 'editClinic',
   'neuroopen-sla': 'setDeadlines',
+  'neuroopen-catalogs': 'registerExams',
   'neuroopen-doctors': 'doctor',
   'annotations': 'markEvents',
   'exam-data': 'openTrace',
   'user-setting': 'any',
 }
+
+const CATALOGS = ['devices', 'insurances'] as const
 
 export class StateError extends Exception {
   constructor(message: string, status: number) {
@@ -188,6 +191,7 @@ export default class StateService {
       ...(e.data.edfAnnotations
         ? { edfAnnotations: `/exams/${e.code}/files/${e.data.edfAnnotations.split('/').pop()}` }
         : {}),
+      ...(e.data.video ? { video: `/exams/${e.code}/files/${e.data.video.split('/').pop()}` } : {}),
     }))
 
     const deleted = Object.fromEntries(
@@ -199,6 +203,7 @@ export default class StateService {
     const patients: Row[] = await db
       .from('patients')
       .where('clinic_id', this.clinicId)
+      .whereNull('deleted_at')
       .orderBy('created_at', 'desc')
 
     const byExam = async (table: string) =>
@@ -287,8 +292,14 @@ export default class StateService {
       .where('clinic_id', this.clinicId)
       .select(db.raw("max(nullif(regexp_replace(code, '[^0-9]', '', 'g'), '')::int) as max"))
 
+    const [{ max: maxMrn }] = await db
+      .from('patients')
+      .where('clinic_id', this.clinicId)
+      .select(db.raw("max(nullif(regexp_replace(mrn, '[^0-9]', '', 'g'), '')::int) as max"))
+
     const state: Record<string, Json> = {
       'neuroopen-next-code': `EX-${Math.max(2412, Number(max ?? 0)) + 1}`,
+      'neuroopen-next-mrn': `P-${Math.max(10482, Number(maxMrn ?? 0)) + 1}`,
       'neuroopen-exams-extra': exams,
       'neuroopen-exams-deleted': deleted,
       'neuroopen-patients-extra': patients.map((p) => ({
@@ -301,6 +312,7 @@ export default class StateService {
         phone: p.phone ?? '',
         ...(p.guardian ? { guardian: p.guardian } : {}),
         ...(p.consent ? { consent: p.consent } : {}),
+        ...(p.consent_file ? { consentFile: true } : {}),
       })),
       'neuroopen-consents': {},
       'neuroopen-assignments': {},
@@ -312,6 +324,7 @@ export default class StateService {
       'neuroopen-comments': comments,
       'neuroopen-clinic': { ...clinic.settings, name: clinic.name },
       'neuroopen-sla': clinic.sla,
+      'neuroopen-catalogs': clinic.catalogs,
       'neuroopen-users': users.rows.map((u) => ({
         id: u.id,
         name: u.full_name,
@@ -399,7 +412,12 @@ export default class StateService {
     return { ...entry, at: entry.at.getTime() }
   }
 
-  async attachFile(code: string, path: string, field: 'edf' | 'edfAnnotations') {
+  async attachFile(
+    code: string,
+    path: string,
+    field: 'edf' | 'edfAnnotations' | 'video',
+    extra: Record<string, unknown> = {}
+  ) {
     const exam: Row | null = await db
       .from('exams')
       .where({ clinic_id: this.clinicId, code })
@@ -407,8 +425,8 @@ export default class StateService {
     if (!exam) throw new StateError(`Unknown exam ${code}`, 404)
     const update =
       field === 'edf'
-        ? { edf_path: path }
-        : { data: JSON.stringify({ ...exam.data, edfAnnotations: path }) }
+        ? { edf_path: path, data: JSON.stringify({ ...exam.data, ...extra }) }
+        : { data: JSON.stringify({ ...exam.data, [field]: path }) }
     await db.from('exams').where('id', exam.id).update(update)
     return exam.id as string
   }
@@ -527,6 +545,8 @@ export default class StateService {
             .update({ sla: JSON.stringify(value) })
         case 'neuroopen-doctors':
           return this.saveDoctors(trx, value, users)
+        case 'neuroopen-catalogs':
+          return this.saveCatalogs(trx, value)
       }
     })
   }
@@ -571,7 +591,11 @@ export default class StateService {
     for (const exam of list) {
       if (ids.has(exam.id)) continue
       const patient: Row | null = exam.mrn
-        ? await trx.from('patients').where({ clinic_id: this.clinicId, mrn: exam.mrn }).first()
+        ? await trx
+            .from('patients')
+            .where({ clinic_id: this.clinicId, mrn: exam.mrn })
+            .whereNull('deleted_at')
+            .first()
         : null
       const {
         id,
@@ -631,6 +655,7 @@ export default class StateService {
   private async savePatients(trx: TransactionClientContract, list: Json[]) {
     for (const p of list) {
       const { name, birth, sex, mrn, doc, phone, guardian, consent, ...data } = p
+      delete data.consentFile
       const row = {
         name,
         birth_date: birth || null,
@@ -642,9 +667,36 @@ export default class StateService {
         data: JSON.stringify(data),
       }
       const existing = await trx.from('patients').where({ clinic_id: this.clinicId, mrn }).first()
+      if (existing?.deleted_at) continue
       if (existing) await trx.from('patients').where('id', existing.id).update(row)
       else await trx.table('patients').insert({ ...row, clinic_id: this.clinicId, mrn })
     }
+  }
+
+  private async saveCatalogs(trx: TransactionClientContract, value: Json) {
+    const clinic = await trx.from('clinics').where('id', this.clinicId).forUpdate().firstOrFail()
+    const catalogs: Record<string, Json[]> = {}
+    for (const kind of CATALOGS) {
+      const items: Json[] = (Array.isArray(value?.[kind]) ? value[kind] : [])
+        .filter(
+          (i: Json) =>
+            /^[\w-]{1,40}$/.test(String(i?.id)) && typeof i.name === 'string' && i.name.trim()
+        )
+        .map((i: Json) => ({
+          id: i.id,
+          name: i.name.trim().replace(/\s+/g, ' ').slice(0, 80),
+          ...(i.deletedAt ? { deletedAt: Number(i.deletedAt) || Date.now() } : {}),
+        }))
+      const sent = new Set(items.map((i) => i.id))
+      for (const old of clinic.catalogs?.[kind] ?? []) {
+        if (!sent.has(old.id)) items.push({ ...old, deletedAt: old.deletedAt ?? Date.now() })
+      }
+      catalogs[kind] = items
+    }
+    await trx
+      .from('clinics')
+      .where('id', this.clinicId)
+      .update({ catalogs: JSON.stringify(catalogs) })
   }
 
   private async saveConsents(trx: TransactionClientContract, map: Record<string, Json>) {
@@ -652,6 +704,7 @@ export default class StateService {
       await trx
         .from('patients')
         .where({ clinic_id: this.clinicId, mrn })
+        .whereNull('deleted_at')
         .update({ consent: consent ? JSON.stringify(consent) : null })
     }
   }

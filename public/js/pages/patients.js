@@ -24,6 +24,11 @@ const I18N = {
     cep_loading: "Buscando endereço…", cep_not_found: "CEP não encontrado. Preencha o endereço manualmente.",
     e_cns: "CNS inválido.", e_email: "E-mail inválido.", np_birth: "Data de nascimento", np_sex: "Sexo",
     optional: "(opcional)", cancel: "Cancelar",
+    pd_btn: "Excluir paciente", pd_title: "Excluir paciente", pd_confirm: "Excluir",
+    pd_text: "O cadastro sai das listas e da busca, mas fica guardado no banco para auditoria, com o motivo, quem excluiu e quando.",
+    pd_reason: "Motivo", pd_reason_ph: "Ex.: cadastro duplicado", e_pd_reason: "Informe o motivo (mínimo 3 caracteres).",
+    pd_has_exams: "Paciente com exames não pode ser excluído. Exclua os exames na worklist antes.",
+    e_pd_failed: "Não foi possível excluir o paciente ({status}).", toast_deleted: "Paciente {name} excluído.",
     np_guardian_ph: "Nome do responsável", np_guardian_hint: "Obrigatório para menores de 18 anos.",
     e_name: "Informe nome e sobrenome.", e_birth: "Informe a data de nascimento.", e_birth_future: "A data não pode ser no futuro.",
     e_sex: "Selecione o sexo.", e_doc: "CPF inválido.", e_doc_dup: "Já existe um paciente com este CPF.",
@@ -50,6 +55,10 @@ const I18N = {
     consent_research_yes: "Autoriza uso anonimizado em ensino e pesquisa.", consent_research_no: "Não autoriza uso em ensino e pesquisa.",
     consent_pending_hint: "Este paciente ainda não tem o termo de consentimento registrado.",
     e_consent: "O aceite do termo é obrigatório.",
+    consent_file: "Termo assinado (opcional)", consent_file_pick: "Anexar arquivo · PDF, JPG ou PNG até 10 MB",
+    consent_file_view: "Ver termo assinado", consent_file_attach: "Anexar termo assinado",
+    e_consent_file: "Use um PDF, JPG ou PNG de até 10 MB.", e_consent_upload: "O consentimento foi salvo, mas o envio do arquivo falhou. Tente anexar de novo pela ficha do paciente.",
+    toast_consent_file: "Termo assinado anexado.",
     cm_title: "Registrar consentimento LGPD", cm_save: "Salvar consentimento", cm_guardian: "Responsável legal",
     toast_consent: "Consentimento de {name} registrado.",
     terms_title: "Termo de consentimento para tratamento de dados pessoais",
@@ -91,6 +100,11 @@ const I18N = {
     cep_loading: "Looking up address…", cep_not_found: "Postal code not found. Fill in the address manually.",
     e_cns: "Invalid CNS.", e_email: "Invalid email.", np_birth: "Date of birth", np_sex: "Sex",
     optional: "(optional)", cancel: "Cancel",
+    pd_btn: "Delete patient", pd_title: "Delete patient", pd_confirm: "Delete",
+    pd_text: "The record leaves the lists and search, but stays in the database for auditing, with the reason, who deleted it and when.",
+    pd_reason: "Reason", pd_reason_ph: "E.g. duplicate record", e_pd_reason: "Enter the reason (at least 3 characters).",
+    pd_has_exams: "A patient with exams cannot be deleted. Delete the exams in the worklist first.",
+    e_pd_failed: "Could not delete the patient ({status}).", toast_deleted: "Patient {name} deleted.",
     np_guardian_ph: "Guardian's name", np_guardian_hint: "Required for patients under 18.",
     e_name: "Enter first and last name.", e_birth: "Enter the date of birth.", e_birth_future: "The date cannot be in the future.",
     e_sex: "Select the sex.", e_doc: "Invalid national ID.", e_doc_dup: "A patient with this ID already exists.",
@@ -117,6 +131,10 @@ const I18N = {
     consent_research_yes: "Allows anonymized use for teaching and research.", consent_research_no: "Does not allow use for teaching and research.",
     consent_pending_hint: "This patient has no consent form on record yet.",
     e_consent: "Accepting the terms is required.",
+    consent_file: "Signed form (optional)", consent_file_pick: "Attach file · PDF, JPG or PNG up to 10 MB",
+    consent_file_view: "View signed form", consent_file_attach: "Attach signed form",
+    e_consent_file: "Use a PDF, JPG or PNG up to 10 MB.", e_consent_upload: "The consent was saved, but the file upload failed. Try attaching it again from the patient record.",
+    toast_consent_file: "Signed form attached.",
     cm_title: "Record LGPD consent", cm_save: "Save consent", cm_guardian: "Legal guardian",
     toast_consent: "Consent recorded for {name}.",
     terms_title: "Consent form for the processing of personal data",
@@ -189,6 +207,20 @@ function consentBadge(c, withDate = false) {
   return `<span class="badge border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300" title="${when}"><i data-lucide="shield-check" class="h-3 w-3"></i>${t("consent_ok")}${withDate ? " · " + when : ""}</span>`;
 }
 
+const CONSENT_ACCEPT = ".pdf,.jpg,.jpeg,.png";
+const consentFileOk = (f) => !f || (/.(pdf|jpe?g|png)$/i.test(f.name) && f.size <= 10 * 1024 * 1024);
+const consentFileUrl = (mrn) => `/patients/${encodeURIComponent(mrn)}/consent-file`;
+async function uploadConsentFile(p, file) {
+  const body = new FormData();
+  body.append("file", file);
+  const res = await fetch(`/api/patients/${encodeURIComponent(p.mrn)}/consent-file`, {
+    method: "POST", body, headers: { "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').content, Accept: "application/json" },
+  });
+  if (res.ok) p.consentFile = true;
+  return res.ok;
+}
+const showFileName = (pre) => { const f = $(`#${pre}-file`).files[0]; $(`#${pre}-file-name`).textContent = f ? f.name : t("consent_file_pick"); };
+
 /* Campos do consentimento (usados no cadastro e no modal "Registrar consentimento") */
 const consentFieldsHtml = (pre, errKey) => `
   <div class="space-y-4">
@@ -215,6 +247,14 @@ const consentFieldsHtml = (pre, errKey) => `
         <button type="button" class="np-seg" data-channel="digital" data-i18n="channel_digital"></button>
         <button type="button" class="np-seg" data-channel="printed" data-i18n="channel_printed"></button>
       </div>
+    </div>
+    <div>
+      <span class="np-label" data-i18n="consent_file"></span>
+      <label class="flex cursor-pointer items-center gap-2 rounded-md border border-dashed border-border px-3 py-2.5 text-sm text-muted-foreground hover:bg-accent">
+        <i data-lucide="paperclip" class="h-4 w-4 shrink-0"></i><span id="${pre}-file-name" class="truncate"></span>
+        <input id="${pre}-file" type="file" accept="${CONSENT_ACCEPT}" class="sr-only" data-consent-file />
+      </label>
+      <p class="np-err hidden" data-err="${pre === "cm" ? "cm_file" : "consent_file"}"></p>
     </div>
   </div>`;
 $("#np-consent-fields").innerHTML = consentFieldsHtml("np", "consent");
@@ -315,6 +355,9 @@ function renderSheet() {
          <div class="flex flex-wrap items-center gap-2">${consentBadge(c, true)}</div>
          <p class="mt-1.5 text-xs text-muted-foreground">${esc(t("consent_details", { v: c.version, channel: t("channel_" + c.channel), by: c.signedBy }))}</p>
          <p class="text-xs text-muted-foreground">${t(c.research ? "consent_research_yes" : "consent_research_no")}</p>
+         ${p.consentFile
+           ? `<a class="btn btn-ghost btn-sm mt-1 -ml-2 text-primary" href="${consentFileUrl(p.mrn)}" target="_blank" rel="noopener"><i data-lucide="file-check" class="h-3.5 w-3.5"></i>${t("consent_file_view")}</a>`
+           : `<label class="btn btn-ghost btn-sm mt-1 -ml-2 cursor-pointer text-primary"><i data-lucide="paperclip" class="h-3.5 w-3.5"></i>${t("consent_file_attach")}<input type="file" accept="${CONSENT_ACCEPT}" class="sr-only" data-sheet-consent-file /></label>`}
        </div>`
     : `<div class="flex flex-col gap-3 rounded-lg border border-amber-200 bg-amber-50/60 px-4 py-3 sm:flex-row sm:items-center sm:justify-between dark:border-amber-500/30 dark:bg-amber-500/5">
          <div class="min-w-0">${consentBadge(c)}<p class="mt-1.5 text-xs text-muted-foreground">${t("consent_pending_hint")}</p></div>
@@ -336,8 +379,45 @@ function renderSheet() {
     </button>`).join("")
     : `<p class="px-4 py-8 text-center text-sm text-muted-foreground">${t("no_exams")}</p>`;
   $("#sheet-new").href = `/exams/new?patient=${encodeURIComponent(p.mrn)}`;
+  const registered = p.birth !== null;
+  $("#sheet-delete-wrap").classList.toggle("hidden", !(registered && NeuroSession.user()?.coordinator));
+  $("#sheet-delete").disabled = p.exams.length > 0;
+  $("#sheet-delete-wrap").title = p.exams.length ? t("pd_has_exams") : "";
   lucide.createIcons();
 }
+
+/* ========================= Excluir paciente (exclusão lógica) ========================= */
+function pdError(msg) {
+  const el = document.querySelector('[data-err="pd_reason"]');
+  el.textContent = msg || ""; el.classList.toggle("hidden", !msg);
+  $("#pd-reason").dataset.invalid = !!msg;
+}
+function openDeletePatient() {
+  $("#pd-sub").textContent = `${current.social || current.name} · ${current.mrn}`;
+  $("#pd-reason").value = ""; pdError("");
+  $("#pd").classList.replace("hidden", "flex");
+  $("#pd-reason").focus();
+}
+const closeDeletePatient = () => $("#pd").classList.replace("flex", "hidden");
+async function deletePatient() {
+  const reason = $("#pd-reason").value.trim();
+  if (reason.length < 3) { pdError(t("e_pd_reason")); $("#pd-reason").focus(); return; }
+  const p = current;
+  const res = await fetch(`/api/patients/${encodeURIComponent(p.mrn)}`, {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json", Accept: "application/json", "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').content },
+    body: JSON.stringify({ reason }),
+  });
+  if (!res.ok) { pdError(res.status === 409 ? t("pd_has_exams") : t("e_pd_failed", { status: res.status })); return; }
+  patients.splice(patients.indexOf(p), 1);
+  window.__NEURO__["neuroopen-patients-extra"] = (window.__NEURO__["neuroopen-patients-extra"] || []).filter((x) => x.mrn !== p.mrn);
+  closeDeletePatient(); closeSheet(); renderRows();
+  toast(t("toast_deleted", { name: p.social || p.name }), "trash-2");
+}
+$("#pd-form").addEventListener("submit", (e) => { e.preventDefault(); deletePatient(); });
+$("#pd").addEventListener("mousedown", (e) => { if (e.target === e.currentTarget) closeDeletePatient(); });
+$("#pd").addEventListener("click", (e) => { if (e.target.closest("[data-pd-close]")) closeDeletePatient(); });
+$("#pd-reason").addEventListener("input", () => pdError(""));
 const closeSheet = () => $("#sheet").classList.replace("flex", "hidden");
 
 function openExam(e) {
@@ -363,7 +443,7 @@ const maskCns = (v) => digits(v).slice(0, 15).replace(/(\d{3})(\d)/, "$1 $2").re
 const maskCep = (v) => digits(v).slice(0, 8).replace(/(\d{5})(\d)/, "$1-$2");
 // CNS: 15 dígitos, soma ponderada (15..1) divisível por 11
 const cnsValid = (v) => { const d = digits(v); if (d.length !== 15 || !/^[1-27-9]/.test(d)) return false; let s = 0; for (let i = 0; i < 15; i++) s += +d[i] * (15 - i); return s % 11 === 0; };
-const PANEL_OF = { name: "basic", birth: "basic", sex: "basic", doc: "basic", phone: "basic", guardian: "basic", cns: "docs", email: "contact", em_phone: "contact", consent: "consent" };
+const PANEL_OF = { name: "basic", birth: "basic", sex: "basic", doc: "basic", phone: "basic", guardian: "basic", cns: "docs", email: "contact", em_phone: "contact", consent: "consent", consent_file: "consent" };
 
 function npTab(tab) {
   np.tab = tab;
@@ -379,7 +459,7 @@ function openNewPatient() {
   npTab("basic");
   $("#np-mrn").textContent = np.mrn;
   $("#np-birth").max = new Date().toISOString().slice(0, 10);
-  clearNpErrors(); renderNp();
+  clearNpErrors(); renderNp(); showFileName("np");
   $("#np").classList.replace("hidden", "flex");
   lucide.createIcons();
   setTimeout(() => $("#np-name").focus(), 0);
@@ -411,7 +491,7 @@ function npError(k, msg) {
 }
 const clearNpErrors = () => Object.keys(PANEL_OF).forEach((k) => npError(k, ""));
 
-function saveNewPatient() {
+async function saveNewPatient() {
   clearNpErrors();
   const v = (k) => $("#np-" + k).value.trim();
   const birth = v("birth"), y = yearsOld(birth), errs = {};
@@ -428,6 +508,7 @@ function saveNewPatient() {
   if (v("email") && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v("email"))) errs.email = t("e_email");
   if (v("em_phone") && digits(v("em_phone")).length < 10) errs.em_phone = t("e_phone");
   if (!$("#np-accept").checked) errs.consent = t("e_consent");
+  if (!consentFileOk($("#np-file").files[0])) errs.consent_file = t("e_consent_file");
   Object.entries(errs).forEach(([k, m]) => npError(k, m));
   if (Object.keys(errs).length) {
     const first = Object.keys(errs)[0];
@@ -449,7 +530,10 @@ function saveNewPatient() {
     signedBy: y < 18 ? p.guardian : p.name, research: $("#np-research").checked,
   };
   NeuroData.savePatient(p);
-  patients.unshift({ ...p, exams: [] });
+  const created = { ...p, exams: [] };
+  patients.unshift(created);
+  const file = $("#np-file").files[0];
+  if (file && !(await uploadConsentFile(created, file))) alert(t("e_consent_upload"));
   closeNewPatient();
   state.search = ""; $("#search").value = "";
   renderRows();
@@ -475,6 +559,7 @@ function openConsent() {
   Object.assign(cm, { channel: "digital", minor: y != null && y < 18 });
   $("#cm-sub").textContent = `${p.social || p.name} · ${p.mrn}`;
   $("#cm-accept").checked = false; $("#cm-research").checked = false;
+  $("#cm-file").value = ""; showFileName("cm"); cmError("file", "");
   $("#cm-guardian").value = p.guardian || "";
   $("#cm-guardian-wrap").classList.toggle("hidden", !cm.minor);
   cmError("consent", ""); cmError("guardian", "");
@@ -483,11 +568,13 @@ function openConsent() {
   lucide.createIcons();
 }
 const closeConsent = () => $("#cm").classList.replace("flex", "hidden");
-function saveConsent() {
+async function saveConsent() {
   const p = current, guardian = $("#cm-guardian").value.trim().replace(/\s+/g, " ");
   let ok = true;
   if (cm.minor && !guardian) { cmError("guardian", t("e_guardian")); ok = false; }
   if (!$("#cm-accept").checked) { cmError("consent", t("e_consent")); ok = false; }
+  const file = $("#cm-file").files[0];
+  if (!consentFileOk(file)) { cmError("file", t("e_consent_file")); ok = false; }
   if (!ok) return;
   const consent = {
     accepted: true, at: Date.now(), version: NeuroData.CONSENT_VERSION, channel: cm.channel,
@@ -497,6 +584,7 @@ function saveConsent() {
   NeuroStore.setItem("neuroopen-consents", JSON.stringify(map));
   p.consent = consent;
   if (cm.minor && !p.guardian) p.guardian = guardian;
+  if (file && !(await uploadConsentFile(p, file))) alert(t("e_consent_upload"));
   closeConsent(); renderSheet(); renderRows();
   toast(t("toast_consent", { name: p.social || p.name }), "shield-check");
 }
@@ -561,6 +649,20 @@ $("#np").addEventListener("click", (e) => {
 });
 
 /* ========================= Eventos ========================= */
+document.addEventListener("change", async (e) => {
+  if (e.target.matches("[data-consent-file]")) {
+    const pre = e.target.id.split("-")[0];
+    showFileName(pre);
+    (pre === "cm" ? cmError : npError)(pre === "cm" ? "file" : "consent_file", consentFileOk(e.target.files[0]) ? "" : t("e_consent_file"));
+    return;
+  }
+  if (!e.target.matches("[data-sheet-consent-file]") || !current) return;
+  const file = e.target.files[0];
+  if (!file) return;
+  if (!consentFileOk(file)) { toast(t("e_consent_file"), "circle-alert"); return; }
+  if (await uploadConsentFile(current, file)) { renderSheet(); toast(t("toast_consent_file"), "file-check"); }
+  else alert(t("e_consent_upload"));
+});
 $("#search").addEventListener("input", (e) => { state.search = e.target.value; renderRows(); });
 document.addEventListener("click", (e) => {
   const lang = e.target.closest("[data-lang]");
@@ -568,7 +670,8 @@ document.addEventListener("click", (e) => {
   if (e.target.closest('[data-action="open-terms"]')) { openTerms(); return; }
   if (e.target.closest('[data-action="new-patient"]')) { openNewPatient(); return; }
   if (e.target.closest('[data-action="register-consent"]')) { openConsent(); return; }
-  if (e.target.closest("#np, #cm, #terms")) return;
+  if (e.target.closest('[data-action="delete-patient"]')) { openDeletePatient(); return; }
+  if (e.target.closest("#np, #cm, #terms, #pd")) return;
   if (e.target.closest("[data-sheet-close]")) { closeSheet(); return; }
   const ex = e.target.closest("[data-exam]");
   if (ex) { openExam(current.exams[+ex.dataset.exam]); return; }
@@ -579,6 +682,7 @@ $("#sheet").addEventListener("mousedown", (e) => { if (e.target === e.currentTar
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
   if (termsOpen()) closeTerms();
+  else if ($("#pd").classList.contains("flex")) closeDeletePatient();
   else if ($("#cm").classList.contains("flex")) closeConsent();
   else if ($("#np").classList.contains("flex")) closeNewPatient(); else closeSheet();
 });

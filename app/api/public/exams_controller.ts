@@ -80,6 +80,7 @@ export default class ExamsController {
     const patient = await db
       .from('patients')
       .where({ clinic_id: apiClient.clinicId, mrn: input.patientMrn })
+      .whereNull('deleted_at')
       .first()
     if (!patient) {
       return apiError(response, 422, [

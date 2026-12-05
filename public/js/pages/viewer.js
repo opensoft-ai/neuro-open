@@ -6,9 +6,15 @@ const I18N = {
     type_routine: "EEG de rotina", type_prolonged: "EEG prolongado", type_sleep: "EEG com sono", type_video: "Vídeo-EEG",
     sex_M: "Masculino", sex_F: "Feminino", sex_O: "Outro",
     ruler: "Régua", ruler_hint: "Arraste no traçado para medir tempo, frequência e amplitude (R)",
-    video: "Vídeo", video_hint: "Vídeo sincronizado com o traçado (V)", video_title: "Câmera 1 · sincronizado",
-    load_video: "Carregar arquivo de vídeo", video_demo: "Vídeo de demonstração · carregue um arquivo para sincronizar",
-    video_file: "Arquivo: {name}", play: "Reproduzir (espaço)", pause: "Pausar (espaço)",
+    video: "Vídeo", video_hint: "Vídeo sincronizado com o traçado (V)", video_title: "Vídeo do exame",
+    load_video: "Enviar ou trocar o vídeo", video_none: "Este exame não tem vídeo.",
+    video_none_hint: "Envie o arquivo gravado (MP4, WebM ou MOV, até 1 GB) para assistir sincronizado com o traçado.",
+    video_send: "Enviar vídeo", video_uploading: "Enviando vídeo… {pct}%", video_failed: "Não foi possível enviar o vídeo ({status}).",
+    video_invalid: "Use um vídeo MP4, WebM ou MOV de até 1 GB.", video_saved: "Vídeo salvo no exame.",
+    no_edf_title: "Este exame ainda não tem o arquivo do EEG", no_edf_send: "Enviar arquivo EDF",
+    no_edf_text: "Envie o arquivo EDF ou EDF+ gravado pelo aparelho para abrir o traçado e laudar o exame.",
+    no_edf_sending: "Enviando o arquivo…", no_edf_invalid: "Arquivo inválido. Envie um EDF ou EDF+.", no_edf_failed: "Não foi possível enviar o arquivo.",
+    video_file: "{name} · sincronizado com o traçado", play: "Reproduzir (espaço)", pause: "Pausar (espaço)",
     scale_speed: "≈ {v} mm/s", ruler_on: "Régua ativa: arraste no traçado para medir.",
     montage: "Montagem", sens: "Sensibilidade", page: "Página", hp: "Passa-alta", lp: "Passa-baixa", notch: "Notch 60 Hz", off: "Desligado",
     m_long: "Bipolar longitudinal", m_trans: "Bipolar transversal", m_ref: "Referencial", m_avg: "Média comum",
@@ -105,7 +111,7 @@ const I18N = {
     ai_running: "Analisando o registro…", ai_accept: "Aceitar", ai_dismiss: "Descartar", ai_restore: "Restaurar",
     ai_accepted: "Aceita · virou marcação", ai_dismissed: "Descartada", ai_conf: "Confiança",
     ai_counts: "{p} para revisar · {a} aceitas · {d} descartadas",
-    ai_method: "Método: limiar adaptativo na derivada do sinal + morfologia ponta-onda (versão de demonstração).",
+    ai_method: "Método: limiar adaptativo na derivada do sinal + morfologia ponta-onda. Sugestões para revisão: não substituem a leitura do médico.",
     ai_rerun: "Rodar a detecção de novo", ai_none: "Nenhum candidato encontrado.",
     ai_complexes: "{n} complexos", ai_one_complex: "1 complexo", ai_channels: "{n} canais",
     ai_lbl_sw: "Espícula-onda generalizada ~{f} Hz", ai_lbl_spike: "Espícula", ai_lbl_sharp: "Transiente agudo",
@@ -154,9 +160,15 @@ const I18N = {
     type_routine: "Routine EEG", type_prolonged: "Prolonged EEG", type_sleep: "Sleep EEG", type_video: "Video-EEG",
     sex_M: "Male", sex_F: "Female", sex_O: "Other",
     ruler: "Ruler", ruler_hint: "Drag on the trace to measure time, frequency and amplitude (R)",
-    video: "Video", video_hint: "Video synchronized with the trace (V)", video_title: "Camera 1 · synchronized",
-    load_video: "Load video file", video_demo: "Demo video · load a file to synchronize",
-    video_file: "File: {name}", play: "Play (space)", pause: "Pause (space)",
+    video: "Video", video_hint: "Video synchronized with the trace (V)", video_title: "Exam video",
+    load_video: "Upload or replace the video", video_none: "This exam has no video.",
+    video_none_hint: "Upload the recorded file (MP4, WebM or MOV, up to 1 GB) to watch it synchronized with the trace.",
+    video_send: "Upload video", video_uploading: "Uploading video… {pct}%", video_failed: "Could not upload the video ({status}).",
+    video_invalid: "Use an MP4, WebM or MOV video up to 1 GB.", video_saved: "Video saved to the exam.",
+    no_edf_title: "This exam has no EEG file yet", no_edf_send: "Upload EDF file",
+    no_edf_text: "Upload the EDF or EDF+ file recorded by the device to open the trace and report the exam.",
+    no_edf_sending: "Uploading the file…", no_edf_invalid: "Invalid file. Upload an EDF or EDF+ file.", no_edf_failed: "Could not upload the file.",
+    video_file: "{name} · synchronized with the trace", play: "Play (space)", pause: "Pause (space)",
     scale_speed: "≈ {v} mm/s", ruler_on: "Ruler on: drag on the trace to measure.",
     montage: "Montage", sens: "Sensitivity", page: "Page", hp: "High-pass", lp: "Low-pass", notch: "Notch 60 Hz", off: "Off",
     m_long: "Longitudinal bipolar", m_trans: "Transverse bipolar", m_ref: "Referential", m_avg: "Common average",
@@ -252,7 +264,7 @@ const I18N = {
     ai_running: "Analyzing the recording…", ai_accept: "Accept", ai_dismiss: "Dismiss", ai_restore: "Restore",
     ai_accepted: "Accepted · added as a mark", ai_dismissed: "Dismissed", ai_conf: "Confidence",
     ai_counts: "{p} to review · {a} accepted · {d} dismissed",
-    ai_method: "Method: adaptive threshold on the signal derivative + spike-and-wave morphology (demo version).",
+    ai_method: "Method: adaptive threshold on the signal derivative + spike-and-wave morphology. Suggestions for review: they do not replace the physician's reading.",
     ai_rerun: "Run detection again", ai_none: "No candidates found.",
     ai_complexes: "{n} complexes", ai_one_complex: "1 complex", ai_channels: "{n} channels",
     ai_lbl_sw: "Generalized spike-and-wave ~{f} Hz", ai_lbl_spike: "Spike", ai_lbl_sharp: "Sharp transient",
@@ -1950,13 +1962,10 @@ $("#sp-ch").addEventListener("change", (e) => { spec.ch = e.target.value; render
 /* Exames anteriores: com EDF, os exames reais do mesmo prontuário recebidos antes (mais recente primeiro);
    sem EDF, o histórico fictício de NeuroData.pastExamsOf (traçado sintético); arquivo avulso: nenhum. */
 function previousExams() {
-  if (MODEL?.adhoc) return [];
-  if (exam.edf) {
-    return NeuroData.loadExams()
-      .filter((x) => x.mrn === exam.mrn && x.id !== exam.id && x.edf && (x.receivedMin || 0) > (exam.receivedMin || 0))
-      .sort((a, b) => (a.receivedMin || 0) - (b.receivedMin || 0));
-  }
-  return NeuroData.pastExamsOf(exam.mrn) || [];
+  if (MODEL?.adhoc || !exam.edf) return [];
+  return NeuroData.loadExams()
+    .filter((x) => x.mrn === exam.mrn && x.id !== exam.id && x.edf && (x.receivedMin || 0) > (exam.receivedMin || 0))
+    .sort((a, b) => (a.receivedMin || 0) - (b.receivedMin || 0));
 }
 let prevExams = [];
 const cmp = { id: null, loading: false };
@@ -2188,7 +2197,7 @@ function renderImpedance() {
     }).join("");
 }
 
-/* ========================= Detecção de espículas (IA, demonstração) ========================= */
+/* ========================= Detecção de espículas (IA) ========================= */
 const AI_KEY = `neuroopen-ai-${exam.id}`;
 let aiState = JSON.parse(NeuroStore.getItem(AI_KEY) || "null") || { ran: false, cands: [], status: {} };
 let aiRunning = false;
@@ -2430,8 +2439,29 @@ function setRuler(on) {
 }
 $("#t-ruler").addEventListener("click", () => setRuler(!view.ruler));
 
-const vid = $("#vid"), fake = $("#vid-fake"), fctx = fake.getContext("2d");
+if (!exam.edf) $("#no-edf").classList.replace("hidden", "flex");
+$("#no-edf-file").addEventListener("change", async (e) => {
+  const file = e.target.files[0]; e.target.value = "";
+  if (!file) return;
+  const status = $("#no-edf-status");
+  status.textContent = t("no_edf_sending"); status.classList.remove("hidden");
+  const body = new FormData();
+  body.append("file", file);
+  const res = await fetch(`/api/exams/${encodeURIComponent(exam.id)}/files`, {
+    method: "POST", body,
+    headers: { Accept: "application/json", "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').content },
+  });
+  if (res.ok) { location.reload(); return; }
+  status.textContent = t(res.status === 422 ? "no_edf_invalid" : "no_edf_failed");
+});
+
+const vid = $("#vid");
 let hasFile = false, lastTick = 0;
+function useVideo(url) {
+  vid.src = url; vid.dataset.name = fileName(url); hasFile = true;
+  vid.addEventListener("loadedmetadata", () => { vid.currentTime = view.playT; }, { once: true });
+}
+if (exam.video) useVideo(exam.video);
 function setVideo(on) {
   view.video = on; $("#t-video").dataset.on = on;
   $("#video-pane").classList.toggle("hidden", !on);
@@ -2463,37 +2493,38 @@ function renderVideo() {
   const btn = $("#v-play");
   btn.innerHTML = `<i data-lucide="${view.playing ? "pause" : "play"}" class="h-4 w-4"></i>`;
   btn.title = t(view.playing ? "pause" : "play");
-  $("#v-src").textContent = hasFile ? t("video_file", { name: vid.dataset.name }) : t("video_demo");
-  vid.classList.toggle("hidden", !hasFile); fake.classList.toggle("hidden", hasFile);
-  if (!hasFile) drawFakeFrame();
+  $("#v-src").textContent = hasFile ? t("video_file", { name: vid.dataset.name }) : "";
+  $("#v-src").classList.toggle("hidden", !hasFile);
+  vid.classList.toggle("hidden", !hasFile); $("#vid-empty").classList.toggle("hidden", hasFile);
   lucide.createIcons();
 }
-// quadro de demonstração: paciente estilizado + carimbo de tempo (sem arquivo real)
-function drawFakeFrame() {
-  const r = fake.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
-  if (fake.width !== Math.round(r.width * dpr)) { fake.width = Math.round(r.width * dpr); fake.height = Math.round(r.height * dpr); }
-  const w = fake.width, h = fake.height, T = view.playT;
-  fctx.setTransform(1, 0, 0, 1, 0, 0);
-  const g = fctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#1f2937"); g.addColorStop(1, "#0b1220");
-  fctx.fillStyle = g; fctx.fillRect(0, 0, w, h);
-  fctx.fillStyle = "#334155"; fctx.fillRect(0, h * 0.72, w, h * 0.28); // cama
-  const sway = Math.sin(T * 0.8) * w * 0.006 + (HV && HV[0] <= T && T <= HV[1] ? Math.sin(T * 6) * w * 0.004 : 0);
-  const cx = w * 0.5 + sway, cy = h * 0.42;
-  fctx.fillStyle = "#94a3b8";
-  fctx.beginPath(); fctx.ellipse(cx, cy + h * 0.33, w * 0.17, h * 0.2, 0, Math.PI, 0); fctx.fill(); // ombros
-  fctx.beginPath(); fctx.arc(cx, cy, h * 0.13, 0, Math.PI * 2); fctx.fill();                      // cabeça
-  fctx.strokeStyle = "#e2e8f0"; fctx.lineWidth = Math.max(1, dpr); // touca de eletrodos
-  for (let i = -2; i <= 2; i++) { fctx.beginPath(); fctx.arc(cx + i * h * 0.045, cy - h * 0.06, h * 0.012, 0, Math.PI * 2); fctx.stroke(); }
-  fctx.font = `${11 * dpr}px ui-monospace, monospace`; fctx.fillStyle = "#e2e8f0"; fctx.textBaseline = "top";
-  fctx.fillText(`CAM 1  ${fmtT(T)}.${Math.floor((T % 1) * 10)}`, 8 * dpr, 8 * dpr);
-  if (view.playing) { fctx.fillStyle = "#ef4444"; fctx.beginPath(); fctx.arc(w - 14 * dpr, 14 * dpr, 4 * dpr, 0, Math.PI * 2); fctx.fill(); }
+function uploadVideo(file) {
+  if (!/.(mp4|webm|mov)$/i.test(file.name) || file.size > 1024 ** 3) { toast(t("video_invalid"), "circle-alert"); return; }
+  const body = new FormData();
+  body.append("kind", "video"); body.append("file", file);
+  const xhr = new XMLHttpRequest();
+  const progress = $("#vid-progress");
+  const show = (pct) => { progress.textContent = t("video_uploading", { pct }); progress.classList.replace("hidden", "flex"); };
+  show(0); pause();
+  xhr.upload.onprogress = (e) => { if (e.lengthComputable) show(Math.round((e.loaded / e.total) * 100)); };
+  xhr.onloadend = () => {
+    progress.classList.replace("flex", "hidden");
+    if (xhr.status !== 200) { toast(t("video_failed", { status: xhr.status || "—" }), "circle-alert"); return; }
+    const { url } = JSON.parse(xhr.responseText);
+    useVideo(`${url}?v=${Date.now()}`); exam.video = url; renderVideo();
+    toast(t("video_saved"), "video");
+  };
+  xhr.open("POST", `/api/exams/${encodeURIComponent(exam.id)}/files`);
+  xhr.setRequestHeader("Accept", "application/json");
+  xhr.setRequestHeader("X-CSRF-TOKEN", document.querySelector('meta[name="csrf-token"]').content);
+  xhr.send(body);
 }
 $("#t-video").addEventListener("click", () => setVideo(!view.video));
 $("#v-rate").addEventListener("change", (e) => { if (hasFile) vid.playbackRate = +e.target.value; });
-$("#video-file").addEventListener("change", (e) => {
-  const file = e.target.files[0]; if (!file) return;
-  vid.src = URL.createObjectURL(file); vid.dataset.name = file.name; hasFile = true;
-  vid.currentTime = view.playT; pause();
+document.addEventListener("change", (e) => {
+  if (!e.target.matches("[data-video-file]")) return;
+  const file = e.target.files[0]; e.target.value = "";
+  if (file) uploadVideo(file);
 });
 // clique duplo no traçado com o vídeo aberto: leva o vídeo àquele instante
 canvas.addEventListener("dblclick", (e) => {

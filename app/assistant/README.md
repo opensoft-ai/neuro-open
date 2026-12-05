@@ -19,13 +19,13 @@ O provedor atual é o **Google Gemini**, com o modelo `gemini-3.1-flash-lite`, c
 
 ## Arquivos
 
-| Arquivo | Papel |
-|---|---|
-| `providers.ts` | registro de provedores: o único arquivo que sabe qual IA está em uso |
-| `assistant.ts` | liga o provedor ao prompt e devolve o texto em streaming |
-| `system.md` + `prompt.ts` | instruções do modelo, versionadas |
-| `redaction.ts` | troca nome de paciente por iniciais e remove CPF, telefone e e-mail |
-| `assistant_controller.ts` + `validator.ts` | rota `POST /api/assistant` |
+| Arquivo                                    | Papel                                                                |
+| ------------------------------------------ | -------------------------------------------------------------------- |
+| `providers.ts`                             | registro de provedores: o único arquivo que sabe qual IA está em uso |
+| `assistant.ts`                             | liga o provedor ao prompt e devolve o texto em streaming             |
+| `system.md` + `prompt.ts`                  | instruções do modelo, versionadas                                    |
+| `redaction.ts`                             | troca nome de paciente por iniciais e remove CPF, telefone e e-mail  |
+| `assistant_controller.ts` + `validator.ts` | rota `POST /api/assistant`                                           |
 
 As telas que usam o assistente são `/assistant` (`public/js/pages/assistant.js`) e o painel do visualizador (`public/js/vis-assist.js`). As duas falam com a rota por `public/js/ai.js`.
 

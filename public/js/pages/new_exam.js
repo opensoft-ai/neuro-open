@@ -44,7 +44,12 @@ const I18N = {
     type_suggest: "Sugerido pela duração do arquivo",
     f_priority: "Prioridade", prio_routine: "Rotina", prio_urgent: "Urgente",
     f_datetime: "Data e hora da realização",
-    f_device: "Aparelho", device_none: "Selecione o aparelho", device_other: "Outro",
+    f_device: "Aparelho", device_none: "Selecione o aparelho",
+    cat_manage: "Gerenciar", cat_add: "Adicionar", cat_devices: "Aparelhos", cat_insurances: "Convênios",
+    cat_ph_devices: "Nome do aparelho", cat_ph_insurances: "Nome do convênio", cat_edit: "Renomear", cat_delete: "Excluir",
+    cat_save: "Salvar", cat_cancel: "Cancelar", cat_empty: "Nenhum item cadastrado.", cat_required: "Informe o nome.",
+    cat_dup: "Já existe um item com esse nome.", cat_confirm: "Excluir “{name}”? Exames já registrados continuam com esse nome.",
+    cat_hint: "Excluir só esconde o item das listas: exames já registrados continuam com o nome.",
     f_requester: "Médico solicitante", f_requester_ph: "Nome do médico que pediu o exame",
     f_activations: "Procedimentos de ativação",
     act_hv: "Hiperventilação", act_ips: "Fotoestimulação intermitente", act_sd: "Privação de sono", act_ss: "Sono espontâneo",
@@ -75,7 +80,7 @@ const I18N = {
 
     err_select_patient: "Selecione um paciente ou cadastre um novo.",
     err_name: "Informe o nome completo.", err_birth: "Informe uma data de nascimento válida.", err_sex: "Selecione o sexo.",
-    err_file: "Envie o arquivo do EEG.", err_file_wait: "Aguarde a leitura do arquivo terminar.",
+    r_no_file: "Sem arquivo. Envie depois pela worklist.", err_file_wait: "Aguarde a leitura do arquivo terminar.",
     err_file_invalid: "Não foi possível ler este arquivo. Envie um EDF, EDF+ ou BDF válido.",
     err_file_type: "Formato não suportado. Envie um arquivo .edf ou .bdf.",
     err_datetime: "Informe quando o exame foi realizado.", err_indication: "Descreva a indicação clínica ou marque “Preencher depois”.",
@@ -93,12 +98,12 @@ const I18N = {
     f_cid: "CID-10", f_cid_ph: "Busque por código ou descrição (ex.: G40 ou epilepsia)",
     cid_free: "Texto livre: não corresponde a um código da lista.",
     f_order_indication: "Indicação clínica do pedido", f_order_indication_ph: "Como escrita no pedido médico",
-    f_insurance: "Convênio", ins_private: "Particular", ins_other: "Outro",
+    f_insurance: "Convênio", ins_private: "Particular",
     f_ins_plan: "Plano", f_ins_plan_ph: "Ex.: Enfermaria", f_ins_card: "Nº da carteirinha", f_authorization: "Nº da guia / autorização",
     f_tuss: "Procedimento TUSS", f_tuss_code: "Código TUSS", f_tuss_label: "Descrição do procedimento",
-    tuss_note: "Confira o código na tabela TUSS vigente da ANS.", tuss_auto: "Pré-selecionado conforme o tipo de exame.",
-    err_requester: "Informe o nome do médico solicitante.", err_crm: "Informe o número do CRM (somente números).",
-    err_cid: "Informe o CID-10 (código ou descrição).",
+    tuss_note: "Confira o código na tabela TUSS vigente da ANS.",
+    err_requester: "Nome do médico solicitante muito curto.", err_crm: "O CRM deve ter só números (até 8 dígitos).",
+    err_type: "Escolha o tipo de exame.", err_priority: "Escolha a prioridade.", ins_none: "Não informado", uf_none: "UF",
     r_order: "Pedido médico", r_cid: "CID-10", r_order_indication: "Indicação", r_insurance: "Convênio",
     r_authorization: "Guia / autorização", r_tuss: "TUSS",
 
@@ -179,7 +184,12 @@ const I18N = {
     type_suggest: "Suggested from file duration",
     f_priority: "Priority", prio_routine: "Routine", prio_urgent: "Urgent",
     f_datetime: "Date and time performed",
-    f_device: "Device", device_none: "Select the device", device_other: "Other",
+    f_device: "Device", device_none: "Select the device",
+    cat_manage: "Manage", cat_add: "Add", cat_devices: "Devices", cat_insurances: "Insurance plans",
+    cat_ph_devices: "Device name", cat_ph_insurances: "Insurance name", cat_edit: "Rename", cat_delete: "Delete",
+    cat_save: "Save", cat_cancel: "Cancel", cat_empty: "No items yet.", cat_required: "Enter the name.",
+    cat_dup: "An item with this name already exists.", cat_confirm: "Delete “{name}”? Exams already registered keep this name.",
+    cat_hint: "Deleting only hides the item from the lists: exams already registered keep the name.",
     f_requester: "Referring physician", f_requester_ph: "Name of the physician who ordered the exam",
     f_activations: "Activation procedures",
     act_hv: "Hyperventilation", act_ips: "Intermittent photic stimulation", act_sd: "Sleep deprivation", act_ss: "Spontaneous sleep",
@@ -210,7 +220,7 @@ const I18N = {
 
     err_select_patient: "Select a patient or register a new one.",
     err_name: "Enter the full name.", err_birth: "Enter a valid date of birth.", err_sex: "Select the sex.",
-    err_file: "Upload the EEG file.", err_file_wait: "Wait for the file to finish reading.",
+    r_no_file: "No file. Upload it later from the worklist.", err_file_wait: "Wait for the file to finish reading.",
     err_file_invalid: "This file could not be read. Upload a valid EDF, EDF+ or BDF file.",
     err_file_type: "Unsupported format. Upload an .edf or .bdf file.",
     err_datetime: "Enter when the exam was performed.", err_indication: "Describe the clinical indication or check “Fill in later”.",
@@ -228,12 +238,12 @@ const I18N = {
     f_cid: "ICD-10", f_cid_ph: "Search by code or description (e.g. G40 or epilepsy)",
     cid_free: "Free text: does not match a code from the list.",
     f_order_indication: "Clinical indication on the order", f_order_indication_ph: "As written on the medical order",
-    f_insurance: "Insurance", ins_private: "Self-pay", ins_other: "Other",
+    f_insurance: "Insurance", ins_private: "Self-pay",
     f_ins_plan: "Plan", f_ins_plan_ph: "e.g. Standard ward", f_ins_card: "Member ID", f_authorization: "Authorization no.",
     f_tuss: "TUSS procedure", f_tuss_code: "TUSS code", f_tuss_label: "Procedure description",
-    tuss_note: "Check the code against the current ANS TUSS table.", tuss_auto: "Preselected from the exam type.",
-    err_requester: "Enter the referring physician's name.", err_crm: "Enter the CRM number (digits only).",
-    err_cid: "Enter the ICD-10 (code or description).",
+    tuss_note: "Check the code against the current ANS TUSS table.",
+    err_requester: "Referring physician's name is too short.", err_crm: "The CRM must be digits only (up to 8).",
+    err_type: "Choose the exam type.", err_priority: "Choose the priority.", ins_none: "Not provided", uf_none: "State",
     r_order: "Medical order", r_cid: "ICD-10", r_order_indication: "Indication", r_insurance: "Insurance",
     r_authorization: "Authorization", r_tuss: "TUSS",
 
@@ -282,25 +292,20 @@ const TYPES = [
   { k: "sleep",     icon: "moon" },
   { k: "video",     icon: "video" },
 ];
-const DEVICES = ["Nihon Kohden", "Neurovirtual", "Neurosoft", "EMSA", "Neurotec", "Natus", "Micromed"];
 const ACTIVATIONS = ["hv", "ips", "sd", "ss"];
 const HISTORY = ["epilepsy", "recent_seizure", "tbi", "stroke", "headache", "syncope", "sleep", "development", "cognitive"];
 
 /* ========================= Estado ========================= */
-const nowLocal = () => {
-  const d = new Date(); d.setSeconds(0, 0);
-  return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-};
 const freshForm = () => ({
   step: 1, maxStep: 1,
   patientMode: "search", selectedPatient: null, search: "",
   patient: { name: "", birth: "", sex: "", doc: "", phone: "", guardian: "" },
   consent: { accepted: false, research: false, channel: "digital" },
   file: null, edf: null, fileStatus: "empty", uploadPct: 0, fileError: null,
-  exam: { type: "routine", typeTouched: false, priority: "routine", device: "", datetime: nowLocal(), dtFromFile: false, activations: [], notes: "" },
+  exam: { type: "", typeTouched: false, priority: "", device: "", datetime: "", dtFromFile: false, activations: [], notes: "" },
   // pedido médico (vira exam.order no envio)
-  order: { reqName: "", crmNumber: "", crmUf: NeuroData.loadClinic().uf || "SP", cidText: "", indication: "",
-           insurance: "Particular", plan: "", card: "", authorization: "", tussCode: "", tussLabel: "", tussTouched: false },
+  order: { reqName: "", crmNumber: "", crmUf: "", cidText: "", indication: "",
+           insurance: "", plan: "", card: "", authorization: "", tussCode: "", tussLabel: "" },
   q: { skip: false, indication: "", history: [], lastSeizure: "", sleepHours: "", meds: [], noMeds: false, sedation: "no", sedationDrug: "" },
   errors: {},
 });
@@ -524,14 +529,14 @@ function validate(step, silent = false) {
     }
   }
   if (step === 2) {
-    if (form.fileStatus === "empty") e.file = "err_file";
-    else if (form.fileStatus === "reading") e.file = "err_file_wait";
+    if (form.fileStatus === "reading") e.file = "err_file_wait";
     else if (form.fileStatus === "error") e.file = form.fileError;
+    if (!form.exam.type) e["exam.type"] = "err_type";
+    if (!form.exam.priority) e["exam.priority"] = "err_priority";
     if (!form.exam.datetime) e["exam.datetime"] = "err_datetime";
     const o = form.order;
-    if (o.reqName.trim().length < 3) e["order.reqName"] = "err_requester";
-    if (!/^\d{1,8}$/.test(o.crmNumber.trim())) e["order.crmNumber"] = "err_crm";
-    if (!o.cidText.trim()) e["order.cidText"] = "err_cid";
+    if (o.reqName.trim() && o.reqName.trim().length < 3) e["order.reqName"] = "err_requester";
+    if (o.crmNumber.trim() && !/^\d{1,8}$/.test(o.crmNumber.trim())) e["order.crmNumber"] = "err_crm";
   }
   if (step === 3) {
     if (!form.q.skip && form.q.indication.trim().length < 3) e["q.indication"] = "err_indication";
@@ -614,7 +619,7 @@ async function submit() {
   }
   const exam = {
     id, patient: p.name.trim(), sex: p.sex, age: age ? age.years : 0, mrn,
-    type: form.exam.type, duration: fmtSeconds(form.edf.durationSec), channels: form.edf.channels,
+    type: form.exam.type, duration: form.edf ? fmtSeconds(form.edf.durationSec) : "", channels: form.edf?.channels || 0,
     device: form.exam.device || "—", priority: form.exam.priority, status: "pending",
     receivedAt: Date.now(), doctor: null, questionnaire: !form.q.skip,
     order: buildOrder(),
@@ -631,9 +636,8 @@ async function submit() {
   stored.push(exam);
   NeuroStore.setItem("neuroopen-exams-extra", JSON.stringify(stored));
   NeuroData.logAction(id, "created", `${exam.patient} · ${mrn}`);
-  NeuroData.logAction(id, "file_uploaded", `${form.edf.channels} ch · ${exam.duration} · ${exam.device}`);
   if (exam.questionnaire) NeuroData.logAction(id, "questionnaire", "");
-  if (form.file && !(await upload(id, form.file))) alert(lang === "en" ? "The exam was saved, but the EDF upload failed. Delete it in the worklist and register it again." : "O exame foi salvo, mas o envio do arquivo EDF falhou. Exclua o exame na worklist e cadastre de novo.");
+  if (form.file && !(await upload(id, form.file))) alert(lang === "en" ? "The exam was saved, but the EDF upload failed. Upload it again from the worklist (row menu → Attach EDF file)." : "O exame foi salvo, mas o envio do arquivo EDF falhou. Envie de novo pela worklist (menu da linha → Anexar arquivo EDF).");
 
   $("#wizard").classList.add("hidden");
   $("#page-head").classList.add("hidden");
@@ -679,18 +683,96 @@ function renderStatic() {
     const on = b.dataset.lang === lang;
     b.className = "lang-btn rounded px-2.5 py-1 transition-colors " + (on ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground");
   });
-  const sel = $("#e-device");
-  sel.innerHTML = `<option value="">${t("device_none")}</option>` +
-    DEVICES.map((d) => `<option ${form.exam.device === d ? "selected" : ""}>${d}</option>`).join("") +
-    `<option value="${t("device_other")}" ${form.exam.device === t("device_other") ? "selected" : ""}>${t("device_other")}</option>`;
-  // Pedido médico
+  renderCatalogSelects();
   const o = form.order;
-  $("#o-crm-uf").innerHTML = NeuroData.UFS.map((uf) => `<option ${o.crmUf === uf ? "selected" : ""}>${uf}</option>`).join("");
-  const insName = (n) => (n === "Particular" ? t("ins_private") : n === "Outro" ? t("ins_other") : n);
-  $("#o-insurance").innerHTML = NeuroData.INSURANCES.map((n) => `<option value="${esc(n)}" ${o.insurance === n ? "selected" : ""}>${esc(insName(n))}</option>`).join("");
+  $("#o-crm-uf").innerHTML = `<option value="">${t("uf_none")}</option>` + NeuroData.UFS.map((uf) => `<option ${o.crmUf === uf ? "selected" : ""}>${uf}</option>`).join("");
   $("#requesters-list").innerHTML = NeuroData.REQUESTERS.map((r) => `<option value="${esc(r.name)}">${esc(r.crm)}</option>`).join("");
   $("#cid-list").innerHTML = NeuroData.CIDS.map((c) => `<option value="${esc(c.code + " — " + c.label)}"></option>`).join("");
 }
+
+/* ========================= Aparelhos e convênios (exclusão lógica) ========================= */
+const activeItems = (kind) => NeuroData.loadCatalog(kind).filter((i) => !i.deletedAt);
+const option = (value, label, current) => `<option value="${esc(value)}" ${current === value ? "selected" : ""}>${esc(label)}</option>`;
+function renderCatalogSelects() {
+  $("#e-device").innerHTML = option("", t("device_none"), form.exam.device) +
+    activeItems("devices").map((i) => option(i.name, i.name, form.exam.device)).join("");
+  $("#o-insurance").innerHTML = option("", t("ins_none"), form.order.insurance) + option("Particular", t("ins_private"), form.order.insurance) +
+    activeItems("insurances").map((i) => option(i.name, i.name, form.order.insurance)).join("");
+}
+const cat = { kind: null, editing: null };
+function catError(key) { $("#cat-error").textContent = key ? t(key) : ""; $("#cat-error").classList.toggle("hidden", !key); }
+function renderCatalog() {
+  $("#cat-title").textContent = t("cat_" + cat.kind);
+  $("#cat-name").placeholder = t("cat_ph_" + cat.kind);
+  const items = activeItems(cat.kind);
+  $("#cat-list").innerHTML = items.length ? items.map((i) => cat.editing === i.id
+    ? `<li class="flex items-center gap-2 px-3 py-2"><input class="input h-8" maxlength="80" value="${esc(i.name)}" data-cat-input="${i.id}" />
+         <button type="button" class="btn btn-primary btn-sm h-8 shrink-0" data-cat-save="${i.id}">${t("cat_save")}</button>
+         <button type="button" class="btn btn-ghost btn-sm h-8 shrink-0" data-cat-cancel>${t("cat_cancel")}</button></li>`
+    : `<li class="flex items-center gap-2 px-3 py-2"><span class="min-w-0 flex-1 truncate text-sm">${esc(i.name)}</span>
+         <button type="button" class="btn btn-ghost btn-icon h-8 w-8 text-muted-foreground" data-cat-edit="${i.id}" title="${t("cat_edit")}" aria-label="${t("cat_edit")}"><i data-lucide="pencil" class="h-3.5 w-3.5"></i></button>
+         <button type="button" class="btn btn-ghost btn-icon h-8 w-8 text-muted-foreground hover:text-destructive" data-cat-delete="${i.id}" title="${t("cat_delete")}" aria-label="${t("cat_delete")}"><i data-lucide="trash-2" class="h-3.5 w-3.5"></i></button></li>`).join("")
+    : `<li class="px-3 py-6 text-center text-sm text-muted-foreground">${t("cat_empty")}</li>`;
+  lucide.createIcons();
+  $("[data-cat-input]")?.focus();
+}
+function catalogNameOk(name, exceptId) {
+  if (!name) { catError("cat_required"); return false; }
+  const taken = activeItems(cat.kind).some((i) => i.id !== exceptId && norm(i.name) === norm(name)) ||
+    (cat.kind === "insurances" && ["particular", norm(t("ins_private"))].includes(norm(name)));
+  if (taken) { catError("cat_dup"); return false; }
+  catError(""); return true;
+}
+function saveCatalogItems(items, renamed) {
+  NeuroData.saveCatalog(cat.kind, items);
+  const field = cat.kind === "devices" ? form.exam : form.order, key = cat.kind === "devices" ? "device" : "insurance";
+  if (renamed && field[key] === renamed.from) field[key] = renamed.to;
+  if (field[key] && field[key] !== "Particular" && !activeItems(cat.kind).some((i) => i.name === field[key])) field[key] = "";
+  renderCatalogSelects(); renderOrder(); renderCatalog();
+}
+function openCatalog(kind) {
+  Object.assign(cat, { kind, editing: null });
+  $("#cat-name").value = ""; catError("");
+  renderCatalog();
+  $("#cat").classList.replace("hidden", "flex");
+  $("#cat-name").focus();
+}
+const closeCatalog = () => $("#cat").classList.replace("flex", "hidden");
+$("#cat-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = $("#cat-name").value.trim().replace(/\s+/g, " ");
+  if (!catalogNameOk(name)) return;
+  const id = `${cat.kind}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  $("#cat-name").value = "";
+  saveCatalogItems([...NeuroData.loadCatalog(cat.kind), { id, name }]);
+});
+$("#cat").addEventListener("mousedown", (e) => { if (e.target === e.currentTarget) closeCatalog(); });
+$("#cat").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && e.target.dataset.catInput) { e.preventDefault(); $(`[data-cat-save="${e.target.dataset.catInput}"]`).click(); }
+  if (e.key === "Escape") { e.stopPropagation(); if (cat.editing) { cat.editing = null; renderCatalog(); } else closeCatalog(); }
+});
+$("#cat").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.hasAttribute("data-cat-close")) { closeCatalog(); return; }
+  if (b.hasAttribute("data-cat-cancel")) { cat.editing = null; catError(""); renderCatalog(); return; }
+  if (b.dataset.catEdit) { cat.editing = b.dataset.catEdit; catError(""); renderCatalog(); return; }
+  const all = NeuroData.loadCatalog(cat.kind);
+  if (b.dataset.catSave) {
+    const id = b.dataset.catSave, name = $(`[data-cat-input="${id}"]`).value.trim().replace(/\s+/g, " ");
+    if (!catalogNameOk(name, id)) return;
+    const from = all.find((i) => i.id === id).name;
+    cat.editing = null;
+    saveCatalogItems(all.map((i) => (i.id === id ? { ...i, name } : i)), { from, to: name });
+    return;
+  }
+  if (b.dataset.catDelete) {
+    const item = all.find((i) => i.id === b.dataset.catDelete);
+    if (!confirm(t("cat_confirm", { name: item.name }))) return;
+    saveCatalogItems(all.map((i) => (i.id === item.id ? { ...i, deletedAt: Date.now() } : i)));
+  }
+});
+document.addEventListener("click", (e) => { const m = e.target.closest("[data-manage]"); if (m) openCatalog(m.dataset.manage); });
 
 let stepperKey = "";
 function renderStepper(force = true) {
@@ -877,19 +959,11 @@ function renderTypes() {
   const suggested = form.edf && !form.exam.typeTouched;
   hint.classList.toggle("hidden", !suggested);
   hint.innerHTML = suggested ? `<span class="inline-flex items-center gap-1 text-primary"><i data-lucide="sparkles" class="h-3 w-3"></i>${t("type_suggest")}</span>` : "";
-  syncTuss(); renderOrder();
+  renderOrder();
   lucide.createIcons();
 }
 
 /* Pedido médico */
-// Procedimento TUSS pré-selecionado pelo tipo de exame, até a pessoa editar
-function syncTuss() {
-  const o = form.order;
-  if (o.tussTouched) return;
-  const m = NeuroData.TUSS.find((x) => x.types.includes(form.exam.type));
-  o.tussCode = m?.code || ""; o.tussLabel = m?.label || "";
-  $("#o-tuss-code").value = o.tussCode; $("#o-tuss-label").value = o.tussLabel;
-}
 // "G40.9 — Epilepsia…", só o código ou só a descrição; o resto vira texto livre
 function parseCid(text) {
   const s = String(text || "").trim();
@@ -904,9 +978,9 @@ function parseCid(text) {
   return byLabel ? { ...byLabel } : { code: "", label: s };
 }
 function buildOrder() {
-  const o = form.order, priv = o.insurance === "Particular";
+  const o = form.order, priv = !o.insurance || o.insurance === "Particular";
   return {
-    requester: { name: o.reqName.trim(), crm: `CRM-${o.crmUf} ${o.crmNumber.trim()}` },
+    requester: { name: o.reqName.trim(), crm: o.crmNumber.trim() ? `CRM${o.crmUf ? "-" + o.crmUf : ""} ${o.crmNumber.trim()}` : "" },
     cid: parseCid(o.cidText) || { code: "", label: "" },
     insurance: { name: o.insurance, plan: priv ? "" : o.plan.trim(), card: priv ? "" : o.card.trim() },
     tuss: { code: o.tussCode.trim(), label: o.tussLabel.trim() },
@@ -916,10 +990,10 @@ function buildOrder() {
 }
 function renderOrder() {
   const o = form.order;
-  $$(".ins-field").forEach((el) => el.classList.toggle("hidden", o.insurance === "Particular"));
+  $$(".ins-field").forEach((el) => el.classList.toggle("hidden", !o.insurance || o.insurance === "Particular"));
   const cid = parseCid(o.cidText);
   $("#cid-hint").textContent = !cid ? "" : cid.code && cid.label ? `${cid.code} · ${cid.label}` : cid.code ? cid.code : t("cid_free");
-  $("#tuss-hint").innerHTML = `${o.tussTouched ? "" : esc(t("tuss_auto")) + " "}<span class="inline-flex items-center gap-1"><i data-lucide="info" class="h-3 w-3"></i>${esc(t("tuss_note"))}</span>`;
+  $("#tuss-hint").innerHTML = `<span class="inline-flex items-center gap-1"><i data-lucide="info" class="h-3 w-3"></i>${esc(t("tuss_note"))}</span>`;
 }
 
 function renderPriority() {
@@ -992,7 +1066,7 @@ function renderReview() {
       (p.guardian && (p.mrn || isMinor(p.birth)) ? row(t("r_guardian"), esc(p.guardian)) : "") +
       row(t("r_consent"), consentReview(p))) +
     block(t("r_exam"), "activity", 2,
-      row(t("r_file"), edf ? `${esc(form.file.name)} <span class="text-muted-foreground">· ${edf.format} · ${edf.channels} ${t("meta_channels").toLowerCase()} · ${fmtSeconds(edf.durationSec)}</span>` : "") +
+      row(t("r_file"), edf ? `${esc(form.file.name)} <span class="text-muted-foreground">· ${edf.format} · ${edf.channels} ${t("meta_channels").toLowerCase()} · ${fmtSeconds(edf.durationSec)}</span>` : `<span class="text-muted-foreground">${t("r_no_file")}</span>`) +
       row(t("r_type"), t("type_" + ex.type)) +
       row(t("r_priority"), prBadge) +
       row(t("r_datetime"), ex.datetime ? fmtDateTime(ex.datetime) : "") +
@@ -1095,7 +1169,6 @@ function onOrderInput(bind) {
       delete form.errors["order.crmNumber"]; renderErrors();
     }
   }
-  if (bind === "order.tussCode" || bind === "order.tussLabel") o.tussTouched = true;
   renderOrder(); lucide.createIcons();
 }
 $("#c-accept").addEventListener("change", (ev) => {

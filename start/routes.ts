@@ -38,6 +38,9 @@ router
     router.post('/api/exams/:code/log', [controllers.State, 'log'])
     router.post('/api/exams/:code/files', [controllers.ExamFiles, 'store'])
     router.get('/exams/:code/files/:name', [controllers.ExamFiles, 'show'])
+    router.post('/api/patients/:mrn/consent-file', [controllers.ConsentFiles, 'store'])
+    router.get('/patients/:mrn/consent-file', [controllers.ConsentFiles, 'show'])
+    router.delete('/api/patients/:mrn', [controllers.Patients, 'destroy'])
 
     router.get('/api/tokens', [ApiTokensController, 'index'])
     router.post('/api/tokens', [ApiTokensController, 'store'])

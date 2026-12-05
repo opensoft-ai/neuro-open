@@ -210,7 +210,7 @@
 
                 <!-- Upload (faixa compacta) -->
                 <div>
-                  <span class="label"><span data-i18n="f_file"></span> <span class="text-destructive">*</span></span>
+                  <span class="label"><span data-i18n="f_file"></span> <span class="text-xs font-normal text-muted-foreground" data-i18n="optional"></span></span>
                   <label id="dropzone" for="file-input"
                     class="flex cursor-pointer items-center gap-3 rounded-lg border border-dashed border-input bg-muted/40 px-4 py-3 transition-colors hover:border-primary hover:bg-primary-soft/40">
                     <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary-soft text-primary">
@@ -234,6 +234,7 @@
                   <span class="label"><span data-i18n="f_type"></span> <span class="text-destructive">*</span></span>
                   <div id="type-seg" class="seg grid w-full grid-cols-2 sm:grid-cols-4"></div>
                   <p id="type-hint" class="hint hidden"></p>
+                  <p class="field-error" data-error="exam.type"></p>
                 </div>
 
                 <div class="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-3">
@@ -243,6 +244,7 @@
                       <button type="button" class="seg-btn flex-1 justify-center" data-priority="routine"><span data-i18n="prio_routine"></span></button>
                       <button type="button" class="seg-btn flex-1 justify-center" data-priority="urgent"><i data-lucide="triangle-alert" class="h-3.5 w-3.5"></i><span data-i18n="prio_urgent"></span></button>
                     </div>
+                    <p class="field-error" data-error="exam.priority"></p>
                   </div>
                   <div>
                     <label class="label" for="e-datetime"><span data-i18n="f_datetime"></span> <span class="text-destructive">*</span></label>
@@ -250,7 +252,10 @@
                     <p class="field-error" data-error="exam.datetime"></p>
                   </div>
                   <div>
-                    <label class="label" for="e-device" data-i18n="f_device"></label>
+                    <div class="mb-1.5 flex items-center justify-between gap-2">
+                      <label class="label !mb-0" for="e-device" data-i18n="f_device"></label>
+                      <button type="button" class="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline" data-manage="devices"><i data-lucide="settings-2" class="h-3.5 w-3.5"></i><span data-i18n="cat_manage"></span></button>
+                    </div>
                     <div class="relative">
                       <select id="e-device" class="select" data-bind="exam.device"></select>
                       <i data-lucide="chevron-down" class="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"></i>
@@ -276,13 +281,13 @@
                   </div>
                   <div class="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-6">
                     <div class="sm:col-span-3">
-                      <label class="label" for="o-req-name"><span data-i18n="f_requester"></span> <span class="text-destructive">*</span></label>
+                      <label class="label" for="o-req-name"><span data-i18n="f_requester"></span> <span class="text-xs font-normal text-muted-foreground" data-i18n="optional"></span></label>
                       <input id="o-req-name" class="input" list="requesters-list" autocomplete="off" data-bind="order.reqName" data-i18n-placeholder="f_requester_ph" />
                       <datalist id="requesters-list"></datalist>
                       <p class="field-error" data-error="order.reqName"></p>
                     </div>
                     <div class="sm:col-span-2">
-                      <label class="label" for="o-crm"><span data-i18n="f_crm"></span> <span class="text-destructive">*</span></label>
+                      <label class="label" for="o-crm"><span data-i18n="f_crm"></span> <span class="text-xs font-normal text-muted-foreground" data-i18n="optional"></span></label>
                       <input id="o-crm" class="input tabular-nums" inputmode="numeric" autocomplete="off" data-bind="order.crmNumber" placeholder="000000" />
                       <p class="field-error" data-error="order.crmNumber"></p>
                     </div>
@@ -294,7 +299,7 @@
                       </div>
                     </div>
                     <div class="sm:col-span-6">
-                      <label class="label" for="o-cid"><span data-i18n="f_cid"></span> <span class="text-destructive">*</span></label>
+                      <label class="label" for="o-cid"><span data-i18n="f_cid"></span> <span class="text-xs font-normal text-muted-foreground" data-i18n="optional"></span></label>
                       <input id="o-cid" class="input" list="cid-list" autocomplete="off" data-bind="order.cidText" data-i18n-placeholder="f_cid_ph" />
                       <datalist id="cid-list"></datalist>
                       <p id="cid-hint" class="hint"></p>
@@ -305,7 +310,10 @@
                       <textarea id="o-indication" class="textarea min-h-16" rows="2" data-bind="order.indication" data-i18n-placeholder="f_order_indication_ph"></textarea>
                     </div>
                     <div class="sm:col-span-3">
-                      <label class="label" for="o-insurance" data-i18n="f_insurance"></label>
+                      <div class="mb-1.5 flex items-center justify-between gap-2">
+                      <label class="label !mb-0" for="o-insurance" data-i18n="f_insurance"></label>
+                      <button type="button" class="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline" data-manage="insurances"><i data-lucide="settings-2" class="h-3.5 w-3.5"></i><span data-i18n="cat_manage"></span></button>
+                    </div>
                       <div class="relative">
                         <select id="o-insurance" class="select" data-bind="order.insurance"></select>
                         <i data-lucide="chevron-down" class="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"></i>
@@ -472,6 +480,23 @@
   </div>
 
   <div id="toasts" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2"></div>
+
+  <div id="cat" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
+    <div class="card flex max-h-[85vh] w-full max-w-md flex-col shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="cat-title">
+      <div class="flex items-center gap-3 border-b border-border px-5 py-4">
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary"><i data-lucide="settings-2" class="h-4 w-4"></i></span>
+        <h2 id="cat-title" class="flex-1 text-base font-semibold"></h2>
+        <button type="button" class="btn btn-ghost btn-icon text-muted-foreground" data-cat-close data-i18n-title="close"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <form id="cat-form" class="flex gap-2 border-b border-border px-5 py-3" novalidate>
+        <input id="cat-name" class="input" maxlength="80" autocomplete="off" />
+        <button type="submit" class="btn btn-primary shrink-0"><i data-lucide="plus" class="h-4 w-4"></i><span data-i18n="cat_add"></span></button>
+      </form>
+      <p id="cat-error" class="hidden px-5 pt-2 text-xs font-medium text-destructive"></p>
+      <ul id="cat-list" class="min-h-0 flex-1 divide-y divide-border overflow-y-auto px-2 py-2"></ul>
+      <p class="border-t border-border px-5 py-3 text-xs text-muted-foreground" data-i18n="cat_hint"></p>
+    </div>
+  </div>
 
   <!-- data.js antes do script da página: NeuroData (CIDs, TUSS, convênios, pacientes) é usado já na inicialização -->
 @end

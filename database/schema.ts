@@ -60,8 +60,10 @@ export class ApiTokenSchema extends BaseModel {
 }
 
 export class ClinicSchema extends BaseModel {
-  static $columns = ['createdAt', 'id', 'name', 'settings', 'sla'] as const
+  static $columns = ['catalogs', 'createdAt', 'id', 'name', 'settings', 'sla'] as const
   $columns = ClinicSchema.$columns
+  @column({ prepare: (value: unknown) => (value == null ? value : JSON.stringify(value)) })
+  declare catalogs: any
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
   @column({ isPrimary: true })
@@ -187,7 +189,7 @@ export class ExamSchema extends BaseModel {
 }
 
 export class PatientSchema extends BaseModel {
-  static $columns = ['birthDate', 'clinicId', 'consent', 'cpf', 'createdAt', 'data', 'guardian', 'id', 'mrn', 'name', 'phone', 'sex'] as const
+  static $columns = ['birthDate', 'clinicId', 'consent', 'consentFile', 'cpf', 'createdAt', 'data', 'deletedAt', 'guardian', 'id', 'mrn', 'name', 'phone', 'sex'] as const
   $columns = PatientSchema.$columns
   @column.date()
   declare birthDate: DateTime | null
@@ -196,11 +198,15 @@ export class PatientSchema extends BaseModel {
   @column({ prepare: (value: unknown) => (value == null ? value : JSON.stringify(value)) })
   declare consent: any | null
   @column()
+  declare consentFile: string | null
+  @column()
   declare cpf: string | null
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
   @column({ prepare: (value: unknown) => (value == null ? value : JSON.stringify(value)) })
   declare data: any
+  @column.dateTime()
+  declare deletedAt: DateTime | null
   @column()
   declare guardian: string | null
   @column({ isPrimary: true })

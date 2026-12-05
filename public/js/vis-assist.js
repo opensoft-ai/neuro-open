@@ -17,6 +17,7 @@
 (() => {
   Object.assign(I18N.pt, {
     as_open: "Assistente IA", as_title: "Assistente", as_demo: "Demonstração",
+    as_off: "Assistente IA desativado: o servidor não tem uma chave de API de IA configurada. Peça ao administrador para configurar a chave no .env.",
     as_demo_hint: "Respostas montadas com os dados deste exame. Em produção, um modelo de linguagem com o mesmo contexto.",
     as_using: "Usando", as_ph: "Pergunte sobre este exame…", as_send: "Enviar", as_close: "Fechar",
     as_disclaimer: "Rascunho para revisão: confira no traçado antes de assinar.",
@@ -32,6 +33,7 @@
   });
   Object.assign(I18N.en, {
     as_open: "AI assistant", as_title: "Assistant", as_demo: "Demo",
+    as_off: "AI assistant is off: the server has no AI API key configured. Ask the administrator to set the key in .env.",
     as_demo_hint: "Answers built from this exam's data. In production, a language model with the same context.",
     as_using: "Using", as_ph: "Ask about this exam…", as_send: "Send", as_close: "Close",
     as_disclaimer: "Draft for review: check the trace before signing.",
@@ -471,6 +473,7 @@
   }
 
   function setOpen(on) {
+    if (on && !NeuroAI.enabled()) { toast(t("as_off"), "circle-alert"); return; }
     pane.classList.toggle("hidden", !on); pane.classList.toggle("flex", on);
     $("#as-side-btn")?.setAttribute("data-on", String(on));
     if (on) {
@@ -538,6 +541,11 @@
   const sideBtn = document.createElement("button");
   sideBtn.id = "as-side-btn"; sideBtn.type = "button"; sideBtn.className = "side-btn"; sideBtn.dataset.tone = "violet";
   sideBtn.innerHTML = `<i data-lucide="sparkles"></i><span data-i18n="as_open"></span><span class="ml-auto rounded-full bg-gradient-to-r from-[#1d64d8] to-[#7c3aed] px-1.5 text-[10px] font-semibold leading-4 text-white">IA</span>`;
+  if (!NeuroAI.enabled()) {
+    sideBtn.classList.add("opacity-50", "grayscale", "cursor-not-allowed");
+    sideBtn.setAttribute("aria-disabled", "true");
+    sideBtn.dataset.i18nTitle = "as_off";
+  }
   sideBtn.addEventListener("click", () => setOpen(pane.classList.contains("hidden")));
   // entre os botões de uso diário, logo depois de "Marcações"
   document.querySelector('#side-main [data-modal-open="marks"]')?.insertAdjacentElement("afterend", sideBtn);

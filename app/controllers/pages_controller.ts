@@ -26,6 +26,8 @@ export default class PagesController {
     if (page.permission && !can(roleOf(user), page.permission)) {
       return response.redirect('/worklist')
     }
+    const ai = new Assistant().enabled
+    if (route!.name === 'assistant' && !ai) return response.redirect('/worklist')
     const service = new StateService(user)
     const extra = [request.input('id'), request.input('exam')].filter(Boolean).map(String)
     const state = await service.load(extra)
@@ -37,7 +39,7 @@ export default class PagesController {
       neuroState: JSON.stringify(state).replace(/</g, '\\u003c'),
       neuroUser: JSON.stringify({
         ...clientUser(user, users),
-        ai: new Assistant().enabled,
+        ai,
       }).replace(/</g, '\\u003c'),
     })
     return view.render(page.view)

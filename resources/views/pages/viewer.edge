@@ -27,7 +27,17 @@
       </div>
     </header>
 
-    <div class="flex min-h-0 flex-1">
+    <div class="relative flex min-h-0 flex-1">
+      <div id="no-edf" class="absolute inset-0 z-40 hidden flex-col items-center justify-center gap-3 bg-background p-6 text-center">
+        <span class="flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-300"><i data-lucide="file-x" class="h-6 w-6"></i></span>
+        <h2 class="text-lg font-semibold" data-i18n="no_edf_title"></h2>
+        <p class="max-w-md text-sm text-muted-foreground" data-i18n="no_edf_text"></p>
+        <p id="no-edf-status" class="hidden text-sm font-medium text-primary"></p>
+        <div class="mt-2 flex flex-wrap justify-center gap-2">
+          <label class="btn btn-primary cursor-pointer" data-hide-for="resident"><i data-lucide="file-up" class="h-4 w-4"></i><span data-i18n="no_edf_send"></span><input id="no-edf-file" type="file" accept=".edf,.EDF" class="hidden" /></label>
+          <a href="/worklist" class="btn btn-outline"><i data-lucide="arrow-left" class="h-4 w-4"></i><span data-i18n="worklist"></span></a>
+        </div>
+      </div>
 
       <!-- ============ TRAÇADO ============ -->
       <section class="flex min-w-0 flex-1 flex-col">
@@ -89,14 +99,20 @@
             <div class="flex items-center justify-between gap-2 border-b border-border px-3 py-1.5">
               <p class="flex items-center gap-1.5 text-xs font-semibold"><i data-lucide="video" class="h-3.5 w-3.5 text-primary"></i><span data-i18n="video_title"></span></p>
               <div class="flex items-center gap-1">
-                <label class="btn btn-ghost btn-sm h-7 cursor-pointer px-2 text-xs text-muted-foreground" data-i18n-title="load_video">
-                  <i data-lucide="upload" class="h-3.5 w-3.5"></i><input id="video-file" type="file" accept="video/*" class="hidden" />
+                <label class="btn btn-ghost btn-sm h-7 cursor-pointer px-2 text-xs text-muted-foreground" data-i18n-title="load_video" data-hide-for="resident">
+                  <i data-lucide="upload" class="h-3.5 w-3.5"></i><input id="video-file" data-video-file type="file" accept=".mp4,.webm,.mov,video/mp4,video/webm,video/quicktime" class="hidden" />
                 </label>
                 <button class="btn btn-ghost btn-icon h-7 w-7 text-muted-foreground" data-action="video-close" data-i18n-title="close"><i data-lucide="x" class="h-3.5 w-3.5"></i></button>
               </div>
             </div>
             <div class="relative aspect-video bg-black">
-              <canvas id="vid-fake" class="absolute inset-0 h-full w-full"></canvas>
+              <div id="vid-empty" class="absolute inset-0 flex flex-col items-center justify-center gap-2 p-4 text-center">
+                <i data-lucide="video-off" class="h-6 w-6 text-slate-400"></i>
+                <p class="text-xs font-medium text-slate-200" data-i18n="video_none"></p>
+                <p class="text-[11px] leading-snug text-slate-400" data-i18n="video_none_hint" data-hide-for="resident"></p>
+                <label class="btn btn-primary btn-sm mt-1 h-7 cursor-pointer text-xs" data-hide-for="resident"><i data-lucide="upload" class="h-3.5 w-3.5"></i><span data-i18n="video_send"></span><input type="file" accept=".mp4,.webm,.mov,video/mp4,video/webm,video/quicktime" class="hidden" data-video-file /></label>
+              </div>
+              <p id="vid-progress" class="absolute inset-0 hidden items-center justify-center bg-black/70 text-xs font-medium text-white"></p>
               <video id="vid" class="absolute inset-0 hidden h-full w-full object-contain" muted playsinline></video>
             </div>
             <div class="flex items-center gap-2 px-3 py-2">

@@ -25,6 +25,9 @@ export type ScannedRoutes = {
     'state.log': { paramsTuple: [ParamValue]; params: {'code': ParamValue} }
     'exam_files.store': { paramsTuple: [ParamValue]; params: {'code': ParamValue} }
     'exam_files.show': { paramsTuple: [ParamValue,ParamValue]; params: {'code': ParamValue,'name': ParamValue} }
+    'consent_files.store': { paramsTuple: [ParamValue]; params: {'mrn': ParamValue} }
+    'consent_files.show': { paramsTuple: [ParamValue]; params: {'mrn': ParamValue} }
+    'patients.destroy': { paramsTuple: [ParamValue]; params: {'mrn': ParamValue} }
     'api_tokens.index': { paramsTuple?: []; params?: {} }
     'api_tokens.store': { paramsTuple?: []; params?: {} }
     'api_tokens.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -53,6 +56,7 @@ export type ScannedRoutes = {
     'dashboard': { paramsTuple?: []; params?: {} }
     'assistant': { paramsTuple?: []; params?: {} }
     'exam_files.show': { paramsTuple: [ParamValue,ParamValue]; params: {'code': ParamValue,'name': ParamValue} }
+    'consent_files.show': { paramsTuple: [ParamValue]; params: {'mrn': ParamValue} }
     'api_tokens.index': { paramsTuple?: []; params?: {} }
     'password.edit': { paramsTuple?: []; params?: {} }
     'api_exams.show': { paramsTuple: [ParamValue]; params: {'code': ParamValue} }
@@ -74,6 +78,7 @@ export type ScannedRoutes = {
     'dashboard': { paramsTuple?: []; params?: {} }
     'assistant': { paramsTuple?: []; params?: {} }
     'exam_files.show': { paramsTuple: [ParamValue,ParamValue]; params: {'code': ParamValue,'name': ParamValue} }
+    'consent_files.show': { paramsTuple: [ParamValue]; params: {'mrn': ParamValue} }
     'api_tokens.index': { paramsTuple?: []; params?: {} }
     'password.edit': { paramsTuple?: []; params?: {} }
     'api_exams.show': { paramsTuple: [ParamValue]; params: {'code': ParamValue} }
@@ -84,6 +89,7 @@ export type ScannedRoutes = {
     'assistant.chat': { paramsTuple?: []; params?: {} }
     'state.log': { paramsTuple: [ParamValue]; params: {'code': ParamValue} }
     'exam_files.store': { paramsTuple: [ParamValue]; params: {'code': ParamValue} }
+    'consent_files.store': { paramsTuple: [ParamValue]; params: {'mrn': ParamValue} }
     'api_tokens.store': { paramsTuple?: []; params?: {} }
     'password.update': { paramsTuple?: []; params?: {} }
     'session.destroy': { paramsTuple?: []; params?: {} }
@@ -96,6 +102,7 @@ export type ScannedRoutes = {
   }
   DELETE: {
     'state.destroy': { paramsTuple: [ParamValue]; params: {'key': ParamValue} }
+    'patients.destroy': { paramsTuple: [ParamValue]; params: {'mrn': ParamValue} }
   }
   PATCH: {
     'api_tokens.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }

@@ -59,6 +59,10 @@ export const PERMISSIONS = {
     label: { pt: 'Ver o log do exame', en: 'View the exam log' },
     grants: grants(false, true, true, true, true),
   },
+  deletePatients: {
+    label: { pt: 'Excluir pacientes', en: 'Delete patients' },
+    grants: grants(false, false, false, false, true),
+  },
   reassignExams: {
     label: { pt: 'Redistribuir exames', en: 'Reassign exams' },
     grants: grants(false, false, false, false, true),

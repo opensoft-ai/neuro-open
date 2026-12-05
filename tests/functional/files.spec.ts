@@ -50,6 +50,18 @@ test.group('exam files', (group) => {
     response.assertBodyContains({ url: '/exams/EX-2506/files/S001R01.edf' })
     const saved = await examOf('EX-2506')
     assert.equal(saved.edf_path, `edf/${DEMO_CLINIC_ID}/EX-2506/S001R01.edf`)
+    assert.equal(saved.data.channels, 64)
+    assert.equal(saved.data.duration, '1 min')
+    const log = await db.from('exam_log').where({ exam_id: saved.id, action: 'file_uploaded' })
+    assert.lengthOf(log, 1)
+
+    const broken = await client
+      .post('/api/exams/EX-2506/files')
+      .loginAs(await userAs('reception'))
+      .withCsrfToken()
+      .accept('json')
+      .file('file', Buffer.from('not an edf'), { filename: 'broken.edf' })
+    broken.assertStatus(422)
   })
 
   test('residents cannot upload exam files', async ({ client }) => {

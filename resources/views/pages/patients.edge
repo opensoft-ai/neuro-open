@@ -147,6 +147,7 @@
       </div>
 
       <div class="flex justify-end gap-2 border-t border-border px-5 py-3">
+        <span id="sheet-delete-wrap" class="mr-auto hidden"><button id="sheet-delete" type="button" class="btn btn-ghost text-destructive hover:bg-destructive/10 disabled:pointer-events-none disabled:opacity-50" data-action="delete-patient"><i data-lucide="trash-2" class="h-4 w-4"></i><span data-i18n="pd_btn"></span></button></span>
         <button class="btn btn-outline" data-sheet-close data-i18n="close"></button>
         <a id="sheet-new" class="btn btn-primary"><i data-lucide="file-plus" class="h-4 w-4"></i><span data-i18n="new_for"></span></a>
       </div>
@@ -341,6 +342,30 @@
   </div>
 
   <!-- Modal: registrar consentimento LGPD de paciente já cadastrado -->
+  <div id="pd" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
+    <form id="pd-form" class="card w-full max-w-md shadow-2xl" role="dialog" aria-modal="true" novalidate>
+      <div class="flex items-start gap-3 border-b border-border px-5 py-4">
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-destructive/10 text-destructive"><i data-lucide="trash-2" class="h-4 w-4"></i></span>
+        <div class="min-w-0 flex-1">
+          <h2 class="text-base font-semibold" data-i18n="pd_title"></h2>
+          <p id="pd-sub" class="truncate text-sm text-muted-foreground"></p>
+        </div>
+        <button type="button" class="btn btn-ghost btn-icon text-muted-foreground" data-pd-close data-i18n-title="close"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <div class="space-y-4 p-5">
+        <p class="text-sm text-muted-foreground" data-i18n="pd_text"></p>
+        <div>
+          <label class="np-label" for="pd-reason"><span data-i18n="pd_reason"></span> <span class="text-destructive">*</span></label>
+          <textarea id="pd-reason" class="input h-20 resize-none py-2" maxlength="500" data-i18n-placeholder="pd_reason_ph"></textarea>
+          <p class="np-err hidden" data-err="pd_reason"></p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 border-t border-border px-5 py-3">
+        <button type="button" class="btn btn-outline" data-pd-close data-i18n="cancel"></button>
+        <button type="submit" class="btn bg-destructive text-white hover:bg-destructive/90"><i data-lucide="trash-2" class="h-4 w-4"></i><span data-i18n="pd_confirm"></span></button>
+      </div>
+    </form>
+  </div>
   <div id="cm" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
     <form id="cm-form" class="card flex max-h-[90vh] w-full max-w-lg flex-col shadow-2xl" role="dialog" aria-modal="true" novalidate>
       <div class="flex items-start gap-3 border-b border-border px-5 py-4">
