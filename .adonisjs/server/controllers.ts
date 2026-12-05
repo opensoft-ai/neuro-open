@@ -7,6 +7,7 @@ export const controllers = {
   ExamFiles: () => import('#controllers/exam_files_controller'),
   Landing: () => import('#controllers/landing_controller'),
   Pages: () => import('#controllers/pages_controller'),
+  Password: () => import('#controllers/password_controller'),
   Session: () => import('#controllers/session_controller'),
   State: () => import('#controllers/state_controller'),
   Verify: () => import('#controllers/verify_controller'),

@@ -138,5 +138,6 @@ export default defineConfig({
   hooks: {
     init: [indexEntities()],
     buildStarting: [() => import('@adonisjs/vite/build_hook')],
+    devServerStarted: [() => import('./start/open_browser.js')],
   },
 })

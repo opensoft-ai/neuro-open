@@ -1,11 +1,7 @@
 @layouts.neuro({ title: "Visualizador · NeuroOpen", css: 'resources/css/pages/viewer.css', vendor: ["resources/js/icons.js","resources/js/editor.js"], scripts: ["store","session","ai","data","examlog","dictation","edf","pages/viewer","vis-trends","vis-montage","vis-figure","vis-assist","vis-comments","vis-ui"], bodyClass: "h-screen overflow-hidden bg-background font-sans text-foreground antialiased" })
   @slot('head')
   <script>
-    (() => {
-      const saved = localStorage.getItem("neuroopen-theme");
-      const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-      document.documentElement.classList.toggle("dark", dark);
-    })();
+    document.documentElement.classList.toggle("dark", localStorage.getItem("neuroopen-theme") === "dark");
   </script>
   @end
   <div class="flex h-full flex-col">

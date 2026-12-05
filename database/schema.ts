@@ -320,7 +320,7 @@ export class UserSettingSchema extends BaseModel {
 }
 
 export class UserSchema extends BaseModel {
-  static $columns = ['clinicId', 'createdAt', 'email', 'fullName', 'id', 'isActive', 'isCoordinator', 'lastAccessAt', 'password', 'profile', 'role', 'supervisorId', 'updatedAt'] as const
+  static $columns = ['clinicId', 'createdAt', 'email', 'fullName', 'id', 'isActive', 'isCoordinator', 'lastAccessAt', 'mustChangePassword', 'password', 'passwordChangedAt', 'profile', 'role', 'supervisorId', 'updatedAt'] as const
   $columns = UserSchema.$columns
   @column()
   declare clinicId: string
@@ -338,8 +338,12 @@ export class UserSchema extends BaseModel {
   declare isCoordinator: boolean
   @column.dateTime()
   declare lastAccessAt: DateTime | null
+  @column()
+  declare mustChangePassword: boolean
   @column({ serializeAs: null })
   declare password: string
+  @column.dateTime()
+  declare passwordChangedAt: DateTime | null
   @column({ prepare: (value: unknown) => (value == null ? value : JSON.stringify(value)) })
   declare profile: any
   @column()

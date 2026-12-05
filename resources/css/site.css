@@ -23,8 +23,14 @@ html {
   .btn-dark {
     @apply bg-slate-900 text-white hover:bg-slate-800;
   }
+  .btn-primary {
+    @apply bg-brand text-white shadow-sm hover:bg-brand/90;
+  }
   .btn-outline {
     @apply border border-slate-300 bg-white text-slate-900 hover:bg-slate-50;
+  }
+  .es-text {
+    @apply bg-linear-to-r from-[#3d6cb9] to-[#d9779f] bg-clip-text font-semibold text-transparent;
   }
   .lang-btn {
     @apply cursor-pointer rounded px-2.5 py-1 text-slate-500 transition-colors hover:text-slate-900;

@@ -19,9 +19,10 @@
         <button type="button" class="lang-btn" data-lang="pt">PT</button>
         <button type="button" class="lang-btn" data-lang="en">EN</button>
       </div>
-      <a href="{{ repoUrl }}" class="btn btn-dark h-9" target="_blank" rel="noopener">
+      <a href="{{ repoUrl }}" class="btn btn-outline h-9 max-sm:hidden" target="_blank" rel="noopener">
         <svg class="h-4 w-4"><use href="#gh" /></svg>GitHub
       </a>
+      @!site.enterButton({ size: 'h-9' })
     </div>
   </div>
 </header>

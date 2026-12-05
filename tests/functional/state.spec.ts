@@ -183,7 +183,9 @@ test.group('state api', (group) => {
       ...users,
       { ...created, password: undefined },
     ])
-    assert.lengthOf(await db.from('users').where('email', created.email), 1)
+    const rows = await db.from('users').where('email', created.email)
+    assert.lengthOf(rows, 1)
+    assert.isTrue(rows[0].must_change_password)
     const login = await client
       .post('/login')
       .withCsrfToken()

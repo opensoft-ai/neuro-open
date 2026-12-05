@@ -43,8 +43,10 @@
     document.querySelectorAll("[data-user-role]").forEach((el) => (el.textContent = user.role[lang]));
     document.querySelectorAll("[data-user-initials]").forEach((el) =>
       (el.textContent = user.name.replace(/^(Dra?\.)\s*/, "").split(" ").map((p) => p[0]).slice(0, 2).join("").toUpperCase()));
-    document.querySelectorAll("[data-role]").forEach((el) => (el.style.display = el.dataset.role.split(" ").includes(user.profile) ? "" : "none"));
-    document.querySelectorAll("[data-hide-for]").forEach((el) => (el.style.display = el.dataset.hideFor.split(" ").includes(user.profile) ? "none" : ""));
+    const kinds = [user.profile, user.resident && "resident"];
+    const matches = (list) => list.split(" ").some((k) => kinds.includes(k));
+    document.querySelectorAll("[data-role]").forEach((el) => (el.style.display = matches(el.dataset.role) ? "" : "none"));
+    document.querySelectorAll("[data-hide-for]").forEach((el) => (el.style.display = matches(el.dataset.hideFor) ? "none" : ""));
   }
   document.addEventListener("click", (e) => {
     if (e.target.closest("[data-logout]")) { e.preventDefault(); logout(); }

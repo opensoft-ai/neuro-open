@@ -29,7 +29,7 @@ export const PERMISSIONS = {
   },
   registerExams: {
     label: { pt: 'Cadastrar exames', en: 'Register exams' },
-    grants: grants(true, true, false, false, false),
+    grants: grants(true, true, false, true, true),
   },
   openTrace: {
     label: { pt: 'Abrir o traçado', en: 'Open the trace' },

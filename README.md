@@ -228,6 +228,7 @@ Good first contributions include translations, viewer filters and montages, and 
 ## Security and privacy
 
 - Passwords are hashed, sessions are cookie-based, and every request is protected by CSRF and Shield headers.
+- A temporary password set by the coordinator must be changed at the first sign-in. Every user can change their password in Settings.
 - Access is checked on the server for every page and every write, according to the user's role.
 - The exam audit log cannot be edited or deleted, even by the application itself.
 - Patient identifiers are removed before any text reaches an AI provider.

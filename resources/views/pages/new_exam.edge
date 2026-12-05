@@ -1,11 +1,7 @@
 @layouts.neuro({ title: "Novo exame · NeuroOpen", css: 'resources/css/pages/new_exam.css', vendor: ["resources/js/icons.js"], scripts: ["store","session","data","pages/new_exam","notifications"], bodyClass: "bg-background text-foreground font-sans antialiased" })
   @slot('head')
   <script>
-    (() => {
-      const saved = localStorage.getItem("neuroopen-theme");
-      const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-      document.documentElement.classList.toggle("dark", dark);
-    })();
+    document.documentElement.classList.toggle("dark", localStorage.getItem("neuroopen-theme") === "dark");
   </script>
   @end
   <div class="flex min-h-screen">
@@ -27,7 +23,7 @@
           <a href="/worklist" class="nav-item">
             <i data-lucide="list-checks" class="h-4 w-4"></i><span data-i18n="nav_worklist"></span>
           </a>
-          <a href="/exams/new" class="nav-item" data-active="true">
+          <a href="/exams/new" data-hide-for="resident" class="nav-item" data-active="true">
             <i data-lucide="file-plus" class="h-4 w-4"></i><span data-i18n="nav_new"></span>
           </a>
           <a href="/patients" class="nav-item"><i data-lucide="users" class="h-4 w-4"></i><span data-i18n="nav_patients"></span></a>

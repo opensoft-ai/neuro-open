@@ -28,6 +28,8 @@ export type ScannedRoutes = {
     'api_tokens.index': { paramsTuple?: []; params?: {} }
     'api_tokens.store': { paramsTuple?: []; params?: {} }
     'api_tokens.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'password.edit': { paramsTuple?: []; params?: {} }
+    'password.update': { paramsTuple?: []; params?: {} }
     'session.destroy': { paramsTuple?: []; params?: {} }
     'api_patients.store': { paramsTuple?: []; params?: {} }
     'api_exams.store': { paramsTuple?: []; params?: {} }
@@ -52,6 +54,7 @@ export type ScannedRoutes = {
     'assistant': { paramsTuple?: []; params?: {} }
     'exam_files.show': { paramsTuple: [ParamValue,ParamValue]; params: {'code': ParamValue,'name': ParamValue} }
     'api_tokens.index': { paramsTuple?: []; params?: {} }
+    'password.edit': { paramsTuple?: []; params?: {} }
     'api_exams.show': { paramsTuple: [ParamValue]; params: {'code': ParamValue} }
     'api_exams.report': { paramsTuple: [ParamValue]; params: {'code': ParamValue} }
   }
@@ -72,6 +75,7 @@ export type ScannedRoutes = {
     'assistant': { paramsTuple?: []; params?: {} }
     'exam_files.show': { paramsTuple: [ParamValue,ParamValue]; params: {'code': ParamValue,'name': ParamValue} }
     'api_tokens.index': { paramsTuple?: []; params?: {} }
+    'password.edit': { paramsTuple?: []; params?: {} }
     'api_exams.show': { paramsTuple: [ParamValue]; params: {'code': ParamValue} }
     'api_exams.report': { paramsTuple: [ParamValue]; params: {'code': ParamValue} }
   }
@@ -81,6 +85,7 @@ export type ScannedRoutes = {
     'state.log': { paramsTuple: [ParamValue]; params: {'code': ParamValue} }
     'exam_files.store': { paramsTuple: [ParamValue]; params: {'code': ParamValue} }
     'api_tokens.store': { paramsTuple?: []; params?: {} }
+    'password.update': { paramsTuple?: []; params?: {} }
     'session.destroy': { paramsTuple?: []; params?: {} }
     'api_patients.store': { paramsTuple?: []; params?: {} }
     'api_exams.store': { paramsTuple?: []; params?: {} }

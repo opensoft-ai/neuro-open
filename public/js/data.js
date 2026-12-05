@@ -234,7 +234,7 @@
       Não há perfil de administrador: um médico marcado como coordenador (coordinator: true)
       também altera os dados da clínica, gerencia usuários e redistribui exames. */
   const ROLES = {
-    doctor:    { pt: "Médico",        en: "Physician",     color: "blue",    perms: ["worklist", "patients", "viewer", "marks", "report", "sign", "templates", "share", "log"] },
+    doctor:    { pt: "Médico",        en: "Physician",     color: "blue",    perms: ["worklist", "exams", "patients", "viewer", "marks", "report", "sign", "templates", "share", "log"] },
     technician:{ pt: "Técnico",       en: "Technician",    color: "amber",   perms: ["exams", "patients", "worklist", "viewer", "marks", "log"] },
     reception: { pt: "Recepção",      en: "Reception",     color: "emerald", perms: ["exams", "patients", "worklist", "share"] },
   };

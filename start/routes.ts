@@ -44,7 +44,13 @@ router
     router
       .patch('/api/tokens/:id', [ApiTokensController, 'update'])
       .where('id', router.matchers.uuid())
+  })
+  .use([middleware.auth(), middleware.passwordChange()])
 
+router
+  .group(() => {
+    router.get('/password', [controllers.Password, 'edit']).as('password.edit')
+    router.post('/password', [controllers.Password, 'update'])
     router.post('logout', [controllers.Session, 'destroy']).as('session.destroy')
   })
   .use(middleware.auth())

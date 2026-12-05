@@ -52,10 +52,10 @@ test.group('exam files', (group) => {
     assert.equal(saved.edf_path, `edf/${DEMO_CLINIC_ID}/EX-2506/S001R01.edf`)
   })
 
-  test('doctors cannot upload exam files', async ({ client }) => {
+  test('residents cannot upload exam files', async ({ client }) => {
     const response = await client
       .post('/api/exams/EX-2503/files')
-      .loginAs(await userAs('doctor'))
+      .loginAs(await userAs('resident'))
       .withCsrfToken()
       .file('file', SAMPLE)
     response.assertStatus(403)

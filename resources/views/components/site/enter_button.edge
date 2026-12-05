@@ -1,0 +1,5 @@
+@if(auth?.isAuthenticated)
+  <a href="/worklist" class="btn btn-primary {{ size }}">{{ svg('lucide:layout-dashboard', { class: 'h-4 w-4' }) }}<span data-en="Open the system">Abrir o sistema</span></a>
+@else
+  <a href="/login" class="btn btn-primary {{ size }}">{{ svg('lucide:log-in', { class: 'h-4 w-4' }) }}<span data-en="Sign in">Entrar</span></a>
+@end

@@ -15,7 +15,8 @@ test.group('roles', () => {
   test('grants follow the permission table', ({ assert }) => {
     assert.isTrue(can('reception', 'registerExams'))
     assert.isFalse(can('reception', 'openTrace'))
-    assert.isFalse(can('doctor', 'registerExams'))
+    assert.isTrue(can('doctor', 'registerExams'))
+    assert.isFalse(can('resident', 'registerExams'))
     assert.equal(can('resident', 'signReports'), 'with_supervisor')
     assert.isFalse(can('doctor', 'manageUsers'))
     assert.isTrue(can('coordinator', 'manageUsers'))

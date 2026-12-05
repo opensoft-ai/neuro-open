@@ -1,11 +1,7 @@
 @layouts.neuro({ title: "Dashboard · NeuroOpen", css: 'resources/css/pages/dashboard.css', vendor: ["resources/js/icons.js"], scripts: ["store","session","data","pages/dashboard","notifications"], bodyClass: "bg-background text-foreground font-sans antialiased" })
   @slot('head')
   <script>
-    (() => {
-      const saved = localStorage.getItem("neuroopen-theme");
-      const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-      document.documentElement.classList.toggle("dark", dark);
-    })();
+    document.documentElement.classList.toggle("dark", localStorage.getItem("neuroopen-theme") === "dark");
   </script>
   @end
   <div class="flex min-h-screen">
@@ -29,7 +25,7 @@
           <a href="/worklist" class="nav-item">
             <i data-lucide="list-checks" class="h-4 w-4"></i><span data-i18n="nav_worklist"></span>
           </a>
-          <a href="/exams/new" class="nav-item">
+          <a href="/exams/new" data-hide-for="resident" class="nav-item">
             <i data-lucide="file-plus" class="h-4 w-4"></i><span data-i18n="nav_new"></span>
           </a>
           <a href="/patients" class="nav-item"><i data-lucide="users" class="h-4 w-4"></i><span data-i18n="nav_patients"></span></a>
@@ -90,7 +86,7 @@
           </div>
           <div class="flex gap-2">
             <a href="/worklist" class="btn btn-outline"><i data-lucide="list-checks" class="h-4 w-4"></i><span data-i18n="go_worklist"></span></a>
-            <a href="/exams/new" class="btn btn-primary"><i data-lucide="plus" class="h-4 w-4"></i><span data-i18n="new_exam"></span></a>
+            <a href="/exams/new" data-hide-for="resident" class="btn btn-primary"><i data-lucide="plus" class="h-4 w-4"></i><span data-i18n="new_exam"></span></a>
           </div>
         </div>
 

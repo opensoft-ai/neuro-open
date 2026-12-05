@@ -46,6 +46,8 @@ const I18N = {
     reason_quality: "Qualidade técnica insuficiente", reason_other: "Outro motivo",
     toast_deleted: "Exame {id} de {name} excluído.",
     theme_toggle: "Alternar tema claro/escuro",
+    ex_btn: "Exportar", ex_csv: "Planilha (CSV)", ex_pdf: "PDF", ex_empty: "Nenhum exame para exportar.",
+    ex_generated: "Gerado em {t} · {n} exames", ex_mrn: "Prontuário", ex_type: "Tipo", ex_received: "Recebido em", ex_released: "Laudado em",
   },
   en: {
     nav_section_main: "Workflow", nav_section_system: "System",
@@ -93,6 +95,8 @@ const I18N = {
     reason_quality: "Insufficient technical quality", reason_other: "Other reason",
     toast_deleted: "Exam {id} for {name} deleted.",
     theme_toggle: "Toggle light/dark theme",
+    ex_btn: "Export", ex_csv: "Spreadsheet (CSV)", ex_pdf: "PDF", ex_empty: "No exams to export.",
+    ex_generated: "Generated on {t} · {n} exams", ex_mrn: "Record no.", ex_type: "Type", ex_received: "Received", ex_released: "Reported",
   },
 };
 
@@ -372,10 +376,12 @@ function renderPager(total) {
 }
 
 /* ========================= Render principal ========================= */
+const visibleExams = (base = baseFiltered()) => sorted(base.filter(QUICK[state.quick] || QUICK.all));
+
 function render() {
   const base = baseFiltered();
   renderQuick(base);
-  const list = sorted(base.filter(QUICK[state.quick] || QUICK.all));
+  const list = visibleExams(base);
   // seta no cabeçalho ordenado
   document.querySelectorAll("[data-sort]").forEach((b) => {
     const on = state.sort ? state.sort.key === b.dataset.sort : b.dataset.sort === "due";
@@ -392,6 +398,82 @@ function render() {
   const filtersOn = state.search || n || state.sort || state.quick !== "all";
   $("#clear").classList.toggle("hidden", !filtersOn);
   lucide.createIcons();
+}
+
+/* ========================= Exportar ========================= */
+function toggleExport(open = $("#ex-menu").classList.contains("hidden")) {
+  $("#ex-menu").classList.toggle("hidden", !open);
+  $("#ex-open").setAttribute("aria-expanded", String(open));
+}
+
+function dueText(e) {
+  const s = NeuroData.slaOf(e);
+  if (s.done) return t(s.state === "met" ? "sla_met" : "sla_missed");
+  return s.left < 0 ? t("sla_late", { t: fmtDuration(-s.left) }) : t("sla_due", { t: fmtDuration(s.left) });
+}
+
+function exportTable() {
+  const head = [t("col_exam"), t("col_patient"), t("ex_mrn"), t("ex_type"), t("col_priority"), t("col_status"), t("col_doctor"), t("ex_received"), t("col_due"), t("ex_released")];
+  const rows = visibleExams().map((e) => [
+    e.id, e.patient, e.mrn, t("type_" + e.type), t("prio_" + e.priority), t("status_" + e.status),
+    e.doctor || t("unassigned"), fmtDateTime(e.receivedMin), dueText(e), e.reportedMin != null ? fmtDateTime(e.reportedMin) : "",
+  ]);
+  return { head, rows };
+}
+
+function downloadFile(content, type, name) {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const link = Object.assign(document.createElement("a"), { href: url, download: name });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function exportCsv({ head, rows }, name) {
+  const sep = state.lang === "pt" ? ";" : ",";
+  const cell = (value) => {
+    const text = /^[=+\-@\t\r]/.test(String(value)) ? "'" + value : String(value);
+    return /["\r\n]/.test(text) || text.includes(sep) ? `"${text.replace(/"/g, '""')}"` : text;
+  };
+  const csv = [head, ...rows].map((row) => row.map(cell).join(sep)).join("\r\n");
+  downloadFile("\uFEFF" + csv, "text/csv;charset=utf-8", name + ".csv");
+}
+
+function exportPdf({ head, rows }, name) {
+  const clinic = NeuroData.loadClinic()?.name || "";
+  const generated = new Intl.DateTimeFormat(locale(), { dateStyle: "short", timeStyle: "short" }).format(new Date());
+  const html = `<!DOCTYPE html><html lang="${locale()}"><head><meta charset="utf-8"><title>${esc(name)}</title><style>
+    @page { size: A4 landscape; margin: 12mm; }
+    body { font: 9pt/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; color: #0f172a; margin: 0; }
+    h1 { font-size: 14pt; margin: 0; } p { margin: 2pt 0 10pt; color: #475569; }
+    table { width: 100%; border-collapse: collapse; }
+    th { background: #f1f5f9; text-align: left; font-weight: 600; }
+    th, td { border: 0.5pt solid #cbd5e1; padding: 3pt 5pt; vertical-align: top; }
+    tr { break-inside: avoid; } thead { display: table-header-group; }
+  </style></head><body>
+    <h1>Worklist${clinic ? " · " + esc(clinic) : ""}</h1>
+    <p>${esc(t("ex_generated", { t: generated, n: rows.length }))}</p>
+    <table><thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead>
+    <tbody>${rows.map((row) => `<tr>${row.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>
+  </body></html>`;
+  const frame = Object.assign(document.createElement("iframe"), { srcdoc: html, title: name });
+  frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0";
+  frame.addEventListener("load", () => {
+    const title = document.title;
+    document.title = name;
+    frame.contentWindow.addEventListener("afterprint", () => { document.title = title; frame.remove(); });
+    frame.contentWindow.focus();
+    frame.contentWindow.print();
+  }, { once: true });
+  document.body.append(frame);
+}
+
+function exportWorklist(format) {
+  const table = exportTable();
+  if (!table.rows.length) { toast(t("ex_empty")); return; }
+  const name = `worklist-${isoDay(new Date())}`;
+  if (format === "csv") exportCsv(table, name); else exportPdf(table, name);
 }
 
 /* ========================= Toast ========================= */
@@ -544,6 +626,10 @@ delModal.addEventListener("click", (ev) => { if (ev.target.closest("[data-del-cl
 /* ========================= Eventos ========================= */
 document.addEventListener("click", (ev) => {
   const target = ev.target;
+  if (!target.closest("#ex-wrap")) toggleExport(false);
+  const exportBtn = target.closest("[data-export]");
+  if (exportBtn) { toggleExport(false); exportWorklist(exportBtn.dataset.export); return; }
+  if (target.closest("#ex-open")) { toggleExport(); return; }
 
   const langBtn = target.closest("[data-lang]");
   if (langBtn) { state.lang = langBtn.dataset.lang; NeuroStore.setItem("neuroopen-lang", state.lang); renderStatic(); render(); return; }
@@ -611,6 +697,7 @@ $("#theme-toggle").addEventListener("click", () => {
 
 document.addEventListener("keydown", (ev) => {
   if (ev.key !== "Escape") return;
+  toggleExport(false);
   if (delModal.classList.contains("flex")) closeDelete(); else closeMenu();
 });
 window.addEventListener("scroll", closeMenu, true);

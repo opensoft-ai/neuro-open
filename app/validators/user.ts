@@ -13,3 +13,13 @@ export const loginValidator = vine.create({
   email: email(),
   password: vine.string(),
 })
+
+export const passwordValidator = vine.create({
+  current_password: vine.string(),
+  password: vine
+    .string()
+    .minLength(8)
+    .maxLength(128)
+    .confirmed({ confirmationField: 'password_confirmation' })
+    .notSameAs('current_password'),
+})

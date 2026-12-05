@@ -26,6 +26,7 @@
           Sem licença paga e sem depender do fabricante do aparelho.
         </p>
         <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+          @!site.enterButton({ size: 'h-11 px-5' })
           <a href="{{ repoUrl }}" target="_blank" rel="noopener" class="btn btn-dark h-11 px-5"><svg class="h-4 w-4"><use href="#gh" /></svg><span data-en="View on GitHub">Ver no GitHub</span></a>
           <a href="#documentacao" class="btn btn-outline h-11 px-5">{{ svg('lucide:book-open', { class: 'h-4 w-4' }) }}<span data-en="Documentation">Documentação</span></a>
         </div>
@@ -344,7 +345,7 @@
   </main>
 
   <section class="border-t border-slate-200 bg-slate-50">
-    <p class="mx-auto flex max-w-6xl items-center justify-center gap-2 px-5 py-8 text-sm text-slate-500"><span data-en="Made in Brazil">Feito no Brasil</span><svg class="h-3.5 w-5 rounded-[2px]" viewBox="0 0 20 14" aria-label="Bandeira do Brasil" data-en-aria-label="Flag of Brazil" role="img"><rect width="20" height="14" fill="#009C3B"/><path d="M10 1.6 18.2 7 10 12.4 1.8 7z" fill="#FFDF00"/><circle cx="10" cy="7" r="3.1" fill="#002776"/><path d="M7.05 6.2a6.5 6.5 0 0 1 5.85 1.55" stroke="#fff" stroke-width=".6" fill="none"/></svg></p>
+    <p class="mx-auto flex max-w-6xl items-center justify-center gap-2 px-5 py-8 text-sm text-slate-500"><span data-en="Made in <span class='es-text'>Espírito Santo</span>, Brazil">Feito no <span class="es-text">Espírito Santo</span>, Brasil</span><svg class="h-3.5 w-5 rounded-[2px] ring-1 ring-slate-200" viewBox="0 0 20 14" aria-label="Bandeira do Espírito Santo" data-en-aria-label="Flag of Espírito Santo" role="img"><rect width="20" height="14" fill="#fff"/><rect width="20" height="4.67" fill="#3d6cb9"/><rect y="9.33" width="20" height="4.67" fill="#e8a0bf"/></svg></p>
   </section>
 
   @!site.footer({ repoUrl, base: '' })

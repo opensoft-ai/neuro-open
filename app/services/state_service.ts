@@ -862,7 +862,7 @@ export default class StateService {
         supervisor_id: role === 'resident' ? users.idOf(u.supervisor) : null,
         updated_at: new Date(),
         ...(typeof u.password === 'string' && u.password.length >= 8
-          ? { password: await hash.make(u.password) }
+          ? { password: await hash.make(u.password), must_change_password: true }
           : {}),
       }
       if (existing) {

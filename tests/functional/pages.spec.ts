@@ -45,7 +45,7 @@ test.group('pages', (group) => {
       ['reception', '/viewer'],
       ['reception', '/templates'],
       ['technician', '/templates'],
-      ['doctor', '/exams/new'],
+      ['resident', '/exams/new'],
     ] as const
     for (const [who, path] of cases) {
       const response = await client
