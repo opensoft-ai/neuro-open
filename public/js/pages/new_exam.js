@@ -601,14 +601,14 @@ async function upload(code, file) {
 async function submit() {
   const p = currentPatient();
   const stored = JSON.parse(NeuroStore.getItem("neuroopen-exams-extra") || "[]");
-  const id = JSON.parse(NeuroStore.getItem("neuroopen-next-code"));
-  window.__NEURO__["neuroopen-next-code"] = `EX-${+id.replace(/\D/g, "") + 1}`;
+  const id = NeuroStore.reserve("exam");
+  if (!id) return;
   const age = ageFrom(p.birth);
   let mrn = p.mrn;
   if (!mrn) {
-    // paciente novo: grava no cadastro com o consentimento LGPD (prontuário livre também entre os exames já criados)
-    const num = (m) => +String(m || "").replace(/\D/g, "") || 0;
-    mrn = `P-${Math.max(num(NeuroData.nextMrn()), ...stored.map((e) => num(e.mrn) + 1))}`;
+    // paciente novo: o servidor reserva o prontuário, para duas recepções nunca gerarem o mesmo número
+    mrn = NeuroStore.reserve("patient");
+    if (!mrn) return;
     const rec = { name: p.name.trim().replace(/\s+/g, " "), birth: p.birth, sex: p.sex, mrn, doc: p.doc, phone: p.phone };
     if (isMinor(p.birth)) rec.guardian = p.guardian.trim().replace(/\s+/g, " ");
     rec.consent = {

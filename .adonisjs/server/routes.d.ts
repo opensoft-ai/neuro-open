@@ -21,6 +21,7 @@ export type ScannedRoutes = {
     'assistant': { paramsTuple?: []; params?: {} }
     'state.update': { paramsTuple?: []; params?: {} }
     'state.destroy': { paramsTuple: [ParamValue]; params: {'key': ParamValue} }
+    'state.reserve': { paramsTuple: [ParamValue]; params: {'kind': ParamValue} }
     'assistant.chat': { paramsTuple?: []; params?: {} }
     'state.log': { paramsTuple: [ParamValue]; params: {'code': ParamValue} }
     'exam_files.store': { paramsTuple: [ParamValue]; params: {'code': ParamValue} }
@@ -86,6 +87,7 @@ export type ScannedRoutes = {
   }
   POST: {
     'session.store': { paramsTuple?: []; params?: {} }
+    'state.reserve': { paramsTuple: [ParamValue]; params: {'kind': ParamValue} }
     'assistant.chat': { paramsTuple?: []; params?: {} }
     'state.log': { paramsTuple: [ParamValue]; params: {'code': ParamValue} }
     'exam_files.store': { paramsTuple: [ParamValue]; params: {'code': ParamValue} }

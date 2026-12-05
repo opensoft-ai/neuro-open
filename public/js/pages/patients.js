@@ -517,7 +517,9 @@ async function saveNewPatient() {
     return;
   }
 
-  const p = { name: v("name").replace(/\s+/g, " "), social: v("social").replace(/\s+/g, " "), birth, sex: np.sex, mrn: np.mrn, doc: v("doc"), phone: v("phone"), created: Date.now() };
+  const mrn = NeuroStore.reserve("patient");
+  if (!mrn) return;
+  const p = { name: v("name").replace(/\s+/g, " "), social: v("social").replace(/\s+/g, " "), birth, sex: np.sex, mrn, doc: v("doc"), phone: v("phone"), created: Date.now() };
   if (y < 18) p.guardian = v("guardian");
   // dados opcionais: só grava o que foi preenchido
   ["cns", "rg", "mother", "gender", "email"].forEach((k) => { if (v(k)) p[k] = v(k); });

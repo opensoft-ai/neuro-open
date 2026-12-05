@@ -205,11 +205,9 @@
   const UFS = ["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"];
 
   const DEFAULT_CLINIC = {
-    name: "Clínica Exemplo de Neurofisiologia", legalName: "Clínica Exemplo de Neurofisiologia Ltda.",
-    cnpj: "00.000.000/0001-00", cnes: "0000000",
-    address: "Rua Exemplo, 100 · Centro", city: "São Paulo", uf: "SP", phone: "(11) 0000-0000", email: "contato@clinicaexemplo.com.br",
+    name: "", legalName: "", cnpj: "", cnes: "", address: "", city: "", uf: "", phone: "", email: "",
     logo: null, color: "#1d64d8",
-    director: { name: "Dra. Helena Prado", crm: "CRM-SP 000000" }, // responsável técnico (obrigatório no laudo)
+    director: { name: "", crm: "" },
     footerNote: "Este laudo tem validade com assinatura eletrônica. Confira a autenticidade pelo QR code ou pelo código de verificação.",
     showQr: true, showDirector: true,
   };

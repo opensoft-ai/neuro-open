@@ -137,9 +137,9 @@ function readProfile() {
   profile.specialty = $("#p-spec").value.trim();
   profile.area = $("#p-area").value.trim();
   profile.otherCrms = $$("[data-crm-row]").map((row) => ({
-    number: row.querySelector("[data-crm=number]").value.replace(/D/g, ""),
+    number: row.querySelector("[data-crm=number]").value.replace(/\D/g, ""),
     uf: row.querySelector("[data-crm=uf]").value,
-    rqe: row.querySelector("[data-crm=rqe]").value.replace(/D/g, ""),
+    rqe: row.querySelector("[data-crm=rqe]").value.replace(/\D/g, ""),
   }));
 }
 function renderCrms() {
@@ -256,12 +256,12 @@ function renderClinicPreview() {
                    : `<div class="flex h-8 w-8 items-center justify-center rounded-md text-white" style="background:${esc(c.color)}"><i data-lucide="brain" class="h-4 w-4"></i></div>`}
           <div class="leading-tight">
             <p class="text-[11px] font-semibold">${esc(c.name || "—")}</p>
-            <p class="text-[8px] text-slate-500">${esc([c.address, `${c.city} · ${c.uf}`, c.phone].filter(Boolean).join(" · "))}</p>
+            <p class="text-[8px] text-slate-500">${esc([c.address, [c.city, c.uf].filter(Boolean).join(" · "), c.phone].filter(Boolean).join(" · "))}</p>
             <p class="text-[7px] text-slate-400">${esc([c.cnpj && `CNPJ ${c.cnpj}`, c.cnes && `CNES ${c.cnes}`].filter(Boolean).join(" · "))}</p>
           </div>
         </div>
         <div class="text-right text-[8px] text-slate-500"><p class="font-mono">EX-2501</p>
-          ${c.showDirector && c.director?.name ? `<p class="mt-0.5 text-[7px]">${t("director")}: ${esc(c.director.name)} · ${esc(c.director.crm)}</p>` : ""}</div>
+          ${c.showDirector && c.director?.name ? `<p class="mt-0.5 text-[7px]">${t("director")}: ${esc([c.director.name, c.director.crm].filter(Boolean).join(" · "))}</p>` : ""}</div>
       </header>
       <p class="mt-4 text-center text-[11px] font-semibold">${t("report_title")}</p>
       <div class="mt-3 h-10 rounded bg-slate-50"></div>

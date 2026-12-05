@@ -5,6 +5,7 @@ import string from '@adonisjs/core/helpers/string'
 import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 import type User from '#models/user'
 import { can, roleOf, type Permission } from '#abilities/roles'
+import { peekCode } from '#api/public/sequences'
 
 type Json = any
 type Row = Record<string, any>
@@ -287,19 +288,9 @@ export default class StateService {
       })
     }
 
-    const [{ max }] = await db
-      .from('exams')
-      .where('clinic_id', this.clinicId)
-      .select(db.raw("max(nullif(regexp_replace(code, '[^0-9]', '', 'g'), '')::int) as max"))
-
-    const [{ max: maxMrn }] = await db
-      .from('patients')
-      .where('clinic_id', this.clinicId)
-      .select(db.raw("max(nullif(regexp_replace(mrn, '[^0-9]', '', 'g'), '')::int) as max"))
-
     const state: Record<string, Json> = {
-      'neuroopen-next-code': `EX-${Math.max(2412, Number(max ?? 0)) + 1}`,
-      'neuroopen-next-mrn': `P-${Math.max(10482, Number(maxMrn ?? 0)) + 1}`,
+      'neuroopen-next-code': await peekCode('exam', this.clinicId),
+      'neuroopen-next-mrn': await peekCode('patient', this.clinicId),
       'neuroopen-exams-extra': exams,
       'neuroopen-exams-deleted': deleted,
       'neuroopen-patients-extra': patients.map((p) => ({
@@ -687,11 +678,12 @@ export default class StateService {
           name: i.name.trim().replace(/\s+/g, ' ').slice(0, 80),
           ...(i.deletedAt ? { deletedAt: Number(i.deletedAt) || Date.now() } : {}),
         }))
-      const sent = new Set(items.map((i) => i.id))
-      for (const old of clinic.catalogs?.[kind] ?? []) {
-        if (!sent.has(old.id)) items.push({ ...old, deletedAt: old.deletedAt ?? Date.now() })
-      }
-      catalogs[kind] = items
+      const sent = new Map(items.map((i) => [i.id, i]))
+      const old: Json[] = clinic.catalogs?.[kind] ?? []
+      catalogs[kind] = [
+        ...old.map((i) => sent.get(i.id) ?? i),
+        ...items.filter((i) => !old.some((o) => o.id === i.id)),
+      ]
     }
     await trx
       .from('clinics')

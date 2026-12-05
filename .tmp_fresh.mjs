@@ -1,0 +1,46 @@
+import { chromium } from 'playwright'
+const out = 'C:/Users/morad/AppData/Local/Temp/claude/s/024353221888/scratchpad/fresh_'
+const B = 'http://localhost:3336'
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+const page = await (await browser.newContext({ viewport: { width: 1366, height: 900 } })).newPage()
+const errors = []
+page.on('pageerror', (e) => errors.push('pageerror: ' + e.message))
+page.on('response', (r) => { if (r.status() >= 400) errors.push(`${r.status()} ${r.request().method()} ${r.url()}`) })
+page.on('dialog', (d) => { errors.push('dialog: ' + d.message()); d.accept() })
+const shot = (n) => page.screenshot({ path: out + n + '.png', fullPage: false })
+try {
+  await page.goto(B + '/login')
+  await page.fill('#email', 'ana@clinicanova.test')
+  await page.fill('#password', 'senha-forte-123')
+  await Promise.all([page.waitForURL(/worklist|password/), page.click('#form button[type=submit]')])
+  console.log('after login:', page.url())
+  await page.waitForTimeout(800); await shot('1_worklist')
+  for (const p of ['/dashboard', '/patients', '/settings', '/templates']) {
+    await page.goto(B + p); await page.waitForTimeout(800); await shot('2' + p.replace('/', '_'))
+  }
+  await page.goto(B + '/exams/new'); await page.waitForTimeout(800)
+  await page.click('#new-cta button, #new-cta a').catch(() => {})
+  await page.waitForTimeout(300)
+  await page.fill('#p-name', 'Maria Teste Silva')
+  await page.fill('#p-birth', '1990-05-10')
+  await page.click('#sex-seg [data-value="F"]')
+  await page.click('#c-accept')
+  await shot('3_step1')
+  await page.click('#btn-next'); await page.waitForTimeout(400)
+  await page.setInputFiles('#file-input', 'database/samples/edf/S001R01.edf')
+  await page.waitForTimeout(1500)
+  await page.click('#type-seg button >> nth=0')
+  await page.click('#priority-seg [data-priority="routine"]')
+  if (!(await page.inputValue('#e-datetime'))) await page.fill('#e-datetime', '2026-12-05T09:00')
+  await shot('4_step2')
+  await page.click('#btn-next'); await page.waitForTimeout(400)
+  await page.click('#q-skip'); await page.waitForTimeout(200)
+  await page.click('#btn-next'); await page.waitForTimeout(400)
+  await shot('5_review')
+  await page.click('#btn-next'); await page.waitForTimeout(3000)
+  await shot('6_success')
+  await page.goto(B + '/worklist'); await page.waitForTimeout(1000); await shot('7_worklist')
+  console.log('rows:', await page.locator('#rows tr[data-row]').count())
+} catch (e) { console.log('FAIL', e.message); await shot('fail') }
+console.log(errors.join('\n'))
+await browser.close()

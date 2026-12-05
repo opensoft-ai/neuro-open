@@ -1,5 +1,7 @@
 import type { HttpContext } from '@adonisjs/core/http'
-import StateService from '#services/state_service'
+import StateService, { canWrite } from '#services/state_service'
+import db from '@adonisjs/lucid/services/db'
+import { nextCode } from '#api/public/sequences'
 import { logValidator, stateValidator } from '#validators/state'
 
 export default class StateController {
@@ -7,6 +9,15 @@ export default class StateController {
     const { key, value } = await request.validateUsing(stateValidator)
     await new StateService(auth.user!).save(key, value)
     return response.noContent()
+  }
+
+  async reserve({ auth, params, response }: HttpContext) {
+    const kind = params.kind === 'exam' ? 'exam' : params.kind === 'patient' ? 'patient' : null
+    if (!kind) return response.notFound()
+    const key = kind === 'exam' ? 'neuroopen-exams-extra' : 'neuroopen-patients-extra'
+    if (!canWrite(auth.user!, key)) return response.forbidden()
+    const code = await db.transaction((trx) => nextCode(trx, kind, auth.user!.clinicId))
+    return { code }
   }
 
   async destroy({ auth, params, response }: HttpContext) {

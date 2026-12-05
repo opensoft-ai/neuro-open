@@ -1,4 +1,4 @@
-@layouts.neuro({ title: "Visualizador · NeuroOpen", css: 'resources/css/pages/viewer.css', vendor: ["resources/js/icons.js","resources/js/editor.js"], scripts: ["store","session","ai","data","examlog","dictation","edf","pages/viewer","vis-trends","vis-montage","vis-figure","vis-assist","vis-comments","vis-ui"], bodyClass: "h-screen overflow-hidden bg-background font-sans text-foreground antialiased" })
+@layouts.neuro({ title: "Visualizador · NeuroOpen", css: 'resources/css/pages/viewer.css', vendor: ["resources/js/icons.js","resources/js/editor.js"], scripts: ["store","session","ai","data","examlog","dictation","edf","pages/viewer","vis-trends","vis-montage","vis-figure","vis-assist","vis-comments","vis-ui"], bodyClass: "h-dvh overflow-hidden bg-background font-sans text-foreground antialiased" })
   @slot('head')
   <script>
     document.documentElement.classList.toggle("dark", localStorage.getItem("neuroopen-theme") === "dark");

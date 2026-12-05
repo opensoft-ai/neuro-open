@@ -60,7 +60,7 @@ export class ApiTokenSchema extends BaseModel {
 }
 
 export class ClinicSchema extends BaseModel {
-  static $columns = ['catalogs', 'createdAt', 'id', 'name', 'settings', 'sla'] as const
+  static $columns = ['catalogs', 'createdAt', 'id', 'name', 'sequences', 'settings', 'sla'] as const
   $columns = ClinicSchema.$columns
   @column({ prepare: (value: unknown) => (value == null ? value : JSON.stringify(value)) })
   declare catalogs: any
@@ -70,6 +70,8 @@ export class ClinicSchema extends BaseModel {
   declare id: string
   @column()
   declare name: string
+  @column({ prepare: (value: unknown) => (value == null ? value : JSON.stringify(value)) })
+  declare sequences: any
   @column({ prepare: (value: unknown) => (value == null ? value : JSON.stringify(value)) })
   declare settings: any
   @column({ prepare: (value: unknown) => (value == null ? value : JSON.stringify(value)) })

@@ -34,6 +34,7 @@ const I18N = {
     waiting: "há {t}",
     showing: "Mostrando {from}–{to} de {total} exames", showing_zero: "Nenhum exame",
     empty_title: "Nenhum exame encontrado", empty_desc: "Ajuste os filtros ou o termo de busca.",
+    first_title: "Nenhum exame cadastrado ainda", first_desc: "Os exames cadastrados aparecem aqui, ordenados pelo prazo do laudo.",
     toast_prio: "Prioridade de {name} atualizada.",
     toast_generic: "{action}: {name}",
     menu_delete: "Excluir exame",
@@ -83,6 +84,7 @@ const I18N = {
     waiting: "{t} ago",
     showing: "Showing {from}–{to} of {total} exams", showing_zero: "No exams",
     empty_title: "No exams found", empty_desc: "Adjust the filters or the search term.",
+    first_title: "No exams yet", first_desc: "Registered exams show up here, sorted by report due time.",
     toast_prio: "Priority updated for {name}.",
     toast_generic: "{action}: {name}",
     menu_delete: "Delete exam",
@@ -352,13 +354,15 @@ function rowHtml(e) {
 }
 
 function emptyHtml() {
+  const first = !exams.length;
   return `
     <tr><td colspan="6" class="px-4 py-16 text-center">
       <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
-        <i data-lucide="search-x" class="h-5 w-5"></i>
+        <i data-lucide="${first ? "inbox" : "search-x"}" class="h-5 w-5"></i>
       </div>
-      <p class="mt-3 font-medium">${t("empty_title")}</p>
-      <p class="mt-1 text-sm text-muted-foreground">${t("empty_desc")}</p>
+      <p class="mt-3 font-medium">${t(first ? "first_title" : "empty_title")}</p>
+      <p class="mt-1 text-sm text-muted-foreground">${t(first ? "first_desc" : "empty_desc")}</p>
+      ${first && canRegister() ? `<a href="/exams/new" class="btn btn-primary mt-4"><i data-lucide="plus" class="h-4 w-4"></i>${t("new_exam")}</a>` : ""}
     </td></tr>`;
 }
 

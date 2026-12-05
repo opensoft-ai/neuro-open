@@ -14,8 +14,9 @@ function save(client: any, user: any, value: unknown) {
 test.group('catalogs', (group) => {
   withDemo(group)
 
-  test('items are never removed, only marked as deleted', async ({ client, assert }) => {
+  test('items are merged by id and only removed logically', async ({ client, assert }) => {
     const reception = await userAs('reception')
+    const technician = await userAs('technician')
     await save(client, reception, {
       devices: [
         { id: 'devices-a', name: '  Nihon   Kohden ' },
@@ -24,17 +25,21 @@ test.group('catalogs', (group) => {
       insurances: [{ id: 'insurances-a', name: 'Unimed' }],
     }).then((r: any) => r.assertStatus(204))
 
-    await save(client, reception, {
-      devices: [{ id: 'devices-a', name: 'Nihon Kohden' }],
+    await save(client, technician, {
+      devices: [{ id: 'devices-c', name: 'Natus' }],
       insurances: [{ id: 'bad id!', name: 'x' }],
+    }).then((r: any) => r.assertStatus(204))
+    await save(client, reception, {
+      devices: [{ id: 'devices-b', name: 'Neurovirtual', deletedAt: 1 }],
     }).then((r: any) => r.assertStatus(204))
 
     const { catalogs } = await db.from('clinics').where('id', DEMO_CLINIC_ID).firstOrFail()
-    assert.deepEqual(catalogs.devices[0], { id: 'devices-a', name: 'Nihon Kohden' })
-    assert.equal(catalogs.devices[1].id, 'devices-b')
-    assert.isNumber(catalogs.devices[1].deletedAt)
-    assert.lengthOf(catalogs.insurances, 1)
-    assert.isNumber(catalogs.insurances[0].deletedAt)
+    assert.deepEqual(catalogs.devices, [
+      { id: 'devices-a', name: 'Nihon Kohden' },
+      { id: 'devices-b', name: 'Neurovirtual', deletedAt: 1 },
+      { id: 'devices-c', name: 'Natus' },
+    ])
+    assert.deepEqual(catalogs.insurances, [{ id: 'insurances-a', name: 'Unimed' }])
   })
 
   test('residents cannot change catalogs', async ({ client }) => {

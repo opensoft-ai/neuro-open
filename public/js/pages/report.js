@@ -137,7 +137,7 @@ const codeOfShown = () => NeuroData.codeOf(shown().hash);
 const urlFor = (code) => new URL(`/verify?c=${code}`, location.href).href;
 const me = () => NeuroSession.user();
 
-const state = { version: "full", validity: 7, token: null, expiresAt: null };
+const state = { version: "full" };
 
 function persist(force = false) {
   if (isDemo && !force) return;
@@ -192,13 +192,13 @@ function paperHtml(anon) {
             : `<div class="flex h-10 w-10 items-center justify-center rounded-lg text-white" style="background:${esc(clinic.color)}"><i data-lucide="brain" class="h-5 w-5"></i></div>`}
           <div class="leading-tight">
             <p class="text-[15px] font-semibold">${esc(clinic.name)}</p>
-            <p class="text-[11px] text-slate-500">${esc([clinic.address, `${clinic.city} · ${clinic.uf}`, clinic.phone].filter(Boolean).join(" · "))}</p>
+            <p class="text-[11px] text-slate-500">${esc([clinic.address, [clinic.city, clinic.uf].filter(Boolean).join(" · "), clinic.phone].filter(Boolean).join(" · "))}</p>
             <p class="text-[10px] text-slate-400">${esc([clinic.cnpj && `CNPJ ${clinic.cnpj}`, clinic.cnes && `CNES ${clinic.cnes}`].filter(Boolean).join(" · "))}</p>
           </div>
         </div>
         <div class="text-right text-[11px] leading-snug text-slate-500">
           <p class="font-mono">${esc(exam.id)}</p>
-          ${clinic.showDirector && clinic.director?.name ? `<p class="mt-1 text-[10px]">${t("director")}: ${esc(clinic.director.name)} · ${esc(clinic.director.crm)}</p>` : ""}
+          ${clinic.showDirector && clinic.director?.name ? `<p class="mt-1 text-[10px]">${t("director")}: ${esc([clinic.director.name, clinic.director.crm].filter(Boolean).join(" · "))}</p>` : ""}
         </div>
       </header>
 
@@ -263,16 +263,6 @@ function qrSvg(text) {
   return qr.createSvgTag({ cellSize: 2, margin: 0, scalable: true });
 }
 
-/* ========================= Compartilhamento ========================= */
-const randomToken = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => (b % 36).toString(36)).join("");
-function newLink(log = true) {
-  state.token = randomToken();
-  state.expiresAt = Date.now() + state.validity * 86400000;
-  if (log) addEvent("link");
-  renderShare();
-}
-const shareUrl = () => `https://laudos.example.com/l/${state.token}${state.version === "anon" ? "?v=anon" : ""}`;
-
 /* ========================= Render ========================= */
 function renderStatic() {
   document.documentElement.lang = locale();
@@ -290,7 +280,6 @@ function renderStatic() {
   $("#version-badge").textContent = t("version_badge", { n: record.version });
   $("#version-badge").classList.toggle("hidden", record.version < 2);
   $("#sign-edit-label").textContent = editKind === "version" ? t("sign_version") : t("sign_addendum");
-  $("#validity").innerHTML = [1, 7, 30].map((d) => `<option value="${d}" ${d === state.validity ? "selected" : ""}>${t("v_" + d)}</option>`).join("");
   $("#code").textContent = codeOfShown();
   $("#hash").textContent = "SHA-256 · " + shown().hash;
   $("#hash").title = shown().hash;
@@ -334,11 +323,6 @@ function renderVersions() {
   lucide.createIcons();
 }
 
-function renderShare() {
-  $("#share-link").value = shareUrl();
-  $("#expires").textContent = t("expires", { date: NeuroData.fmtShort(state.expiresAt, lang) });
-}
-
 function renderEvents() {
   const ICON = { received: "inbox", signed: "signature", link: "link", download: "download", email: "mail", addendum: "file-plus-2", version: "file-pen-line" };
   const label = (e) => ({
@@ -359,7 +343,7 @@ function renderEvents() {
   lucide.createIcons();
 }
 
-function renderAll() { renderStatic(); renderPaper(); renderVersions(); renderShare(); renderEvents(); lucide.createIcons(); }
+function renderAll() { renderStatic(); renderPaper(); renderVersions(); renderEvents(); lucide.createIcons(); }
 
 /* ========================= Editar laudo assinado ========================= */
 let editKind = "addendum", quill = null, editErrors = {};
@@ -456,8 +440,6 @@ function toast(msg, icon = "info", danger = false) {
 }
 
 /* ========================= Eventos ========================= */
-$("#validity").addEventListener("change", (e) => { state.validity = +e.target.value; newLink(); });
-$("#email").addEventListener("input", (e) => e.target.setAttribute("aria-invalid", "false"));
 $("#theme-toggle").addEventListener("click", () => {
   const dark = document.documentElement.classList.toggle("dark");
   NeuroStore.setItem("neuroopen-theme", dark ? "dark" : "light");
@@ -467,7 +449,7 @@ document.addEventListener("click", async (e) => {
   const el = e.target.closest("button");
   if (!el) return;
   if (el.dataset.lang) { lang = el.dataset.lang; NeuroStore.setItem("neuroopen-lang", lang); renderAll(); return; }
-  if (el.dataset.version) { state.version = el.dataset.version; renderPaper(); renderShare(); return; }
+  if (el.dataset.version) { state.version = el.dataset.version; renderPaper(); return; }
   if (el.dataset.viewVersion != null) {
     viewing = +el.dataset.viewVersion || null;
     if (viewing) NeuroData.logAction(exam.id, "version_viewed", `v${viewing}`);
@@ -485,23 +467,8 @@ document.addEventListener("click", async (e) => {
     setTimeout(() => window.print(), 300);
     return;
   }
-  if (el.dataset.action === "copy") {
-    const input = $("#share-link");
-    try { await navigator.clipboard.writeText(input.value); } catch { input.select(); document.execCommand("copy"); }
-    toast(t("copied"), "check"); return;
-  }
-  if (el.dataset.action === "new-link") { newLink(); toast(t("link_new"), "refresh-cw"); return; }
-  if (el.dataset.action === "send") {
-    const input = $("#email"), to = input.value.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) { input.setAttribute("aria-invalid", "true"); toast(t("email_invalid"), "circle-alert", true); input.focus(); return; }
-    addEvent("email", { to });
-    const subject = `${t("report_title")} · ${exam.id}`;
-    location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(shareUrl())}`;
-    toast(t("email_opened"), "mail"); input.value = "";
-  }
 });
 
-newLink(false);
 NeuroData.logAction(exam.id, "report_viewed", "");
 renderAll();
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeEdit(); });

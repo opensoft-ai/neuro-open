@@ -34,6 +34,7 @@ router
 
     router.put('/api/state', [controllers.State, 'update'])
     router.delete('/api/state/:key', [controllers.State, 'destroy'])
+    router.post('/api/sequences/:kind', [controllers.State, 'reserve'])
     router.post('/api/assistant', [AssistantController, 'chat'])
     router.post('/api/exams/:code/log', [controllers.State, 'log'])
     router.post('/api/exams/:code/files', [controllers.ExamFiles, 'store'])

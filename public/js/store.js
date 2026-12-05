@@ -21,6 +21,21 @@
     return xhr.responseText ? JSON.parse(xhr.responseText) : null;
   }
 
+  const LISTS = { "neuroopen-exams-extra": "id", "neuroopen-patients-extra": "mrn" };
+  function changed(prev = [], next = [], id) {
+    const before = new Map(prev.map((i) => [i?.[id], JSON.stringify(i)]));
+    return next.filter((i) => before.get(i?.[id]) !== JSON.stringify(i));
+  }
+  function body(key, prev, value) {
+    if (PATCH.has(key)) return diff(prev, value);
+    if (LISTS[key]) return changed(prev, value, LISTS[key]);
+    if (key === "neuroopen-catalogs") {
+      return Object.fromEntries(Object.entries(value).map(([kind, list]) => [kind, changed(prev?.[kind], list, "id")]));
+    }
+    return value;
+  }
+  const empty = (b) => (Array.isArray(b) ? !b.length : b && typeof b === "object" && !Object.values(b).some((v) => (Array.isArray(v) ? v.length : v !== undefined)));
+
   function diff(prev = {}, next = {}) {
     const out = {};
     for (const k of new Set([...Object.keys(prev), ...Object.keys(next)])) {
@@ -39,16 +54,19 @@
       if (LOCAL.test(key)) return localStorage.setItem(key, raw);
       if (key.endsWith("-seeded")) return;
       const value = JSON.parse(raw);
-      const body = PATCH.has(key) ? diff(state[key], value) : value;
+      const payload = body(key, state[key], value);
       state[key] = value;
-      if (PATCH.has(key) && !Object.keys(body).length) return;
-      send("PUT", "/api/state", { key, value: body });
+      if ((PATCH.has(key) || LISTS[key] || key === "neuroopen-catalogs") && empty(payload)) return;
+      send("PUT", "/api/state", { key, value: payload });
     },
     removeItem(key) {
       if (LOCAL.test(key)) return localStorage.removeItem(key);
       if (!(key in state)) return;
       delete state[key];
       send("DELETE", `/api/state/${encodeURIComponent(key)}`);
+    },
+    reserve(kind) {
+      return send("POST", `/api/sequences/${kind}`)?.code || null;
     },
     log(code, action, detail) {
       return send("POST", `/api/exams/${encodeURIComponent(code)}/log`, { action, detail });

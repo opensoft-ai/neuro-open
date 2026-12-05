@@ -1157,7 +1157,7 @@ function paperHtml() {
           ${clinic.logo
             ? `<img src="${esc(clinic.logo)}" alt="" class="h-10 max-w-[120px] object-contain" />`
             : `<div class="flex h-9 w-9 items-center justify-center rounded-lg text-white" style="background:${esc(clinic.color)}"><i data-lucide="brain" class="h-5 w-5"></i></div>`}
-          <div class="leading-tight"><p class="text-sm font-semibold">${esc(clinic.name)}</p><p class="text-[11px] text-slate-500">${esc([clinic.address, `${clinic.city} · ${clinic.uf}`].filter(Boolean).join(" · "))}</p></div>
+          <div class="leading-tight"><p class="text-sm font-semibold">${esc(clinic.name)}</p><p class="text-[11px] text-slate-500">${esc([clinic.address, [clinic.city, clinic.uf].filter(Boolean).join(" · ")].filter(Boolean).join(" · "))}</p></div>
         </div>
         <p class="text-right font-mono text-[11px] text-slate-500">${esc(exam.id)}</p>
       </header>
