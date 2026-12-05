@@ -52,4 +52,33 @@ test.group('two open tabs', (group) => {
     const names = catalogs.devices.filter((d: any) => !d.deletedAt).map((d: any) => d.name)
     assert.includeMembers(names, ['Primeiro', 'Segundo'])
   })
+
+  test('the second tab saving the same report draft is warned to reload', async ({
+    visit,
+    assert,
+  }) => {
+    const first = await visit('/login')
+    await first.fill('#email', EMAILS.doctor)
+    await first.fill('#password', DEMO_PASSWORD)
+    await Promise.all([first.waitForURL('**/worklist'), first.click('#form button[type=submit]')])
+    const second = await first.context().newPage()
+    await second.goto('/worklist')
+
+    const messages: string[] = []
+    second.on('dialog', (d) => {
+      messages.push(d.message())
+      d.dismiss()
+    })
+    const save = (page: typeof first, html: string) =>
+      page.evaluate(
+        `NeuroStore.setItem("neuroopen-report-draft-EX-2503", ${JSON.stringify(JSON.stringify({ html }))})`
+      )
+    assert.isTrue(await save(first, '<p>primeira</p>'))
+    assert.isTrue(await save(first, '<p>primeira, de novo</p>'))
+    assert.isFalse(await save(second, '<p>segunda</p>'))
+    assert.match(messages[0], /alterado por outra pessoa/)
+
+    const row = await db.from('exam_data').where('key', 'draft').firstOrFail()
+    assert.equal(row.data.html, '<p>primeira, de novo</p>')
+  })
 })

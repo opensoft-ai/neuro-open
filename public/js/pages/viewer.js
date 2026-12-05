@@ -21,8 +21,6 @@ const I18N = {
     nav_first: "Início", nav_prev: "Página anterior (←)", nav_next: "Próxima página (→)", nav_last: "Fim",
     ann_new: "Nova marcação em {t}", ann_ph: "Descreva o evento…", save: "Salvar", cancel: "Cancelar",
     q_spike: "Espícula", q_sw: "Espícula-onda", q_sharp: "Onda aguda", q_slow: "Lentificação", q_artifact: "Artefato", q_seizure: "Crise",
-    ann_ec: "Olhos fechados", ann_eo: "Olhos abertos", ann_hv_start: "Início da hiperventilação", ann_hv_end: "Fim da hiperventilação",
-    ann_ips_start: "Fotoestimulação 1–30 Hz", ann_ips_end: "Fim da fotoestimulação", ann_start: "Início do registro",
     tpl_none: "Aplicar um modelo de laudo…", tpl_normal: "EEG normal em vigília", tpl_gen: "Atividade epileptiforme generalizada", tpl_focal: "Lentificação focal",
     tpl_confirm: "Substituir o texto atual pelo modelo selecionado?",
     tpl_hint: "Substitui o laudo inteiro", phrase_none: "Inserir frase…", phrase_hint: "Insere a frase onde está o cursor",
@@ -32,11 +30,11 @@ const I18N = {
     description_ph: "Descreva a atividade de base, a reatividade, as ativações e os achados…",
     impression_ph: "Síntese diagnóstica do exame…",
     insert_marks: "Inserir marcações",
-    technical_auto: "Registro digital de {dur} com {ch} canais, eletrodos posicionados segundo o Sistema Internacional 10-20. Analisado em montagens referenciais e bipolares. Ativações: hiperventilação (3 min) e fotoestimulação intermitente (1–30 Hz).",
     marks_empty: "Nenhuma marcação ainda. Clique no traçado para criar.", by_tech: "Técnico", by_doctor: "Médico",
     delete: "Excluir", insert_one: "Inserir no laudo",
     h_indication: "Indicação clínica", h_history: "Histórico", h_meds: "Medicações", h_sleep: "Sono na noite anterior",
     h_sedation: "Sedação", h_activations: "Ativações realizadas", h_notes: "Observações do técnico", h_requester: "Médico solicitante", h_cid: "CID-10", h_insurance: "Convênio",
+    clinic_warn: "Dados da clínica incompletos", clinic_warn_desc: "Falta preencher: {list}. Esses dados saem no cabeçalho de todo laudo assinado.", clinic_warn_cta: "Completar dados", gap_cnpj: "CNPJ", gap_director: "responsável técnico (nome e CRM)",
     s_no_crm: "Complete seu CRM no perfil antes de assinar.", s_edit_profile: "Editar meu perfil",
     report_title: "Laudo de Eletroencefalograma", r_patient: "Paciente", r_age: "Idade", r_sex: "Sexo", r_mrn: "Prontuário",
     r_exam: "Exame", r_date: "Realizado em", r_device: "Aparelho", r_requester: "Solicitante",
@@ -87,7 +85,6 @@ const I18N = {
     ai_detect: "Detectar com IA",
     events_title: "Eventos e marcações", events_hint: "Clique em um evento para ir até ele no traçado.", events_none: "Nenhum evento deste tipo.",
     f_all: "Todos", f_ai: "IA", ai_tag: "Sugerido pela IA · {p}%",
-    ann_ips_f: "FEI {f} Hz", ann_muscle: "Artefato muscular temporal",
     sp_title: "Análise espectral e mapa topográfico",
     sp_window: "Janela visível {a}–{b} ({d} s) · {sig} · Welch, janela Hann de 2 s com 50% de sobreposição",
     sp_channel: "Canal", sp_avg: "Média de todos os canais", sp_log: "Log", sp_lin: "Linear",
@@ -105,7 +102,6 @@ const I18N = {
     imp_title: "Impedância dos eletrodos", imp_measured: "Medida pelo técnico em {d}, {name}",
     imp_ok: "Adequada (< 5 kΩ)", imp_warn: "Atenção (5–10 kΩ)", imp_high: "Alta (> 10 kΩ)", imp_electrode: "Eletrodo",
     imp_ref: "Recomendado: abaixo de 5 kΩ. Acima de 10 kΩ aumenta o risco de ruído e artefato nos canais que usam o eletrodo.",
-    imp_side_high: "Impedância alta: {list}", imp_side_warn: "Impedância limítrofe: {list}",
     ai_title: "Detecção por IA", ai_badge: "Sugestão",
     ai_disclaimer: "Sugestões automáticas para revisão médica, não são diagnóstico. Confira cada evento no traçado antes de aceitar.",
     ai_running: "Analisando o registro…", ai_accept: "Aceitar", ai_dismiss: "Descartar", ai_restore: "Restaurar",
@@ -175,8 +171,6 @@ const I18N = {
     nav_first: "Start", nav_prev: "Previous page (←)", nav_next: "Next page (→)", nav_last: "End",
     ann_new: "New mark at {t}", ann_ph: "Describe the event…", save: "Save", cancel: "Cancel",
     q_spike: "Spike", q_sw: "Spike-and-wave", q_sharp: "Sharp wave", q_slow: "Slowing", q_artifact: "Artifact", q_seizure: "Seizure",
-    ann_ec: "Eyes closed", ann_eo: "Eyes open", ann_hv_start: "Hyperventilation start", ann_hv_end: "Hyperventilation end",
-    ann_ips_start: "Photic stimulation 1–30 Hz", ann_ips_end: "Photic stimulation end", ann_start: "Recording start",
     tpl_none: "Apply a report template…", tpl_normal: "Normal awake EEG", tpl_gen: "Generalized epileptiform activity", tpl_focal: "Focal slowing",
     tpl_confirm: "Replace the current text with the selected template?",
     tpl_hint: "Replaces the whole report", phrase_none: "Insert phrase…", phrase_hint: "Inserts the phrase at the cursor",
@@ -186,11 +180,11 @@ const I18N = {
     description_ph: "Describe background activity, reactivity, activation procedures and findings…",
     impression_ph: "Diagnostic summary of the exam…",
     insert_marks: "Insert marks",
-    technical_auto: "Digital recording of {dur} with {ch} channels, electrodes placed according to the International 10-20 System. Reviewed in referential and bipolar montages. Activation: hyperventilation (3 min) and intermittent photic stimulation (1–30 Hz).",
     marks_empty: "No marks yet. Click the trace to add one.", by_tech: "Technician", by_doctor: "Physician",
     delete: "Delete", insert_one: "Insert into report",
     h_indication: "Clinical indication", h_history: "History", h_meds: "Medications", h_sleep: "Sleep the night before",
     h_sedation: "Sedation", h_activations: "Activation procedures", h_notes: "Technician notes", h_requester: "Referring physician", h_cid: "ICD-10", h_insurance: "Insurance",
+    clinic_warn: "Clinic details incomplete", clinic_warn_desc: "Still missing: {list}. These details go in the header of every signed report.", clinic_warn_cta: "Complete details", gap_cnpj: "CNPJ", gap_director: "medical director (name and CRM)",
     s_no_crm: "Add your medical license (CRM) to your profile before signing.", s_edit_profile: "Edit my profile",
     report_title: "Electroencephalogram Report", r_patient: "Patient", r_age: "Age", r_sex: "Sex", r_mrn: "Record no.",
     r_exam: "Exam", r_date: "Performed on", r_device: "Device", r_requester: "Referring",
@@ -240,7 +234,6 @@ const I18N = {
     ai_detect: "Detect with AI",
     events_title: "Events and marks", events_hint: "Click an event to jump to it on the trace.", events_none: "No events of this type.",
     f_all: "All", f_ai: "AI", ai_tag: "Suggested by AI · {p}%",
-    ann_ips_f: "IPS {f} Hz", ann_muscle: "Temporal muscle artifact",
     sp_title: "Spectral analysis and topographic map",
     sp_window: "Visible window {a}–{b} ({d} s) · {sig} · Welch, 2 s Hann window with 50% overlap",
     sp_channel: "Channel", sp_avg: "Average of all channels", sp_log: "Log", sp_lin: "Linear",
@@ -258,7 +251,6 @@ const I18N = {
     imp_title: "Electrode impedance", imp_measured: "Measured by the technician on {d}, {name}",
     imp_ok: "Good (< 5 kΩ)", imp_warn: "Caution (5–10 kΩ)", imp_high: "High (> 10 kΩ)", imp_electrode: "Electrode",
     imp_ref: "Recommended: below 5 kΩ. Above 10 kΩ raises the risk of noise and artifact in channels that use the electrode.",
-    imp_side_high: "High impedance: {list}", imp_side_warn: "Borderline impedance: {list}",
     ai_title: "AI detection", ai_badge: "Suggestion",
     ai_disclaimer: "Automatic suggestions for physician review, not a diagnosis. Check each event on the trace before accepting.",
     ai_running: "Analyzing the recording…", ai_accept: "Accept", ai_dismiss: "Dismiss", ai_restore: "Restore",
@@ -311,7 +303,6 @@ const I18N = {
 /* Modelos de frase: inserem só um trecho (não substituem o laudo).
    field = campo de destino quando nenhum campo foi usado ainda. */
 
-const TEMPLATES = NeuroData.DEFAULT_TEMPLATES; // modelos padrão (usados no ?demo e em rascunhos antigos)
 
 /* ========================= Exame atual ========================= */
 const DEFAULT_EXAM = {
@@ -351,12 +342,12 @@ ANAMNESIS.cid = [order.cid?.code, order.cid?.label].filter(Boolean).join(" · ")
 ANAMNESIS.insurance = [order.insurance?.name, order.insurance?.plan].filter(Boolean).join(" · ");
 if (order.indication) ANAMNESIS.indication = order.indication;
 const clinic = NeuroData.loadClinic();
-const signer = () => NeuroData.loadDoctor(NeuroSession.user()?.name || "Dra. Helena Prado");
+const signer = () => NeuroData.loadDoctor(NeuroSession.user()?.name || "");
 
-/* ========================= Registro em uso (sintético ou EDF) =========================
-   O sinal exibido vem de um "modelo" definido por useModel(): exames sem EDF usam o EEG sintético
-   (10 min, 19 canais + ECG, 256 Hz); exames com exam.edf usam o arquivo real. As variáveis abaixo
-   espelham o modelo atual e são usadas pelo traçado, filtros, espectro, IA e linha do tempo. */
+/* ========================= Registro em uso =========================
+   O sinal exibido vem de um "modelo" definido por useModel(): o EDF do exame ou, sem arquivo, um
+   modelo vazio. As variáveis abaixo espelham o modelo atual e são usadas pelo traçado, filtros,
+   espectro, IA e linha do tempo. */
 const SYN_FS = 256, SYN_DUR = 600, SYN_NS = SYN_FS * SYN_DUR;
 const SYN_EEG = ["Fp1", "Fp2", "F7", "F3", "Fz", "F4", "F8", "T3", "C3", "Cz", "C4", "T4", "T5", "P3", "Pz", "P4", "T6", "O1", "O2"];
 let FS = SYN_FS, DUR = SYN_DUR, NS = SYN_NS;
@@ -364,125 +355,13 @@ let EEG = SYN_EEG;          // eletrodos 10-20 disponíveis (referenciais)
 let ACH = SYN_EEG;          // canais usados no espectro e na IA
 let TOPO = SYN_EEG;         // eletrodos com posição no mapa da cabeça
 let IDX = {}, SIG = { data: [], avg: null }, MONTAGES = {};
-let HV = null, IPS = null;  // períodos de ativação (só no sintético)
 let MODEL = null;
 
-function mulberry32(a) {
-  return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-}
-const EYES_CLOSED = [[0, 60], [90, 240], [420, 540]];
-const SYN_HV = [240, 420], SYN_IPS = [450, 540];
-const BURSTS = [{ s: 301.2, d: 3.2 }, { s: 371.6, d: 2.4 }, { s: 404.3, d: 1.8 }];
-const MUSCLE = [[128, 131.5], [556, 559]];
-const IPS_FREQS = [1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 30];
-
-// opts (exame anterior): seed, chSeed, ecgSeed, bursts, alphaHz. Sem opts = exame atual, igual ao original.
-function generateEEG(opts = {}) {
-  const FS = SYN_FS, DUR = SYN_DUR, NS = SYN_NS, EEG = SYN_EEG, HV = SYN_HV, IPS = SYN_IPS; // sempre o registro sintético
-  const { seed = 20261203, chSeed = 1000, ecgSeed = 77, bursts = BURSTS, alphaHz = 9.6 } = opts;
-  const rnd = mulberry32(seed);
-  const closed = new Float32Array(NS);   // 0..1 suavizado
-  for (let n = 0; n < NS; n++) {
-    const t = n / FS;
-    let c = 0;
-    for (const [a, b] of EYES_CLOSED) if (t >= a && t < b) c = Math.min(1, (t - a) / 0.6, (b - t) / 0.3);
-    closed[n] = Math.max(0, c);
-  }
-  // Piscadas nos períodos de olhos abertos
-  const blinks = [];
-  for (let t = 0.5; t < DUR; t += 2.2 + rnd() * 3) {
-    const isClosed = EYES_CLOSED.some(([a, b]) => t >= a - 0.3 && t < b + 0.3);
-    if (!isClosed) blinks.push(t);
-  }
-  const shared = new Float32Array(NS);
-  let s1 = 0;
-  for (let n = 0; n < NS; n++) { s1 = 0.98 * s1 + 0.2 * (rnd() * 2 - 1); shared[n] = s1; }
-
-  const weight = (ch, map) => { for (const [re, w] of map) if (re.test(ch)) return w; return 0; };
-  const ALPHA_W = [[/^O/, 1], [/^(P|T5|T6)/, 0.7], [/^(C|T3|T4)/, 0.35], [/^F[z347-8]/, 0.15], [/^Fp/, 0.08]];
-  const SW_W = [[/^Fp/, 1], [/^Fz/, 0.95], [/^(F3|F4)/, 0.9], [/^(F7|F8)/, 0.6], [/^Cz/, 0.7], [/^C/, 0.6], [/^(T3|T4)/, 0.3], [/^Pz/, 0.45], [/^(P|T5|T6)/, 0.3], [/^O/, 0.15]];
-  const BLINK_W = [[/^Fp/, 1], [/^(F7|F8)/, 0.35], [/^F/, 0.45], [/^C/, 0.08]];
-
-  const data = [];
-  EEG.forEach((ch, i) => {
-    const r = mulberry32(chSeed + i * 7919);
-    const x = new Float32Array(NS);
-    const aw = weight(ch, ALPHA_W), sw = weight(ch, SW_W), bw = weight(ch, BLINK_W);
-    const frontal = /^F/.test(ch), temporalM = /^(T3|T4|F7|F8)$/.test(ch);
-    const ph = r() * 6.28, phb = r() * 6.28, phd = r() * 6.28;
-    let lp = 0;
-    for (let n = 0; n < NS; n++) {
-      const t = n / FS, w = r() * 2 - 1;
-      lp = 0.985 * lp + 0.15 * w;
-      let v = lp * 16 + w * 3.5 + shared[n] * 6;
-      // alfa posterior com modulação lenta
-      v += aw * 42 * (0.72 + 0.28 * Math.sin(2 * Math.PI * 0.13 * t + i * 0.2)) * closed[n] * Math.sin(2 * Math.PI * alphaHz * t + ph * 0.15);
-      // beta frontal
-      if (frontal) v += 5 * Math.sin(2 * Math.PI * 19 * t + phb);
-      // hiperventilação: lentificação delta crescente
-      if (t >= HV[0] && t <= HV[1]) {
-        const ramp = Math.min(1, (t - HV[0]) / 100) * Math.min(1, (HV[1] - t) / 10);
-        v += ramp * (10 + 22 * sw) * Math.sin(2 * Math.PI * 2.3 * t + phd * 0.2);
-      }
-      // fotoestimulação: arrastamento occipital
-      if (t >= IPS[0] && t < IPS[1]) {
-        const k = Math.floor((t - IPS[0]) / 6), local = (t - IPS[0]) % 6;
-        if (local < 4) v += aw * 14 * Math.sin(2 * Math.PI * IPS_FREQS[k] * t);
-      }
-      // espícula-onda generalizada a 3 Hz (negativo = para cima)
-      for (const b of bursts) {
-        if (t >= b.s && t < b.s + b.d) {
-          const p = ((t - b.s) * 3) % 1;
-          const env = Math.min(1, (t - b.s) / 0.25, (b.s + b.d - t) / 0.25);
-          const spike = -320 * Math.exp(-(((p - 0.06) / 0.022) ** 2));
-          const wave = p > 0.14 ? 230 * Math.sin(Math.PI * Math.min(1, (p - 0.14) / 0.8)) : 0;
-          v += sw * env * (spike + wave);
-        }
-      }
-      // artefato muscular temporal
-      if (temporalM) for (const [a, b2] of MUSCLE) if (t >= a && t < b2) v += 38 * (r() * 2 - 1);
-      // rede elétrica (60 Hz)
-      v += 9 * Math.sin(2 * Math.PI * 60 * t + i);
-      x[n] = v;
-    }
-    // piscadas (deflexão positiva frontal)
-    if (bw) for (const tb of blinks) {
-      const c0 = Math.floor(tb * FS), half = Math.floor(0.25 * FS);
-      for (let n = Math.max(0, c0 - half); n < Math.min(NS, c0 + half); n++) {
-        const d = (n - c0) / FS;
-        x[n] += bw * 165 * Math.exp(-((d / 0.075) ** 2));
-      }
-    }
-    data.push(x);
-  });
-
-  // ECG
-  const e = new Float32Array(NS), re = mulberry32(ecgSeed);
-  for (let n = 0; n < NS; n++) e[n] = (re() * 2 - 1) * 4;
-  for (let tb = 0.3; tb < DUR; tb += 0.8 + (re() - 0.5) * 0.06) {
-    const c0 = Math.floor(tb * FS);
-    for (let n = Math.max(0, c0 - 40); n < Math.min(NS, c0 + 90); n++) {
-      const d = (n - c0) / FS;
-      e[n] += -95 * Math.exp(-((d / 0.011) ** 2)) + 18 * Math.exp(-(((d - 0.03) / 0.012) ** 2)) - 22 * Math.exp(-(((d - 0.24) / 0.05) ** 2));
-    }
-  }
-  data.push(e);
-
-  const avg = new Float32Array(NS);
-  for (let n = 0; n < NS; n++) { let s = 0; for (let i = 0; i < EEG.length; i++) s += data[i][n]; avg[n] = s / EEG.length; }
-  return { data, avg };
-}
-// modelo do EEG sintético (exames sem arquivo EDF)
-function synthModel() {
-  return {
-    kind: "synth", uid: "synth", ready: true, fs: SYN_FS, dur: SYN_DUR, ns: SYN_NS, sig: generateEEG(),
-    idx: Object.fromEntries([...SYN_EEG, "ECG"].map((c, i) => [c, i])), kinds: { ECG: "ecg" },
-    eeg: SYN_EEG, ach: SYN_EEG, topo: SYN_EEG, referential: true, events: TECH_SYN, hv: SYN_HV, ips: SYN_IPS, defaultMontage: "long",
-  };
-}
 // enquanto o EDF carrega: nenhum canal
 const LOADING_MODEL = { kind: "loading", uid: "loading", ready: false, fs: SYN_FS, dur: 60, ns: 0, sig: { data: [], avg: null }, idx: {}, kinds: {},
   eeg: [], ach: [], topo: [], referential: false, events: [], defaultMontage: "long" };
+// exame ainda sem arquivo: nenhum traçado (o aviso #no-edf cobre a área)
+const EMPTY_MODEL = { ...LOADING_MODEL, kind: "empty", uid: "empty" };
 
 /* ---------- EEG real: arquivo EDF/EDF+ -> modelo ---------- */
 const EDF_STAGE = { W: "W", 1: "N1", 2: "N2", 3: "N3", 4: "N3", R: "R", "?": "U" };
@@ -639,19 +518,7 @@ const ANN_KEY = `neuroopen-annotations-${exam.id}`;
 const persist = () => !MODEL?.adhoc;
 const saveDoctorAnn = () => { if (persist()) NeuroStore.setItem(ANN_KEY, JSON.stringify(doctorAnn)); };
 
-// Eventos do técnico do registro sintético (ic = ícone na lista; d = duração em s, usada no destaque)
-const TECH_SYN = [
-  { t: 0.5, key: "ann_start", ic: "flag" }, { t: 1, key: "ann_ec", ic: "eye-off" },
-  { t: 60, key: "ann_eo", ic: "eye" }, { t: 90, key: "ann_ec", ic: "eye-off" },
-  { t: MUSCLE[0][0], key: "ann_muscle", ic: "triangle-alert", d: MUSCLE[0][1] - MUSCLE[0][0] },
-  { t: 240, key: "ann_hv_start", ic: "wind" }, { t: 240.2, key: "ann_eo", ic: "eye" },
-  { t: 420, key: "ann_hv_end", ic: "wind" }, { t: 420.2, key: "ann_ec", ic: "eye-off" },
-  { t: 450, key: "ann_ips_start", ic: "zap" },
-  ...IPS_FREQS.map((f, k) => ({ t: SYN_IPS[0] + 6 * k + 0.1, key: "ann_ips_f", v: { f }, ic: "zap", d: 4 })),
-  { t: 540, key: "ann_ips_end", ic: "zap" }, { t: 540.2, key: "ann_eo", ic: "eye" },
-  { t: MUSCLE[1][0], key: "ann_muscle", ic: "triangle-alert", d: MUSCLE[1][1] - MUSCLE[1][0] },
-].map((a) => ({ ...a, by: "tech" }));
-let TECH_ANN = [];  // eventos do registro em uso (sintético, anotações do EDF ou eventos do exame)
+let TECH_ANN = [];  // eventos do registro em uso (anotações do EDF ou eventos do exame)
 let doctorAnn = JSON.parse(NeuroStore.getItem(ANN_KEY) || "[]");
 const allAnn = () => [...TECH_ANN, ...doctorAnn].sort((a, b) => a.t - b.t);
 
@@ -766,14 +633,11 @@ function draw() {
     if (s % step === 0) { ctx.fillStyle = css("--muted-foreground"); ctx.textAlign = "center"; ctx.fillText(fmtT(s), x, TOP / 2); }
   }
 
-  // períodos (HV e fotoestimulação)
   const band = (a, b, color) => {
     const x1 = Math.max(LABEL_W, xOf(a)), x2 = Math.min(W, xOf(b));
     if (x2 > x1) { ctx.fillStyle = color; ctx.fillRect(x1, TOP, x2 - x1, H - TOP - BOTTOM); }
   };
   const dark = document.documentElement.classList.contains("dark");
-  if (HV) band(HV[0], HV[1], dark ? "rgba(245,158,11,0.05)" : "rgba(245,158,11,0.06)");
-  if (IPS) band(IPS[0], IPS[1], dark ? "rgba(139,92,246,0.06)" : "rgba(139,92,246,0.05)");
   // eventos com duração registrados no exame (ex.: crise do banco CHB-MIT): faixa âmbar
   for (const a of TECH_ANN) if (a.src === "exam" && a.d > 0) band(a.t, a.t + a.d, dark ? "rgba(217,119,6,0.10)" : "rgba(217,119,6,0.08)");
 
@@ -977,8 +841,6 @@ function renderTimeline() {
       + ai.map((c) =>
       `<span class="absolute top-0.5 bottom-0.5 w-1 rounded-full bg-fuchsia-500" style="left:${pct(c.t)}%" title="${esc(fmtT(c.t) + " · " + aiLabel(c) + " · " + c.score + "%")}"></span>`).join("");
     $("#timeline").innerHTML = `
-      ${HV ? `<span class="absolute inset-y-0 bg-amber-500/15" style="left:${pct(HV[0])}%;width:${pct(HV[1] - HV[0])}%"></span>` : ""}
-      ${IPS ? `<span class="absolute inset-y-0 bg-violet-500/15" style="left:${pct(IPS[0])}%;width:${pct(IPS[1] - IPS[0])}%"></span>` : ""}
       ${spans}${stages}${marks}
       <span id="tl-view" class="absolute inset-y-0 rounded border-2 border-primary bg-primary/15"></span>`;
     $("#timeline").title = stages ? `${t("hypnogram")}: ${["W", "R", "N1", "N2", "N3"].map((c) => t("st_" + c)).join(" · ")}` : "";
@@ -1072,8 +934,9 @@ function autosave() {
   lucide.createIcons();
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
+    const savedAt = report.savedAt;
     report.savedAt = Date.now();
-    NeuroStore.setItem(REPORT_KEY, JSON.stringify(report));
+    if (!NeuroStore.setItem(REPORT_KEY, JSON.stringify(report))) { report.savedAt = savedAt; renderAutosave(); return; }
     // no log, só o primeiro salvamento de cada sessão de edição (o autosave roda a cada tecla)
     if (!draftLogged) { draftLogged = true; NeuroData.logAction(exam.id, "draft_saved", ""); }
     renderAutosave();
@@ -1093,9 +956,9 @@ function renderAutosave() {
 let examRecInfo = null;
 const techLine = () => examRecInfo
   ? t("technical_edf", examRecInfo)
-  : t("technical_auto", { dur: "10 min", ch: SYN_EEG.length });
+  : "";
 // estrutura inicial: as três seções do laudo, com os dados técnicos já preenchidos
-const skeleton = () => `<h3>${t("sec_technical")}</h3><p>${esc(techLine())}</p><h3>${t("sec_description")}</h3><p><br></p><h3>${t("sec_impression")}</h3><p><br></p>`;
+const skeleton = () => `<h3>${t("sec_technical")}</h3><p>${esc(techLine()) || "<br>"}</p><h3>${t("sec_description")}</h3><p><br></p><h3>${t("sec_impression")}</h3><p><br></p>`;
 // modelos e rascunhos antigos (campos separados) viram HTML
 function fromFields(r) {
   const p = (x) => `<p>${esc(x || "").replace(/\n/g, "<br>") || "<br>"}</p>`;
@@ -1219,6 +1082,10 @@ function openSign() {
   const note = approving && reviewRec() ? t("rv_sign_note", { name: reviewRec().author }) : "";
   $("#s-review").innerHTML = note ? `<i data-lucide="user-round-check" class="mt-0.5 h-3.5 w-3.5 shrink-0"></i><span>${esc(note)}</span>` : "";
   $("#s-review").classList.toggle("hidden", !note); $("#s-review").classList.toggle("flex", !!note);
+  const gaps = NeuroData.isCoordinator(sessionUser()?.name) ? NeuroData.clinicGaps() : [];
+  $("#s-clinic").innerHTML = gaps.length ? `<i data-lucide="building-2" class="mt-0.5 h-3.5 w-3.5 shrink-0"></i><span>${esc(t("clinic_warn_desc", { list: gaps.map((g) => t("gap_" + g)).join(", ") }))}
+    <a href="/settings#clinica" class="font-medium underline">${t("clinic_warn_cta")}</a></span>` : "";
+  $("#s-clinic").classList.toggle("hidden", !gaps.length); $("#s-clinic").classList.toggle("flex", !!gaps.length);
   $("#s-confirm").checked = false; delete errors.confirm; delete errors.profile; renderErrors();
   const d = signer();
   $("#s-doctor").innerHTML = `
@@ -1278,7 +1145,7 @@ async function sign() {
 }
 
 /* ========================= Revisão do residente e segunda opinião ========================= */
-const sessionUser = () => NeuroSession.user() || { name: "Dra. Helena Prado", profile: "doctor" };
+const sessionUser = () => NeuroSession.user();
 const isResident = () => !!(sessionUser().resident || NeuroData.residentInfo(sessionUser().name));
 let reviews = NeuroData.loadReviews();
 let opinionsAll = NeuroData.loadOpinions();
@@ -1621,8 +1488,8 @@ function renderExamInfo() {
   $("#exam-info").innerHTML =
     row(t("i_type"), t("type_" + exam.type)) +
     row(t("i_date"), shortDate(examDate)) +
-    row(t("i_duration"), MODEL?.ready ? "10 min" : "—") +
-    row(t("i_channels"), MODEL?.ready ? `${EEG.length} + ECG · ${FS} Hz` : "—") +
+    row(t("i_duration"), "—") +
+    row(t("i_channels"), "—") +
     row(t("i_device"), esc(exam.device || "—"));
 }
 
@@ -1960,7 +1827,7 @@ $("#sp-ch").addEventListener("change", (e) => { spec.ch = e.target.value; render
 
 /* ========================= Comparar com exame anterior ========================= */
 /* Exames anteriores: com EDF, os exames reais do mesmo prontuário recebidos antes (mais recente primeiro);
-   sem EDF, o histórico fictício de NeuroData.pastExamsOf (traçado sintético); arquivo avulso: nenhum. */
+   arquivo avulso: nenhum. */
 function previousExams() {
   if (MODEL?.adhoc || !exam.edf) return [];
   return NeuroData.loadExams()
@@ -1972,22 +1839,11 @@ const cmp = { id: null, loading: false };
 const prevSigCache = {};
 const prevDate = (p) => new Date(Date.now() - (p.receivedMin || 0) * 60000);
 const prevConclusion = (p) => p.conclusion || p.report?.conclusion || null;
-// traçado anterior sintético e determinístico: outra semente; sem espículas se o laudo foi normal
-function prevSignal(p) {
-  const h = strHash(p.id), r = mulberry32(h);
-  const bursts = p.conclusion === "abnormal"
-    ? [{ s: 286 + Math.round(r() * 400) / 10, d: 1.2 + r() }, { s: 384 + Math.round(r() * 250) / 10, d: 0.9 + r() * 0.8 }] : [];
-  return generateEEG({ seed: h, chSeed: 3000 + (h % 5000), ecgSeed: 90 + (h % 97), bursts, alphaHz: 9.1 + r() * 1.1 });
-}
-// exame anterior no formato de buildRows: EDF real (baixado) ou sintético
+// exame anterior no formato de buildRows: EDF real (baixado)
 async function loadPrevSource(p) {
-  if (p.edf) {
-    const rec = await NeuroEDF.load(p.edf);
-    const m = edfModel(rec, null, { file: fileName(p.edf), examRec: p });
-    return { kind: "edf", sig: m.sig, idx: m.idx, kinds: m.kinds, montages: buildMontages(m), ns: m.ns, fs: m.fs, dur: m.dur, events: m.events };
-  }
-  await new Promise((r) => setTimeout(r, 40));
-  return { kind: "synth", sig: prevSignal(p), idx: IDX, kinds: { ECG: "ecg" }, montages: MONTAGES, ns: SYN_NS, fs: SYN_FS, dur: SYN_DUR, events: TECH_SYN };
+  const rec = await NeuroEDF.load(p.edf);
+  const m = edfModel(rec, null, { file: fileName(p.edf), examRec: p });
+  return { kind: "edf", sig: m.sig, idx: m.idx, kinds: m.kinds, montages: buildMontages(m), ns: m.ns, fs: m.fs, dur: m.dur, events: m.events };
 }
 const CMP_SENS = [3, 5, 7, 10, 15, 20, 30, 50, 70, 100];
 
@@ -2085,8 +1941,6 @@ function paintTrace(cv, rows, anns) {
     if (s % step === 0) { c.fillStyle = css("--muted-foreground"); c.fillText(fmtT(s), x, T / 2); }
   }
   const band = (a, b, color) => { const x1 = Math.max(LW, xOf(a)), x2 = Math.min(W, xOf(b)); if (x2 > x1) { c.fillStyle = color; c.fillRect(x1, T, x2 - x1, H - T - B); } };
-  if (HV) band(HV[0], HV[1], dark ? "rgba(245,158,11,0.05)" : "rgba(245,158,11,0.06)");
-  if (IPS) band(IPS[0], IPS[1], dark ? "rgba(139,92,246,0.06)" : "rgba(139,92,246,0.05)");
   c.textAlign = "right";
   rows.forEach((row, i) => {
     if (row.gapBefore) { const y = Math.round(T + rowH * i) + 0.5; c.strokeStyle = css("--border"); c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
@@ -2128,73 +1982,20 @@ $("#cmp-sens").addEventListener("change", (e) => { view.sens = +e.target.value; 
 $("#cmp-exam").addEventListener("change", (e) => { cmp.id = e.target.value; renderCompare(); });
 
 /* ========================= Impedância dos eletrodos ========================= */
-// medida no início do exame; valores determinísticos por exame (maioria < 5 kΩ). Só no registro sintético:
-// o EDF não guarda impedância, então para EDF IMP = null e o painel mostra "não informada no arquivo".
-let IMP = null;
-const synthImpedance = () => {
-  const r = mulberry32(strHash(exam.id) ^ 0x5bd1e995);
-  const v = Object.fromEntries(SYN_EEG.map((ch) => [ch, Math.round((1.3 + r() * 3.3) * 10) / 10]));
-  const pool = ["T3", "T4", "Fp1", "Fp2", "F7", "F8", "O1", "O2", "T5", "T6"];
-  const pick = () => pool.splice(Math.floor(r() * pool.length), 1)[0];
-  for (let n = r() < 0.5 ? 2 : 1; n > 0; n--) v[pick()] = Math.round((5.4 + r() * 4.2) * 10) / 10;
-  if (r() < 0.6) v[pick()] = Math.round((10.8 + r() * 4.5) * 10) / 10;
-  return { v, at: new Date(examDate.getTime() - 4 * 60000), tech: "Carlos Menezes" };
-};
-const impStatus = (k) => k > 10 ? "high" : k >= 5 ? "warn" : "ok";
-const IMP_TONE = {
-  ok: { fill: "#10b981", cls: "text-emerald-700 dark:text-emerald-400" },
-  warn: { fill: "#f59e0b", cls: "text-amber-700 dark:text-amber-400" },
-  high: { fill: "#ef4444", cls: "text-red-600 dark:text-red-400" },
-};
+// o EDF não guarda impedância: o painel informa isso
 function renderImpedance() {
-  if (!IMP) {
-    $("#imp-sub").textContent = MODEL?.file || "";
-    $("#imp-head").innerHTML = `
-      <div class="flex flex-col items-center gap-2 py-6 text-center">
-        <span class="flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground"><i data-lucide="gauge" class="h-6 w-6"></i></span>
-      </div>`;
-    $("#imp-legend").innerHTML = "";
-    $("#imp-table").innerHTML = `
-      <div class="col-span-full py-4">
-        <p class="text-base font-semibold">${t("imp_none_title")}</p>
-        <p class="mt-1 max-w-md text-sm text-muted-foreground">${t("imp_none_desc")}</p>
-      </div>`;
-    lucide.createIcons(); return;
-  }
-  const EEG = SYN_EEG;
-  $("#imp-sub").textContent = t("imp_measured", { d: fmtDateTime(IMP.at), name: IMP.tech });
-  const R = 100;
-  const dots = EEG.map((ch) => {
-    const [x, y] = POS[ch], st = impStatus(IMP.v[ch]);
-    return `<g><title>${ch} · ${fmtNum(IMP.v[ch], 1)} kΩ</title>
-      <circle cx="${x * R}" cy="${-y * R}" r="12" fill="${IMP_TONE[st].fill}" stroke="var(--card)" stroke-width="1.5"/>
-      <text x="${x * R}" y="${-y * R}" dy="0.35em" text-anchor="middle" font-size="8.5" font-weight="600" fill="${st === "warn" ? "#422006" : "#fff"}">${ch}</text></g>`;
-  }).join("");
+  $("#imp-sub").textContent = MODEL?.file || "";
   $("#imp-head").innerHTML = `
-    <svg viewBox="-118 -126 236 242" class="w-full" role="img" aria-label="${esc(t("imp_title"))}">
-      <g fill="none" stroke="var(--muted-foreground)" stroke-width="1.5">
-        <circle r="100" fill="var(--muted)"/>
-        <path d="M -12 -99 L 0 -113 L 12 -99"/>
-        <path d="M -101 -17 A 6 17 0 0 0 -101 17"/>
-        <path d="M 101 -17 A 6 17 0 0 1 101 17"/>
-      </g>${dots}
-    </svg>`;
-  const cnt = { ok: 0, warn: 0, high: 0 };
-  EEG.forEach((ch) => cnt[impStatus(IMP.v[ch])]++);
-  $("#imp-legend").innerHTML = ["ok", "warn", "high"].map((s) => `
-    <div class="flex items-center justify-between gap-2">
-      <span class="flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full" style="background:${IMP_TONE[s].fill}"></span>${t("imp_" + s)}</span>
-      <span class="font-semibold tabular-nums">${cnt[s]}</span>
-    </div>`).join("");
-  $("#imp-table").innerHTML =
-    `<div class="col-span-full flex justify-between border-b border-border pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"><span>${t("imp_electrode")}</span><span class="normal-case">kΩ</span></div>` +
-    EEG.map((ch) => {
-      const k = IMP.v[ch], st = impStatus(k);
-      return `<div class="flex items-center justify-between gap-3 border-b border-border py-1.5 text-sm">
-        <span class="font-medium">${ch}</span>
-        <span class="flex items-center gap-2 tabular-nums ${st === "ok" ? "" : "font-semibold " + IMP_TONE[st].cls}"><span class="h-2 w-2 rounded-full" style="background:${IMP_TONE[st].fill}"></span>${fmtNum(k, 1)}</span>
-      </div>`;
-    }).join("");
+    <div class="flex flex-col items-center gap-2 py-6 text-center">
+      <span class="flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground"><i data-lucide="gauge" class="h-6 w-6"></i></span>
+    </div>`;
+  $("#imp-legend").innerHTML = "";
+  $("#imp-table").innerHTML = `
+    <div class="col-span-full py-4">
+      <p class="text-base font-semibold">${t("imp_none_title")}</p>
+      <p class="mt-1 max-w-md text-sm text-muted-foreground">${t("imp_none_desc")}</p>
+    </div>`;
+  lucide.createIcons();
 }
 
 /* ========================= Detecção de espículas (IA) ========================= */
@@ -2356,16 +2157,8 @@ function renderAiPane() {
   lucide.createIcons();
 }
 
-// barra lateral: aviso de impedância e contador de sugestões da IA
+// barra lateral: contador de sugestões da IA
 function renderAnalysisSide() {
-  const high = IMP ? SYN_EEG.filter((c) => impStatus(IMP.v[c]) === "high") : [], warn = IMP ? SYN_EEG.filter((c) => impStatus(IMP.v[c]) === "warn") : [];
-  const w = $("#imp-warn"), dot = $("#imp-dot");
-  if (high.length || warn.length) {
-    const isHigh = high.length > 0, list = (isHigh ? high : warn).map((c) => `${c} (${fmtNum(IMP.v[c], 1)} kΩ)`).join(", ");
-    w.innerHTML = `<i data-lucide="triangle-alert" class="mt-px h-3.5 w-3.5 shrink-0"></i><span>${esc(t(isHigh ? "imp_side_high" : "imp_side_warn", { list }))}</span>`;
-    w.className = `flex w-full cursor-pointer items-start gap-1.5 px-1 text-left text-xs leading-snug hover:underline ${isHigh ? "text-red-600 dark:text-red-400" : "text-amber-700 dark:text-amber-400"}`;
-    dot.className = `ml-auto h-2 w-2 rounded-full ${isHigh ? "bg-red-500" : "bg-amber-500"}`;
-  } else { w.className = "hidden"; dot.className = "hidden"; }
   const n = aiPending().length;
   $("#ai-count").textContent = n; $("#ai-count").classList.toggle("hidden", !n);
   renderAiPane();
@@ -2666,7 +2459,7 @@ document.addEventListener("mousedown", (e) => {
 /* ========================= Registro em uso: troca de modelo, carga do EDF e arquivo avulso ========================= */
 function useModel(m) {
   MODEL = m; FS = m.fs; DUR = m.dur; NS = m.ns; EEG = m.eeg; ACH = m.ach; TOPO = m.topo;
-  IDX = m.idx; SIG = m.sig; HV = m.hv || null; IPS = m.ips || null;
+  IDX = m.idx; SIG = m.sig;
   MONTAGES = buildMontages(m);
   TECH_ANN = m.events;
   DF = FS / NFFT;
@@ -2679,7 +2472,6 @@ function useModel(m) {
   if (spec.ch !== "avg" && !ACH.includes(spec.ch)) spec.ch = "avg";
   prevExams = m.ready ? previousExams() : [];
   cmp.id = prevExams[0]?.id || null;
-  IMP = m.kind === "synth" ? synthImpedance() : null;
   if (m.ready && !m.adhoc) examRecInfo = m.kind === "edf"
     ? { dur: fmtDur(m.dur), ch: m.shownNames.length, fs: fmtNum(m.fs, m.fs % 1 ? 1 : 0), fmt: m.rec.format } : null;
   for (const h of HOOKS.model) h(m);
@@ -2804,28 +2596,12 @@ async function backToExam() {
   doctorAnn = JSON.parse(NeuroStore.getItem(ANN_KEY) || "[]");
   aiState = JSON.parse(NeuroStore.getItem(AI_KEY) || "null") || { ran: false, cands: [], status: {} };
   setAiPane(false); view.t0 = 0;
-  if (exam.edf) await loadExamEdf(); else { useModel(synthModel()); afterModel(); }
+  if (exam.edf) await loadExamEdf(); else { useModel(EMPTY_MODEL); afterModel(); }
 }
 document.addEventListener("click", (e) => { if (e.target.closest('[data-action="edf-back"]')) backToExam(); });
 
 // parâmetros de desenvolvimento (?demo, ?panel, ?t…) só depois de o registro estar pronto
 function devParams() {
-// Ajuda para desenvolvimento: ?demo=1 preenche o laudo e abre a prévia
-if (new URLSearchParams(location.search).get("demo")) {
-  report.html = fromFields(TEMPLATES[lang].gen);
-  doctorAnn = [{ t: 301.3, label: t("q_sw"), by: "doctor", id: 1 }, { t: 371.7, label: t("q_sw"), by: "doctor", id: 2 }];
-  view.t0 = 298;
-  renderAll();
-  const m = new URLSearchParams(location.search).get("modal");
-  if (m) openModal(m);
-  if (new URLSearchParams(location.search).get("tools")) {
-    setVideo(true); seekVideo(301.6);
-    view.ruler = true; $("#t-ruler").dataset.on = true;
-    const y = TOP + geom.rowH * 2.5;
-    view.measure = { t1: 301.27, t2: 301.6, y1: y - 30, y2: y + 30, row: 2 };
-    draw();
-  }
-}
 /* Desenvolvimento: ?panel=spectrum|compare|impedance|marks|ai abre o painel direto.
    Opcionais: &t=segundos (posição do traçado), &band=delta|theta|alpha|beta e &ch=O1 (espectro),
    &mfilter=tech|doctor|ai (lista de eventos). Ex.: /viewer?id=EX-2412&as=doctor&panel=spectrum&t=0 */
@@ -2847,7 +2623,7 @@ window.addEventListener("DOMContentLoaded", () => {
   if (exam.edf) {
     loadExamEdf().then((ok) => ok && devParams());
   } else {
-    useModel(synthModel());
+    useModel(EMPTY_MODEL);
     renderAll();
     devParams();
   }

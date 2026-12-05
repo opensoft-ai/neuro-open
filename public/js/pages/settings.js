@@ -112,7 +112,7 @@ const ago = (ms) => {
   if (m < 1440) return t("h_ago", { n: Math.round(m / 60) }); return t("d_ago", { n: Math.round(m / 1440) });
 };
 
-const me = NeuroSession.user() || { profile: "doctor", name: "Dra. Helena Prado" };
+const me = NeuroSession.user();
 const isDoctor = me.profile === "doctor";
 let users = NeuroData.loadUsers();
 // não há perfil de administrador: o médico coordenador administra a clínica e os usuários
@@ -247,7 +247,7 @@ function renderLogo() {
 }
 function renderClinicPreview() {
   readClinic();
-  const c = clinic, d = profile || NeuroData.loadDoctor("Dra. Helena Prado");
+  const c = clinic, d = profile || NeuroData.loadDoctor(me.name);
   $("#clinic-preview").innerHTML = `
     <article class="mx-auto flex aspect-[210/297] w-full flex-col bg-white p-6 text-slate-900 shadow-md ring-1 ring-slate-200">
       <header class="flex items-start justify-between gap-3 border-b-2 pb-3" style="border-color:${esc(c.color)}">

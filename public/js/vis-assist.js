@@ -171,10 +171,7 @@
       desc.push(mark(L("descrever a atividade de base: ritmo posterior dominante, simetria e reatividade", "describe the background: posterior dominant rhythm, symmetry and reactivity")));
     }
     // ativações
-    if (HV) desc.push(`${L("Hiperventilação", "Hyperventilation")} (${fmtT(HV[0])}–${fmtT(HV[1])}): ${mark(L("descrever a resposta", "describe the response"))}.`);
-    if (IPS) desc.push(`${L("Fotoestimulação intermitente", "Intermittent photic stimulation")} (${fmtT(IPS[0])}–${fmtT(IPS[1])}): ${mark(L("descrever a resposta", "describe the response"))}.`);
-    if (!HV && !IPS) desc.push(L("Ativações não informadas no registro.", "Activations not reported in the recording."));
-    if (HV || IPS) used.push(L("ativações do registro", "activations in the recording"));
+    desc.push(L("Ativações não informadas no registro.", "Activations not reported in the recording."));
     // achados
     if (gs.length) {
       desc.push(`${L("Foram observados", "Findings")}: ${gs.map((g) => groupText(g, false)).join("; ")}.`);
@@ -319,7 +316,7 @@
       `Recording: ${techLine()} · total duration ${fmtT(DUR)} (times below are hh:mm:ss or mm:ss from the start)`,
       `Indication: ${a.indication || exam.indication || ANAMNESIS.indication || "not reported"}`,
       `History: ${a.history || "not reported"} · Medications: ${a.meds || "not reported"} · Sleep the night before: ${a.sleep || "not reported"} · Sedation: ${a.sedation || "not reported"}`,
-      `Activations: ${a.activations || "not reported"}${HV ? ` · hyperventilation ${fmtT(HV[0])}-${fmtT(HV[1])}` : ""}${IPS ? ` · photic stimulation ${fmtT(IPS[0])}-${fmtT(IPS[1])}` : ""}`,
+      `Activations: ${a.activations || "not reported"}`,
       `Technician notes: ${a.notes || "none"}`,
       `Physician marks (${myMarks().length}): ${groups(myMarks()).map((g) => groupText(g, false)).join("; ") || "none"}`,
       `Recording events (${TECH_ANN.length}): ${TECH_ANN.slice(0, 60).map((x) => `${fmtT(x.t)} ${annLabel(x)}`).join("; ") || "none"}`,

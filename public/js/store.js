@@ -5,6 +5,7 @@
   const state = window.__NEURO__ || {};
   const csrf = () => document.querySelector('meta[name="csrf-token"]')?.content || "";
 
+  let status = 0;
   function send(method, url, body) {
     const xhr = new XMLHttpRequest();
     xhr.open(method, url, false);
@@ -12,16 +13,32 @@
     xhr.setRequestHeader("Accept", "application/json");
     xhr.setRequestHeader("X-CSRF-TOKEN", csrf());
     xhr.send(body === undefined ? null : JSON.stringify(body));
+    status = xhr.status;
     if (xhr.status === 401) location.href = "/login";
     if (xhr.status >= 400) {
       const en = localStorage.getItem("neuroopen-lang") === "en";
-      alert(en ? `Could not save (${xhr.status}).` : `Não foi possível salvar (${xhr.status}).`);
+      alert(xhr.status === 409
+        ? (en ? "This report was changed by someone else. Reload the page." : "Este laudo foi alterado por outra pessoa. Recarregue a página.")
+        : (en ? `Could not save (${xhr.status}).` : `Não foi possível salvar (${xhr.status}).`));
       return null;
     }
     return xhr.responseText ? JSON.parse(xhr.responseText) : null;
   }
 
-  const LISTS = { "neuroopen-exams-extra": "id", "neuroopen-patients-extra": "mrn" };
+  // laudo (rascunho e assinado): o servidor recusa com 409 quem salva a partir de uma revisão antiga
+  const DRAFT = /^neuroopen-report-draft-/;
+  const stale = new Set();
+  function stampRev(key, value) {
+    if (DRAFT.test(key) && value) value.rev = state[key]?.rev ?? 0;
+    if (key === "neuroopen-reports") for (const [code, r] of Object.entries(value || {})) if (r) r.rev = state[key]?.[code]?.rev ?? 0;
+  }
+  function keepRev(key, res) {
+    if (DRAFT.test(key) && res?.rev) state[key].rev = res.rev;
+    if (key === "neuroopen-reports") for (const [code, rev] of Object.entries(res?.revs || {})) state[key][code].rev = rev;
+  }
+
+  const LISTS = { "neuroopen-exams-extra": "id", "neuroopen-patients-extra": "mrn", "neuroopen-templates": "id",
+    "neuroopen-phrases": "id", "neuroopen-users": "id" };
   function changed(prev = [], next = [], id) {
     const before = new Map(prev.map((i) => [i?.[id], JSON.stringify(i)]));
     return next.filter((i) => before.get(i?.[id]) !== JSON.stringify(i));
@@ -52,12 +69,22 @@
     },
     setItem(key, raw) {
       if (LOCAL.test(key)) return localStorage.setItem(key, raw);
-      if (key.endsWith("-seeded")) return;
+      if (key.endsWith("-seeded")) return true;
+      if (stale.has(key)) return false;
       const value = JSON.parse(raw);
+      stampRev(key, value);
       const payload = body(key, state[key], value);
+      const prev = state[key];
       state[key] = value;
-      if ((PATCH.has(key) || LISTS[key] || key === "neuroopen-catalogs") && empty(payload)) return;
-      send("PUT", "/api/state", { key, value: payload });
+      if ((PATCH.has(key) || LISTS[key] || key === "neuroopen-catalogs") && empty(payload)) return true;
+      const res = send("PUT", "/api/state", { key, value: payload });
+      if (status >= 400) {
+        if (prev === undefined) delete state[key]; else state[key] = prev;
+        if (status === 409) stale.add(key);
+        return false;
+      }
+      keepRev(key, res);
+      return true;
     },
     removeItem(key) {
       if (LOCAL.test(key)) return localStorage.removeItem(key);

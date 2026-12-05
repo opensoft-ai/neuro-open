@@ -213,8 +213,10 @@ function askDelete(kind, id) {
 }
 function doDelete() {
   const { kind, id } = pendingDel;
-  if (kind === "tpl") { templates = templates.filter((x) => x.id !== id); NeuroData.saveTemplates(templates); }
-  else { phrases = phrases.filter((x) => x.id !== id); NeuroData.savePhrases(phrases); }
+  // exclusão lógica: o item vai com deletedAt e some das listas
+  const gone = (list) => [...list.filter((x) => x.id !== id), { ...list.find((x) => x.id === id), deletedAt: Date.now() }];
+  if (kind === "tpl") { NeuroData.saveTemplates(gone(templates)); templates = templates.filter((x) => x.id !== id); }
+  else { NeuroData.savePhrases(gone(phrases)); phrases = phrases.filter((x) => x.id !== id); }
   hide("#dm"); render(); toast(t("toast_del"), "trash-2");
 }
 

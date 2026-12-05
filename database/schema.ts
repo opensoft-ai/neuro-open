@@ -224,12 +224,14 @@ export class PatientSchema extends BaseModel {
 }
 
 export class PhraseTemplateSchema extends BaseModel {
-  static $columns = ['body', 'clinicId', 'grp', 'id', 'position'] as const
+  static $columns = ['body', 'clinicId', 'deletedAt', 'grp', 'id', 'position'] as const
   $columns = PhraseTemplateSchema.$columns
   @column()
   declare body: string
   @column()
   declare clinicId: string
+  @column.dateTime()
+  declare deletedAt: DateTime | null
   @column()
   declare grp: string
   @column({ isPrimary: true })
@@ -239,12 +241,14 @@ export class PhraseTemplateSchema extends BaseModel {
 }
 
 export class ReportTemplateSchema extends BaseModel {
-  static $columns = ['builtin', 'clinicId', 'examType', 'html', 'id', 'name', 'position', 'updatedAt'] as const
+  static $columns = ['builtin', 'clinicId', 'deletedAt', 'examType', 'html', 'id', 'name', 'position', 'updatedAt'] as const
   $columns = ReportTemplateSchema.$columns
   @column()
   declare builtin: boolean
   @column()
   declare clinicId: string
+  @column.dateTime()
+  declare deletedAt: DateTime | null
   @column()
   declare examType: string | null
   @column()

@@ -57,7 +57,7 @@
         <div class="flex items-center gap-3 rounded-md p-2 hover:bg-accent">
           <div class="flex h-9 w-9 items-center justify-center rounded-full bg-primary-soft text-sm font-semibold text-primary" data-user-initials>HP</div>
           <div class="min-w-0 flex-1 leading-tight">
-            <p class="truncate text-sm font-medium" data-user-name>Dra. Helena Prado</p>
+            <p class="truncate text-sm font-medium" data-user-name></p>
             <p class="truncate text-xs text-muted-foreground" data-user-role></p>
           </div>
           <button class="btn btn-ghost btn-icon text-muted-foreground" aria-label="Sair" title="Sair" data-logout><i data-lucide="log-out" class="h-4 w-4"></i></button>
@@ -220,9 +220,6 @@
                       <span class="block text-sm"><span class="font-medium text-primary" data-i18n="drop_click"></span> <span data-i18n="drop_or"></span></span>
                       <span class="block text-xs text-muted-foreground" data-i18n="drop_formats"></span>
                     </span>
-                    <button id="sample-btn" type="button" class="btn btn-ghost btn-sm shrink-0 text-primary">
-                      <i data-lucide="flask-conical" class="h-3.5 w-3.5"></i><span data-i18n="use_sample"></span>
-                    </button>
                     <input id="file-input" type="file" accept=".edf,.bdf,.rec" class="sr-only" />
                   </label>
                   <div id="file-card" class="hidden"></div>

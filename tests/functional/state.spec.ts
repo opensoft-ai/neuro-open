@@ -71,7 +71,7 @@ test.group('state api', (group) => {
       signedAt: Date.now(),
       hash: 'ab'.repeat(32),
     }
-    await put(client, 'coordinator', 'neuroopen-reports', { 'EX-2505': record })
+    await put(client, 'coordinator', 'neuroopen-reports', { 'EX-2505': record }, 200)
     const exam = await examOf('EX-2505')
     assert.equal(exam.status, 'reported')
     const report = await db.from('reports').where('exam_id', exam.id).firstOrFail()
@@ -139,7 +139,7 @@ test.group('state api', (group) => {
   })
 
   test('drafts can be removed', async ({ client, assert }) => {
-    await put(client, 'doctor', 'neuroopen-report-draft-EX-2503', { html: '<p>x</p>' })
+    await put(client, 'doctor', 'neuroopen-report-draft-EX-2503', { html: '<p>x</p>' }, 200)
     const user = await userAs('doctor')
     const response = await client
       .delete('/api/state/neuroopen-report-draft-EX-2503')

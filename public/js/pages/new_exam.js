@@ -29,7 +29,6 @@ const I18N = {
     f_file: "Arquivo do EEG",
     drop_click: "Clique para enviar", drop_or: "ou arraste o arquivo aqui",
     drop_formats: "EDF, EDF+ ou BDF",
-    use_sample: "Usar exemplo",
     uploading: "Lendo arquivo…", remove: "Remover",
     meta_channels: "Canais",
    
@@ -90,7 +89,6 @@ const I18N = {
     success_title: "Exame enviado para a worklist",
     success_desc_short: "Ele já está na fila e aguarda o laudo médico.",
     go_worklist: "Ir para a worklist", another: "Cadastrar outro exame",
-    sample_loaded: "EEG de exemplo carregado.",
 
     // Pedido médico
     order_title: "Pedido médico", order_desc: "Dados da solicitação e do convênio, como constam no pedido.",
@@ -169,7 +167,6 @@ const I18N = {
     f_file: "EEG file",
     drop_click: "Click to upload", drop_or: "or drag the file here",
     drop_formats: "EDF, EDF+ or BDF",
-    use_sample: "Use sample",
     uploading: "Reading file…", remove: "Remove",
     meta_channels: "Channels",
    
@@ -230,7 +227,6 @@ const I18N = {
     success_title: "Exam sent to the worklist",
     success_desc_short: "It is now in the queue, waiting for the physician's report.",
     go_worklist: "Go to worklist", another: "Register another exam",
-    sample_loaded: "Sample EEG loaded.",
 
     // Medical order
     order_title: "Medical order", order_desc: "Referral and insurance details, as written on the order.",
@@ -285,6 +281,9 @@ const I18N = {
 /* ========================= Pacientes já cadastrados (fictícios) ========================= */
 // Exemplos + cadastrados no navegador (data.js)
 let PATIENTS = NeuroData.loadPatients();
+// solicitantes que a clínica já usou em pedidos anteriores, sem repetir nome
+const REQUESTERS = [...new Map(NeuroData.loadExams().map((e) => e.order?.requester).filter((r) => r?.name?.trim())
+  .map((r) => [r.name.trim().toLowerCase(), { name: r.name.trim(), crm: r.crm || "" }])).values()];
 
 const TYPES = [
   { k: "routine",   icon: "activity" },
@@ -416,46 +415,6 @@ async function parseEdf(file) {
 
   const format = isBdf ? (reserved.startsWith("BDF+") ? "BDF+" : "BDF") : reserved.startsWith("EDF+") ? "EDF+" : "EDF";
   return { format, channels: signals.length, labels: signals.map((s) => s.label), fs, durationSec: records * recDur, start, patientName, truncated };
-}
-
-/* ========================= EEG sintético de exemplo (EDF válido, 19 canais, 2 min) ========================= */
-function makeSampleEdf() {
-  const labels = ["Fp1", "Fp2", "F7", "F3", "Fz", "F4", "F8", "T3", "C3", "Cz", "C4", "T4", "T5", "P3", "Pz", "P4", "T6", "O1", "O2"];
-  const ns = labels.length, fs = 256, nrec = 120, recDur = 1;
-  const pad = (s, n) => String(s).padEnd(n, " ").slice(0, n);
-  const two = (n) => String(n).padStart(2, "0");
-  const d = new Date(Date.now() - 40 * 60000);
-  const MON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"][d.getMonth()];
-  const all = (v, n) => labels.map(() => pad(v, n)).join("");
-
-  let h = pad("0", 8) + pad("P-EXEMPLO F 14-MAR-1992 Paciente_Exemplo", 80)
-    + pad(`Startdate ${two(d.getDate())}-${MON}-${d.getFullYear()} X X NeuroOpen`, 80)
-    + pad(`${two(d.getDate())}.${two(d.getMonth() + 1)}.${two(d.getFullYear() % 100)}`, 8)
-    + pad(`${two(d.getHours())}.${two(d.getMinutes())}.${two(d.getSeconds())}`, 8)
-    + pad(256 * (ns + 1), 8) + pad("", 44) + pad(nrec, 8) + pad(recDur, 8) + pad(ns, 4);
-  h += labels.map((l) => pad("EEG " + l, 16)).join("");
-  h += all("AgAgCl electrode", 80) + all("uV", 8) + all("-3276.8", 8) + all("3276.7", 8)
-     + all("-32768", 8) + all("32767", 8) + all("HP:0.5Hz LP:70Hz", 80) + all(fs, 8) + all("", 32);
-  const header = new Uint8Array([...h].map((c) => c.charCodeAt(0)));
-
-  // Sinal: ritmo alfa posterior (10 Hz) + teta + ruído + piscadas em Fp1/Fp2. Unidade digital = 0,1 µV
-  const data = new Int16Array(ns * fs * nrec);
-  let k = 0;
-  for (let r = 0; r < nrec; r++) {
-    for (let s = 0; s < ns; s++) {
-      const posterior = /^(O|P|T5|T6)/.test(labels[s]) ? 1 : 0.35;
-      const frontal = /^Fp/.test(labels[s]);
-      for (let i = 0; i < fs; i++) {
-        const tt = r + i / fs;
-        let v = 35 * posterior * Math.sin(2 * Math.PI * 10 * tt + s * 0.3)
-              + 12 * Math.sin(2 * Math.PI * 5 * tt + s)
-              + (Math.random() - 0.5) * 16;
-        if (frontal) { const ph = tt % 7; v += 140 * Math.exp(-((ph - 3.5) ** 2) / 0.02); }
-        data[k++] = Math.max(-32768, Math.min(32767, Math.round(v * 10)));
-      }
-    }
-  }
-  return new File([header, data.buffer], "exemplo_eeg_neuroopen.edf", { type: "application/octet-stream" });
 }
 
 /* ========================= Arquivo ========================= */
@@ -686,7 +645,7 @@ function renderStatic() {
   renderCatalogSelects();
   const o = form.order;
   $("#o-crm-uf").innerHTML = `<option value="">${t("uf_none")}</option>` + NeuroData.UFS.map((uf) => `<option ${o.crmUf === uf ? "selected" : ""}>${uf}</option>`).join("");
-  $("#requesters-list").innerHTML = NeuroData.REQUESTERS.map((r) => `<option value="${esc(r.name)}">${esc(r.crm)}</option>`).join("");
+  $("#requesters-list").innerHTML = REQUESTERS.map((r) => `<option value="${esc(r.name)}">${esc(r.crm)}</option>`).join("");
   $("#cid-list").innerHTML = NeuroData.CIDS.map((c) => `<option value="${esc(c.code + " — " + c.label)}"></option>`).join("");
 }
 
@@ -1160,8 +1119,8 @@ $("#e-device").addEventListener("change", (ev) => { form.exam.device = ev.target
 function onOrderInput(bind) {
   const o = form.order;
   if (bind === "order.reqName") {
-    // sugestão escolhida na lista: preenche CRM e UF
-    const r = NeuroData.REQUESTERS.find((x) => norm(x.name) === norm(o.reqName));
+    // solicitante que a clínica já usou: preenche CRM e UF
+    const r = REQUESTERS.find((x) => norm(x.name) === norm(o.reqName));
     const m = r?.crm.match(/^CRM-([A-Z]{2})\s*(\d+)$/);
     if (m) {
       o.crmUf = m[1]; o.crmNumber = m[2];
@@ -1187,7 +1146,6 @@ const dz = $("#dropzone");
 ["dragenter", "dragover"].forEach((n) => dz.addEventListener(n, (ev) => { ev.preventDefault(); dz.classList.add("!border-primary", "!bg-primary-soft/60"); }));
 ["dragleave", "drop"].forEach((n) => dz.addEventListener(n, (ev) => { ev.preventDefault(); dz.classList.remove("!border-primary", "!bg-primary-soft/60"); }));
 dz.addEventListener("drop", (ev) => handleFile(ev.dataTransfer.files[0]));
-$("#sample-btn").addEventListener("click", (ev) => { ev.preventDefault(); ev.stopPropagation(); handleFile(makeSampleEdf()); toast(t("sample_loaded"), "flask-conical"); });
 
 // Medicações (tags)
 $("#q-med-input").addEventListener("keydown", (ev) => {
@@ -1288,17 +1246,3 @@ const preMrn = new URLSearchParams(location.search).get("patient");
 if (preMrn) form.selectedPatient = PATIENTS.find((p) => p.mrn === preMrn) || null;
 renderAll();
 goTo(1);
-
-// Ajuda para desenvolvimento: /exams/new?demo=4 preenche dados de exemplo e abre a etapa indicada
-const demo = +new URLSearchParams(location.search).get("demo");
-if (demo >= 1 && demo <= 4) {
-  form.selectedPatient = PATIENTS[1];
-  form.exam.activations = ["hv", "ips"]; form.exam.device = "Nihon Kohden"; form.exam.priority = "urgent";
-  form.q.indication = "Episódios de perda de consciência há 3 meses.";
-  form.q.history = ["epilepsy", "syncope"]; form.q.meds = ["Levetiracetam 500 mg"];
-  $("#q-indication").value = form.q.indication;
-  Object.assign(form.order, { reqName: "Dr. Marcos Vieira", crmNumber: "111111", crmUf: "SP", cidText: "G40.9 — Epilepsia, não especificada",
-    insurance: "Unimed", plan: "Enfermaria", card: "0012345678", authorization: "482913" });
-  ["reqName", "crmNumber", "cidText", "plan", "card", "authorization"].forEach((k) => ($(`[data-bind="order.${k}"]`).value = form.order[k]));
-  handleFile(makeSampleEdf()).then(() => { renderAll(); form.maxStep = 4; goTo(demo); });
-}

@@ -34,6 +34,7 @@ const I18N = {
     waiting: "há {t}",
     showing: "Mostrando {from}–{to} de {total} exames", showing_zero: "Nenhum exame",
     empty_title: "Nenhum exame encontrado", empty_desc: "Ajuste os filtros ou o termo de busca.",
+    clinic_warn: "Dados da clínica incompletos", clinic_warn_desc: "Falta preencher: {list}. Esses dados saem no cabeçalho de todo laudo assinado.", clinic_warn_cta: "Completar dados", gap_cnpj: "CNPJ", gap_director: "responsável técnico (nome e CRM)",
     first_title: "Nenhum exame cadastrado ainda", first_desc: "Os exames cadastrados aparecem aqui, ordenados pelo prazo do laudo.",
     toast_prio: "Prioridade de {name} atualizada.",
     toast_generic: "{action}: {name}",
@@ -84,6 +85,7 @@ const I18N = {
     waiting: "{t} ago",
     showing: "Showing {from}–{to} of {total} exams", showing_zero: "No exams",
     empty_title: "No exams found", empty_desc: "Adjust the filters or the search term.",
+    clinic_warn: "Clinic details incomplete", clinic_warn_desc: "Still missing: {list}. These details go in the header of every signed report.", clinic_warn_cta: "Complete details", gap_cnpj: "CNPJ", gap_director: "medical director (name and CRM)",
     first_title: "No exams yet", first_desc: "Registered exams show up here, sorted by report due time.",
     toast_prio: "Priority updated for {name}.",
     toast_generic: "{action}: {name}",
@@ -236,7 +238,22 @@ function sorted(list) {
 }
 
 /* ========================= Render: textos estáticos ========================= */
+// coordenador: avisa enquanto CNPJ ou responsável técnico estiverem vazios
+function renderClinicWarn() {
+  const gaps = NeuroData.isCoordinator(myName()) ? NeuroData.clinicGaps() : [];
+  const el = document.getElementById("clinic-warn");
+  el.classList.toggle("hidden", !gaps.length);
+  el.classList.toggle("flex", !!gaps.length);
+  el.innerHTML = gaps.length ? `
+    <i data-lucide="building-2" class="mt-0.5 h-4 w-4 shrink-0"></i>
+    <div class="min-w-0 flex-1">
+      <p class="font-medium">${t("clinic_warn")}</p>
+      <p class="mt-0.5 text-[13px]">${esc(t("clinic_warn_desc", { list: gaps.map((g) => t("gap_" + g)).join(", ") }))}</p>
+    </div>
+    <a href="/settings#clinica" class="btn btn-outline btn-sm shrink-0 self-center">${t("clinic_warn_cta")}</a>` : "";
+}
 function renderStatic() {
+  renderClinicWarn();
   document.documentElement.lang = locale();
   document.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n)));
   document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => (el.placeholder = t(el.dataset.i18nPlaceholder)));
@@ -531,7 +548,7 @@ function openMenu(btn, id) {
 const closeMenu = () => { menu.classList.add("hidden"); menuExamId = null; };
 
 /* ========================= Atribuir / redistribuir ========================= */
-const myName = () => window.NeuroSession?.user()?.name || "Dra. Helena Prado";
+const myName = () => window.NeuroSession?.user()?.name || "";
 const isDoctor = () => (window.NeuroSession?.user()?.profile || "doctor") === "doctor";
 const isOpen = (e) => e.status === "pending" || e.status === "in_progress";
 // permissões do perfil (data.js ROLES): a recepção não vê o log do exame

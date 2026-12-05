@@ -360,16 +360,10 @@
     if (modalOpen("clip")) renderClip();
   }
 
-  // sinais que vão para o arquivo: todos os do EDF (inclusive os de outra amostragem) ou o sintético (19 EEG + ECG)
-  function clipSignals() {
-    if (MODEL.kind === "edf") return MODEL.rec.signals;
-    return [...SYN_EEG, "ECG"].map((ch) => ({
-      label: ch === "ECG" ? "ECG" : `EEG ${ch}-REF`, transducer: "AgAgCl electrode", unitRaw: "uV", prefilter: "",
-      physMin: -3276.8, physMax: 3276.7, digMin: -32768, digMax: 32767, fs: FS, data: SIG.data[IDX[ch]], gain: 0.1, offset: 0,
-    }));
-  }
+  // sinais que vão para o arquivo: todos os do EDF (inclusive os de outra amostragem)
+  const clipSignals = () => MODEL.rec.signals;
   const bytesPerSec = () => clipSignals().reduce((a, s) => a + s.fs * 2, 0);
-  const origBytes = () => MODEL.kind === "edf" ? MODEL.rec.bytes : 256 * (SYN_EEG.length + 2) + DUR * bytesPerSec();
+  const origBytes = () => MODEL.rec.bytes;
   function clipAnnotations(segs) {
     const out = [];
     for (const a of allAnn()) if (!a.stage && a.key !== "ev_seg") out.push({ onset: a.t, duration: a.d || 0, text: annLabel(a) });

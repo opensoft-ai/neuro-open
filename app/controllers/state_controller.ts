@@ -7,8 +7,8 @@ import { logValidator, stateValidator } from '#validators/state'
 export default class StateController {
   async update({ auth, request, response }: HttpContext) {
     const { key, value } = await request.validateUsing(stateValidator)
-    await new StateService(auth.user!).save(key, value)
-    return response.noContent()
+    const saved = await new StateService(auth.user!).save(key, value)
+    return saved ?? response.noContent()
   }
 
   async reserve({ auth, params, response }: HttpContext) {

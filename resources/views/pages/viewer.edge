@@ -200,7 +200,6 @@
             <button class="side-btn" data-tone="fuchsia" data-action="ai-open" data-role="doctor"><i data-lucide="sparkles"></i><span data-i18n="ai_detect"></span>
               <span id="ai-count" class="ml-auto hidden rounded-full bg-fuchsia-100 px-1.5 text-[11px] font-semibold text-fuchsia-700 tabular-nums dark:bg-fuchsia-500/15 dark:text-fuchsia-300"></span>
             </button>
-            <button id="imp-warn" class="hidden w-full cursor-pointer items-start gap-1.5 px-1 text-left text-xs leading-snug hover:underline" data-modal-open="impedance"></button>
           </div>
 
           <!-- Ferramentas: recolhível (lembra a escolha) -->
@@ -213,9 +212,7 @@
               <button class="side-btn" data-tone="sky" data-modal-open="spectrum"><i data-lucide="audio-waveform"></i><span data-i18n="open_spectrum"></span></button>
               <button class="side-btn" data-tone="teal" data-modal-open="compare"><i data-lucide="columns-2"></i><span data-i18n="open_compare"></span></button>
               <button class="side-btn hidden" data-tone="indigo" id="hyp-btn" data-modal-open="hypno"><i data-lucide="moon-star"></i><span data-i18n="hy_title"></span></button>
-              <button class="side-btn" data-tone="emerald" data-modal-open="impedance"><i data-lucide="gauge"></i><span data-i18n="open_impedance"></span>
-                <span id="imp-dot" class="ml-auto hidden h-2 w-2 rounded-full"></span>
-              </button>
+              <button class="side-btn" data-tone="emerald" data-modal-open="impedance"><i data-lucide="gauge"></i><span data-i18n="open_impedance"></span></button>
               <button class="side-btn" data-tone="slate" data-action="montage-editor"><i data-lucide="sliders-horizontal"></i><span data-i18n="me_open"></span></button>
               <button class="side-btn" data-tone="rose" data-modal-open="clip" data-role="doctor"><i data-lucide="scissors"></i><span data-i18n="cl_open"></span>
                 <span id="clip-count" class="ml-auto hidden rounded-full bg-amber-100 px-1.5 text-[11px] font-semibold text-amber-700 tabular-nums dark:bg-amber-500/15 dark:text-amber-300"></span>
@@ -488,6 +485,7 @@
         <div id="s-doctor" class="flex items-center gap-4 rounded-lg border border-input p-3"></div>
         <p class="field-error" data-error="profile"></p>
       </div>
+      <p id="s-clinic" class="mt-4 hidden items-start gap-2 rounded-lg bg-amber-50 p-3 text-xs text-amber-800 dark:bg-amber-500/10 dark:text-amber-200"></p>
       <p id="s-review" class="mt-4 hidden items-start gap-2 rounded-lg bg-violet-50 p-3 text-xs text-violet-800 dark:bg-violet-500/10 dark:text-violet-200"></p>
       <label class="mt-4 flex cursor-pointer items-start gap-2.5 rounded-lg border border-input p-3 text-sm hover:bg-accent">
         <input id="s-confirm" type="checkbox" class="mt-0.5 h-4 w-4 accent-[var(--primary)]" />

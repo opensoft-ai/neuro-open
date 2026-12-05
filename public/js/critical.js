@@ -63,7 +63,7 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const fmt = (ms) => new Intl.DateTimeFormat(lang() === "pt" ? "pt-BR" : "en-US", { dateStyle: "short", timeStyle: "short" }).format(new Date(ms));
   const dur = (ms) => { const m = Math.max(1, Math.round(ms / 60000)); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; };
-  const me = () => window.NeuroSession?.user()?.name || "Dra. Helena Prado";
+  const me = () => window.NeuroSession?.user()?.name || "";
   const isDoctor = () => (window.NeuroSession?.user()?.profile || "doctor") === "doctor";
   const findingLabel = (c) => (FINDINGS.includes(c.finding) ? t(c.finding) : c.finding);
 

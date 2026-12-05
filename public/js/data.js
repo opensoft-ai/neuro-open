@@ -177,7 +177,7 @@
   /** Modelos de laudo: salvos no navegador ("neuroopen-templates") ou os padrões no idioma atual. */
   function loadTemplates(lang = "pt") {
     const saved = read("neuroopen-templates", "null");
-    if (saved) return saved;
+    if (saved) return saved.filter((x) => !x.deletedAt);
     return Object.entries(DEFAULT_TEMPLATES[lang]).map(([k, r]) => ({
       id: "tpl-" + k, name: TPL_NAMES[lang][k], type: "", builtin: true, updatedAt: null,
       html: `<h3>${SEC[lang][0]}</h3><p>${escH(TECH[lang])}</p><h3>${SEC[lang][1]}</h3><p>${escH(r.description)}</p>` +
@@ -189,7 +189,7 @@
   /** Modelos de frase: lista plana { id, group, text }. */
   function loadPhrases(lang = "pt") {
     const saved = read("neuroopen-phrases", "null");
-    if (saved) return saved;
+    if (saved) return saved.filter((x) => !x.deletedAt);
     return DEFAULT_PHRASES[lang].flatMap((g, gi) => g.items.map((text, pi) => ({ id: `ph-${gi}-${pi}`, group: g.group, text })));
   }
   const savePhrases = (list) => NeuroStore.setItem("neuroopen-phrases", JSON.stringify(list));
@@ -212,6 +212,9 @@
   };
   const loadClinic = () => ({ ...DEFAULT_CLINIC, ...read("neuroopen-clinic", "{}") });
   const saveClinic = (c) => NeuroStore.setItem("neuroopen-clinic", JSON.stringify(c));
+  // dados do cabeçalho de todo laudo assinado que ainda faltam
+  const clinicGaps = (c = loadClinic()) =>
+    [!c.cnpj?.trim() && "cnpj", !(c.director?.name?.trim() && c.director?.crm?.trim()) && "director"].filter(Boolean);
 
   const DEFAULT_DOCTORS = {};
   /** Perfil profissional do médico (nome, CRM/UF, RQE, especialidade e imagem da assinatura). */
@@ -292,17 +295,12 @@
     for (const k of Object.keys(DEFAULT_CATALOGS)) all[k] = k === kind ? items : loadCatalog(k);
     NeuroStore.setItem("neuroopen-catalogs", JSON.stringify(all));
   }
-  const REQUESTERS = [
-    { name: "Dr. Marcos Vieira", crm: "CRM-SP 111111" },
-    { name: "Dra. Patrícia Gomes", crm: "CRM-SP 222222" },
-    { name: "Dr. André Martins", crm: "CRM-RJ 333333" },
-  ];
   const CONSENT_VERSION = "1.0";
 
   const EMPTY_ORDER = { requester: { name: "", crm: "" }, cid: { code: "", label: "" }, tuss: { code: "", label: "" },
     insurance: { name: "", plan: "", card: "" }, authorization: "", indication: "" };
-  const demoOrder = () => structuredClone(EMPTY_ORDER);
-  const orderOf = (exam) => exam.order || demoOrder(exam);
+  const emptyOrder = () => structuredClone(EMPTY_ORDER);
+  const orderOf = (exam) => exam.order || emptyOrder();
 
   /* ===================================================================
      Verificação de laudo
@@ -501,8 +499,8 @@
 
   window.NeuroData = { fmtDay, fmtShort, fmtFull, fmtAgo, fmtWhen, whenHtml, loadExams, history, pastExamsOf, loadPatients, savePatient, nextMrn,
     DEFAULT_TEMPLATES, DEFAULT_PHRASES, skeletonHtml, loadTemplates, saveTemplates, loadPhrases, savePhrases,
-    UFS, loadClinic, saveClinic, DEFAULT_CLINIC, loadDoctor, saveDoctor, crmOf, credentialsOf, ROLES, loadUsers, saveUsers, isCoordinator, loadAssignments, assignExam, loadCritical, saveCritical, criticalOf, DEFAULT_SLA, loadSla, saveSla, slaOf,
-    CIDS, TUSS, loadCatalog, saveCatalog, REQUESTERS, CONSENT_VERSION, demoOrder, orderOf,
+    UFS, loadClinic, saveClinic, clinicGaps, DEFAULT_CLINIC, loadDoctor, saveDoctor, crmOf, credentialsOf, ROLES, loadUsers, saveUsers, isCoordinator, loadAssignments, assignExam, loadCritical, saveCritical, criticalOf, DEFAULT_SLA, loadSla, saveSla, slaOf,
+    CIDS, TUSS, loadCatalog, saveCatalog, CONSENT_VERSION, emptyOrder, orderOf,
     codeOf, fakeHash, findReportByCode, lookupCode,
     LOG_ACTIONS, logAction, examLog,
     loadReviews, saveReviews, loadOpinions, saveOpinions, residentInfo, seniorDoctors };

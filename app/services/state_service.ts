@@ -59,6 +59,21 @@ export class StateError extends Exception {
   }
 }
 
+// trava otimista: quem salva informa a revisão que leu; se outra pessoa salvou antes, 409
+function checkRev(stored: Json, sent: Json) {
+  const rev = Number(stored?.rev ?? 0)
+  if (stored && Number(sent?.rev ?? 0) !== rev) throw new StateError('Conflict', 409)
+  return stored ? rev + 1 : 1
+}
+
+// só o registro de eventos (download, impressão) mudou: não há conflito, os eventos se somam
+const contentOf = (r: Json) => JSON.stringify([r?.version, r?.hash, r?.addenda?.length ?? 0])
+const sameContent = (stored: Json, sent: Json) => !!stored && contentOf(stored) === contentOf(sent)
+function mergeEvents(stored: Json, sent: Json) {
+  const all = [...(stored.events ?? []), ...(sent.events ?? [])]
+  return [...new Map(all.map((e: Json) => [JSON.stringify(e), e])).values()]
+}
+
 const ms = (value: Date | string | null | undefined) => (value ? new Date(value).getTime() : null)
 const date = (value: number | string | null | undefined) =>
   value === null || value === undefined || value === '' ? null : new Date(value)
@@ -340,21 +355,25 @@ export default class StateService {
       .where('clinic_id', this.clinicId)
       .orderBy('position')
     if (templates.length) {
-      state['neuroopen-templates'] = templates.map((t) => ({
-        id: t.id,
-        name: t.name,
-        type: t.exam_type ?? '',
-        html: t.html,
-        builtin: t.builtin,
-        updatedAt: ms(t.updated_at),
-      }))
+      state['neuroopen-templates'] = templates
+        .filter((t) => !t.deleted_at)
+        .map((t) => ({
+          id: t.id,
+          name: t.name,
+          type: t.exam_type ?? '',
+          html: t.html,
+          builtin: t.builtin,
+          updatedAt: ms(t.updated_at),
+        }))
     }
     const phrases: Row[] = await db
       .from('phrase_templates')
       .where('clinic_id', this.clinicId)
       .orderBy('position')
     if (phrases.length) {
-      state['neuroopen-phrases'] = phrases.map((p) => ({ id: p.id, group: p.grp, text: p.body }))
+      state['neuroopen-phrases'] = phrases
+        .filter((p) => !p.deleted_at)
+        .map((p) => ({ id: p.id, group: p.grp, text: p.body }))
     }
 
     for (const a of await byExam('annotations')) {
@@ -488,58 +507,66 @@ export default class StateService {
         permissionFor(key) ? 403 : 422
       )
     }
-    await db.transaction(async (trx) => {
+    return db.transaction(async (trx) => {
       const users = await this.usersOf(trx)
       const annotationsCode = annotationsKeyOf(key)
       const examData = examDataKeyOf(key)
 
-      if (annotationsCode) return this.saveAnnotations(trx, annotationsCode, value)
       if (examData) return this.saveExamData(trx, examData.code, examData.kind, value)
-      if (USER_SETTING_KEYS[key]) return this.saveUserSetting(trx, USER_SETTING_KEYS[key], value)
-
-      switch (key) {
-        case 'neuroopen-exams-extra':
-          return this.saveExams(trx, value, users)
-        case 'neuroopen-exams-deleted':
-          return this.saveDeleted(trx, value)
-        case 'neuroopen-patients-extra':
-          return this.savePatients(trx, value)
-        case 'neuroopen-consents':
-          return this.saveConsents(trx, value)
-        case 'neuroopen-assignments':
-          return this.saveAssignments(trx, value, users)
-        case 'neuroopen-reports':
-          return this.saveReports(trx, value, users)
-        case 'neuroopen-reviews':
-          return this.saveReviews(trx, value, users)
-        case 'neuroopen-opinions':
-          return this.saveOpinions(trx, value, users)
-        case 'neuroopen-critical':
-          return this.saveCritical(trx, value, users)
-        case 'neuroopen-comments':
-          return this.saveComments(trx, value, users)
-        case 'neuroopen-templates':
-          return this.saveTemplates(trx, value)
-        case 'neuroopen-phrases':
-          return this.savePhrases(trx, value)
-        case 'neuroopen-users':
-          return this.saveUsers(trx, value, users)
-        case 'neuroopen-clinic':
-          return trx
-            .from('clinics')
-            .where('id', this.clinicId)
-            .update({ name: value.name, settings: JSON.stringify(value) })
-        case 'neuroopen-sla':
-          return trx
-            .from('clinics')
-            .where('id', this.clinicId)
-            .update({ sla: JSON.stringify(value) })
-        case 'neuroopen-doctors':
-          return this.saveDoctors(trx, value, users)
-        case 'neuroopen-catalogs':
-          return this.saveCatalogs(trx, value)
-      }
+      if (key === 'neuroopen-reports') return this.saveReports(trx, value, users)
+      if (annotationsCode) await this.saveAnnotations(trx, annotationsCode, value)
+      else if (USER_SETTING_KEYS[key])
+        await this.saveUserSetting(trx, USER_SETTING_KEYS[key], value)
+      else await this.saveOther(trx, key, value, users)
     })
+  }
+
+  private async saveOther(
+    trx: TransactionClientContract,
+    key: string,
+    value: Json,
+    users: Awaited<ReturnType<StateService['usersOf']>>
+  ) {
+    switch (key) {
+      case 'neuroopen-exams-extra':
+        return this.saveExams(trx, value, users)
+      case 'neuroopen-exams-deleted':
+        return this.saveDeleted(trx, value)
+      case 'neuroopen-patients-extra':
+        return this.savePatients(trx, value)
+      case 'neuroopen-consents':
+        return this.saveConsents(trx, value)
+      case 'neuroopen-assignments':
+        return this.saveAssignments(trx, value, users)
+      case 'neuroopen-reviews':
+        return this.saveReviews(trx, value, users)
+      case 'neuroopen-opinions':
+        return this.saveOpinions(trx, value, users)
+      case 'neuroopen-critical':
+        return this.saveCritical(trx, value, users)
+      case 'neuroopen-comments':
+        return this.saveComments(trx, value, users)
+      case 'neuroopen-templates':
+        return this.saveTemplates(trx, value)
+      case 'neuroopen-phrases':
+        return this.savePhrases(trx, value)
+      case 'neuroopen-users':
+        return this.saveUsers(trx, value, users)
+      case 'neuroopen-clinic':
+        return trx
+          .from('clinics')
+          .where('id', this.clinicId)
+          .update({ name: value.name, settings: JSON.stringify(value) })
+      case 'neuroopen-sla':
+        return trx
+          .from('clinics')
+          .where('id', this.clinicId)
+          .update({ sla: JSON.stringify(value) })
+      case 'neuroopen-doctors':
+        return this.saveDoctors(trx, value, users)
+      case 'neuroopen-catalogs':
+        return this.saveCatalogs(trx, value)
+    }
   }
 
   async remove(key: string) {
@@ -721,9 +748,19 @@ export default class StateService {
     map: Record<string, Json>,
     users: Awaited<ReturnType<StateService['usersOf']>>
   ) {
-    for (const [code, record] of Object.entries(map)) {
-      if (!record) continue
+    const revs: Record<string, number> = {}
+    for (const [code, sent] of Object.entries(map)) {
+      if (!sent) continue
       const examId = await this.examId(trx, code)
+      const existing = await trx.from('reports').where('exam_id', examId).forUpdate().first()
+      const record = sameContent(existing?.data, sent)
+        ? {
+            ...sent,
+            rev: Number(existing.data.rev ?? 0) + 1,
+            events: mergeEvents(existing.data, sent),
+          }
+        : { ...sent, rev: checkRev(existing?.data, sent) }
+      revs[code] = record.rev
       const first = record.history?.[0] ?? record
       const row = {
         version: record.version ?? 1,
@@ -733,7 +770,6 @@ export default class StateService {
         first_signed_at: date(first.signedAt),
         data: JSON.stringify(record),
       }
-      const existing = await trx.from('reports').where('exam_id', examId).first()
       if (existing) await trx.from('reports').where('exam_id', examId).update(row)
       else await trx.table('reports').insert({ ...row, exam_id: examId })
       await trx
@@ -741,6 +777,7 @@ export default class StateService {
         .where('id', examId)
         .update({ status: 'reported', doctor_id: users.idOf(first.signedBy) })
     }
+    return { revs }
   }
 
   private async replaceByExam(
@@ -857,35 +894,49 @@ export default class StateService {
     }
   }
 
-  private async saveTemplates(trx: TransactionClientContract, list: Json[]) {
-    await trx.from('report_templates').where('clinic_id', this.clinicId).delete()
-    if (!list.length) return
-    await trx.table('report_templates').insert(
-      list.map((t, position) => ({
-        id: String(t.id),
-        clinic_id: this.clinicId,
-        name: t.name,
-        exam_type: t.type || null,
-        html: t.html,
-        builtin: !!t.builtin,
-        position,
-        updated_at: date(t.updatedAt),
-      }))
-    )
+  private saveTemplates(trx: TransactionClientContract, list: Json[]) {
+    return this.mergeById(trx, 'report_templates', list, 'top', (t) => ({
+      name: t.name,
+      exam_type: t.type || null,
+      html: t.html,
+      builtin: !!t.builtin,
+      updated_at: date(t.updatedAt),
+    }))
   }
 
-  private async savePhrases(trx: TransactionClientContract, list: Json[]) {
-    await trx.from('phrase_templates').where('clinic_id', this.clinicId).delete()
-    if (!list.length) return
-    await trx.table('phrase_templates').insert(
-      list.map((p, position) => ({
-        id: String(p.id),
-        clinic_id: this.clinicId,
-        grp: p.group,
-        body: p.text,
-        position,
-      }))
-    )
+  private savePhrases(trx: TransactionClientContract, list: Json[]) {
+    return this.mergeById(trx, 'phrase_templates', list, 'bottom', (p) => ({
+      grp: p.group,
+      body: p.text,
+    }))
+  }
+
+  private async mergeById(
+    trx: TransactionClientContract,
+    table: string,
+    list: Json[],
+    place: 'top' | 'bottom',
+    build: (item: Json) => Row
+  ) {
+    await trx.from('clinics').where('id', this.clinicId).forUpdate().first()
+    const rows: Row[] = await trx.from(table).where('clinic_id', this.clinicId)
+    const byId = new Map(rows.map((r) => [r.id, r]))
+    const fresh = list.filter((i) => !byId.has(String(i?.id)))
+    const positions = rows.map((r) => r.position)
+    let next =
+      place === 'top' ? Math.min(0, ...positions) - fresh.length : Math.max(-1, ...positions) + 1
+    for (const item of list) {
+      const id = String(item?.id ?? '')
+      if (!/^[\w-]{1,60}$/.test(id)) continue
+      const existing = byId.get(id)
+      if (existing?.deleted_at) continue
+      const row = {
+        ...build(item),
+        deleted_at: item.deletedAt ? (date(item.deletedAt) ?? new Date()) : null,
+      }
+      if (existing) await trx.from(table).where({ clinic_id: this.clinicId, id }).update(row)
+      else await trx.table(table).insert({ ...row, id, clinic_id: this.clinicId, position: next++ })
+    }
   }
 
   private async saveUsers(
@@ -893,7 +944,6 @@ export default class StateService {
     list: Json[],
     users: Awaited<ReturnType<StateService['usersOf']>>
   ) {
-    const seen = new Set<string>()
     for (const u of list) {
       const email = String(u.email).toLowerCase()
       const existing = users.rows.find((r) => r.id === u.id || r.email === email)
@@ -911,24 +961,14 @@ export default class StateService {
           : {}),
       }
       if (existing) {
-        seen.add(existing.id)
         await trx.from('users').where('id', existing.id).update(row)
       } else {
-        const [created] = await trx
-          .table('users')
-          .insert({
-            ...row,
-            clinic_id: this.clinicId,
-            password: row.password ?? (await hash.make(string.random(24))),
-            created_at: new Date(),
-          })
-          .returning('id')
-        seen.add(created.id)
-      }
-    }
-    for (const r of users.rows) {
-      if (!seen.has(r.id) && r.id !== this.user.id) {
-        await trx.from('users').where('id', r.id).update({ is_active: false })
+        await trx.table('users').insert({
+          ...row,
+          clinic_id: this.clinicId,
+          password: row.password ?? (await hash.make(string.random(24))),
+          created_at: new Date(),
+        })
       }
     }
   }
@@ -977,11 +1017,21 @@ export default class StateService {
     value: Json
   ) {
     const examId = await this.examId(trx, code)
+    let data = value
+    if (kind === 'draft') {
+      const current = await trx
+        .from('exam_data')
+        .where({ exam_id: examId, key: kind })
+        .forUpdate()
+        .first()
+      data = { ...value, rev: checkRev(current?.data, value) }
+    }
     await trx
       .table('exam_data')
-      .insert({ exam_id: examId, key: kind, data: JSON.stringify(value), updated_at: new Date() })
+      .insert({ exam_id: examId, key: kind, data: JSON.stringify(data), updated_at: new Date() })
       .onConflict(['exam_id', 'key'])
       .merge()
+    return kind === 'draft' ? { rev: data.rev } : undefined
   }
 
   private async saveUserSetting(trx: TransactionClientContract, kind: string, value: Json) {
