@@ -51,6 +51,7 @@
   css.textContent = `
     #asst { width: 380px; }
     @media (max-width: 1279px) { #asst { width: 340px; } }
+    @media (max-width: 1023px) { #asst { position: fixed; inset: 0; z-index: 50; width: auto; } }
     .as-av { position: relative; display: flex; height: 28px; width: 28px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 9999px; color: #fff;
       background: conic-gradient(from 200deg, #1d64d8, #7c3aed, #db2777, #1d64d8); }
     .as-av svg { height: 14px; width: 14px; }

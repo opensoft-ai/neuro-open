@@ -44,7 +44,7 @@ const I18N = {
     draft: "Rascunho",
     saved_at: "Rascunho salvo às {t}", saving: "Salvando…", not_saved: "Nenhuma alteração",
     side_tools: "Ferramentas", hd_draft: "Laudo em rascunho", hd_empty: "Laudo não iniciado", hd_mark1: "1 marcação", hd_marks: "{n} marcações",
-    flt: "Filtros", keys_title: "Atalhos de teclado", side_report: "Laudo", side_exam: "Exame", open_write: "Escrever laudo", open_preview: "Prévia do laudo",
+    flt: "Filtros", keys_title: "Atalhos de teclado", side_report: "Laudo", side_exam: "Exame", side_open: "Painel do exame", open_write: "Escrever laudo", open_preview: "Prévia do laudo",
     open_marks: "Marcações", open_history: "Anamnese", open_log: "Log do exame", st_status: "Status", st_empty: "Não iniciado",
     done: "Concluir", edit: "Editar", close: "Fechar", marks_hint: "Clique no traçado para criar uma marcação.",
     i_type: "Tipo", i_date: "Realizado em", i_duration: "Duração", i_channels: "Canais", i_device: "Aparelho",
@@ -198,7 +198,7 @@ const I18N = {
     draft: "Draft",
     saved_at: "Draft saved at {t}", saving: "Saving…", not_saved: "No changes",
     side_tools: "Tools", hd_draft: "Report draft", hd_empty: "Report not started", hd_mark1: "1 mark", hd_marks: "{n} marks",
-    flt: "Filters", keys_title: "Keyboard shortcuts", side_report: "Report", side_exam: "Exam", open_write: "Write report", open_preview: "Report preview",
+    flt: "Filters", keys_title: "Keyboard shortcuts", side_report: "Report", side_exam: "Exam", side_open: "Exam panel", open_write: "Write report", open_preview: "Report preview",
     open_marks: "Marks", open_history: "History", open_log: "Exam log", st_status: "Status", st_empty: "Not started",
     done: "Done", edit: "Edit", close: "Close", marks_hint: "Click the trace to create a mark.",
     i_type: "Type", i_date: "Performed on", i_duration: "Duration", i_channels: "Channels", i_device: "Device",
@@ -630,7 +630,7 @@ const HOOKS = { draw: [], view: [], render: [], model: [], modal: {}, montages: 
 
 /* ========================= Estado ========================= */
 let lang = NeuroStore.getItem("neuroopen-lang") || "pt";
-const view = { montage: "long", sens: 7, page: 10, hp: 0.5, lp: 70, notch: true, t0: 0, cursor: null,
+const view = { montage: "long", sens: 7, page: innerWidth < 640 ? 5 : 10, hp: 0.5, lp: 70, notch: true, t0: 0, cursor: null,
                ruler: false, measure: null, video: false, playT: 0, playing: false, chv: {} };
 let geom = null; // geometria do último desenho (usada pela régua)
 const REPORT_KEY = `neuroopen-report-draft-${exam.id}`;
@@ -757,7 +757,7 @@ function draw() {
   ctx.fillStyle = css("--card"); ctx.fillRect(0, 0, W, H);
 
   // grade de 1 s e régua de tempo
-  const step = view.page <= 15 ? 1 : view.page <= 30 ? 2 : 5;
+  const pxs = (W - LABEL_W) / view.page, step = [1, 2, 5, 10, 15, 30].find((n) => n * pxs >= 48) || 60;
   ctx.font = "12px Inter, sans-serif"; ctx.textBaseline = "middle";
   for (let s = Math.ceil(view.t0); s <= view.t0 + view.page; s++) {
     const x = Math.round(xOf(s)) + 0.5;
@@ -2593,6 +2593,28 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "ArrowUp" && i > 0) { e.preventDefault(); view.sens = sens[i - 1]; renderToolbar(); draw(); }
   if (e.key === "ArrowDown" && i < sens.length - 1) { e.preventDefault(); view.sens = sens[i + 1]; renderToolbar(); draw(); }
 });
+
+function setSide(open) {
+  $("#side").dataset.open = open;
+  $("#side-backdrop").classList.toggle("hidden", !open);
+}
+$("#side-open").addEventListener("click", () => setSide(true));
+$("#side-backdrop").addEventListener("click", () => setSide(false));
+$("#side").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (b && b.id !== "tools-toggle" && !matchMedia("(min-width: 1024px)").matches) setSide(false);
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") setSide(false); });
+
+let swipe = null;
+canvas.addEventListener("touchstart", (e) => { swipe = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+canvas.addEventListener("touchend", (e) => {
+  const p = e.changedTouches[0], s = swipe;
+  swipe = null;
+  if (!s || !p) return;
+  const dx = p.clientX - s.x, dy = p.clientY - s.y;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) setT0(view.t0 + (dx < 0 ? view.page : -view.page));
+}, { passive: true });
 
 document.addEventListener("click", (e) => {
   const el = e.target.closest("button, [data-goto]");

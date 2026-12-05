@@ -63,7 +63,7 @@
   .badge { @apply inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap; }
   .seg { @apply inline-flex rounded-lg bg-muted p-1; }
   .seg-btn {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground
+    @apply inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground
            transition-all cursor-pointer hover:text-foreground;
   }
   .seg-btn[data-on="true"] { @apply bg-card text-foreground shadow-sm; }

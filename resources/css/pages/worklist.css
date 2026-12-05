@@ -146,3 +146,35 @@ html { transition: background-color .2s ease; }
   .fl-chip { @apply inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-3 text-sm text-muted-foreground hover:bg-accent hover:text-foreground; }
   .fl-chip[data-on="true"] { @apply border-primary bg-primary-soft text-primary; }
 }
+
+/* tabela vira cartões quando falta largura (celular, tablet, janela estreita) */
+.wl-table { container-type: inline-size; }
+@container (width < 72rem) {
+  .wl-table table, .wl-table tbody, .wl-table thead { display: block; }
+  .wl-table thead tr { display: flex; flex-wrap: wrap; gap: .25rem; padding: .5rem .75rem; }
+  .wl-table thead th { display: block; height: auto; padding: 0; }
+  .wl-table thead th.sticky-actions { display: none; }
+  .wl-table tr[data-row] {
+    position: relative; display: grid; gap: .625rem 1rem; padding: .875rem 1rem;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+    grid-template-areas: "patient exam actions" "status due doctor";
+  }
+  .wl-table tr[data-row] > td { display: block; position: static; padding: 0; min-width: 0; }
+  .wl-table tr[data-row] > td:nth-child(1) { grid-area: patient; }
+  .wl-table tr[data-row] > td:nth-child(2) { grid-area: exam; }
+  .wl-table tr[data-row] > td:nth-child(3) { grid-area: status; }
+  .wl-table tr[data-row] > td:nth-child(4) { grid-area: due; }
+  .wl-table tr[data-row] > td:nth-child(5) { grid-area: doctor; white-space: normal; }
+  .wl-table tr[data-row] > td:nth-child(6) { grid-area: actions; align-self: start; }
+  .wl-table tr[data-row] > td.sticky-actions, .wl-table tr[data-row]:hover > td.sticky-actions { background: transparent; box-shadow: none; }
+  .wl-table td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 2px; font-size: 11px; color: var(--muted-foreground); }
+  .wl-table tbody tr:not([data-row]), .wl-table tbody tr:not([data-row]) > td { display: block; }
+}
+@container (width < 36rem) {
+  .wl-table tr[data-row] {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "patient actions" "exam exam" "status status" "due doctor";
+  }
+  .wl-table tr[data-row] > td:nth-child(3) > div { flex-direction: row; flex-wrap: wrap; }
+  .wl-table tr[data-row] > td:nth-child(3) .badge { margin-top: 0; }
+}

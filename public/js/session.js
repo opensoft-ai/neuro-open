@@ -55,6 +55,34 @@
     document.querySelectorAll("[data-role]").forEach((el) => (el.style.display = matches(el.dataset.role) ? "" : "none"));
     document.querySelectorAll("[data-hide-for]").forEach((el) => (el.style.display = matches(el.dataset.hideFor) ? "none" : ""));
   }
+  const MENU = { pt: "Menu", en: "Menu" };
+  function mobileNav() {
+    const aside = [...document.querySelectorAll("aside")].find((a) => a.querySelector(".nav-item"));
+    const content = aside && [...aside.parentElement.children].find((el) => el.tagName === "DIV" && el.classList.contains("flex-1"));
+    if (!aside || !content || document.getElementById("nav-open")) return;
+    aside.classList.add("max-lg:fixed", "max-lg:inset-y-0", "max-lg:left-0", "max-lg:z-50", "max-lg:shadow-2xl");
+    const backdrop = Object.assign(document.createElement("div"), { className: "fixed inset-0 z-40 hidden bg-slate-950/40 lg:hidden" });
+    const bar = document.createElement("header");
+    bar.className = "sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-border bg-card px-4 lg:hidden";
+    const label = MENU[localStorage.getItem("neuroopen-lang") === "en" ? "en" : "pt"];
+    bar.innerHTML = `<button id="nav-open" type="button" class="btn btn-ghost btn-icon -ml-2" aria-label="${label}" title="${label}" aria-expanded="false">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <a href="/worklist" class="flex items-center gap-2 font-semibold tracking-tight"><img src="/logo.svg" alt="" class="h-7 w-7">NeuroOpen</a>`;
+    content.prepend(bar);
+    document.body.append(backdrop);
+    const btn = bar.querySelector("#nav-open");
+    const set = (open) => {
+      aside.classList.toggle("max-lg:flex", open);
+      backdrop.classList.toggle("hidden", !open);
+      btn.setAttribute("aria-expanded", String(open));
+    };
+    btn.addEventListener("click", () => set(true));
+    backdrop.addEventListener("click", () => set(false));
+    aside.addEventListener("click", (e) => { if (e.target.closest("a")) set(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") set(false); });
+    matchMedia("(min-width: 1024px)").addEventListener("change", (m) => { if (m.matches) set(false); });
+  }
+
   document.addEventListener("click", (e) => {
     if (e.target.closest("[data-logout]")) { e.preventDefault(); logout(); }
     if (!me.ai && e.target.closest('a[href="/assistant"]')) {
@@ -64,6 +92,7 @@
     }
     if (e.target.closest("[data-lang]")) setTimeout(apply);
   });
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", apply); else apply();
+  const init = () => { mobileNav(); apply(); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
   window.addEventListener("load", apply);
 })();

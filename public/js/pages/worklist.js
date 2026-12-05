@@ -331,7 +331,7 @@ function rowHtml(e) {
         </div>
       </td>
       <td class="px-4 py-3 whitespace-nowrap">${dueHtml(e)}</td>
-      <td class="px-4 py-3 whitespace-nowrap">
+      <td class="px-4 py-3 whitespace-nowrap" data-label="${esc(t("col_doctor"))}">
         ${e.review && e.status !== "reported"
           ? `<p>${esc(e.review.author)}</p><p class="flex items-center gap-1 text-xs text-muted-foreground"><i data-lucide="corner-down-right" class="h-3 w-3"></i>${esc(e.review.reviewer)}</p>`
           : e.doctor

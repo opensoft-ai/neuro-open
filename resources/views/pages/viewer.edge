@@ -7,16 +7,16 @@
   <div class="flex h-full flex-col">
 
     <!-- ============ CABEÇALHO ============ -->
-    <header class="flex h-16 shrink-0 items-center gap-3 border-b border-border bg-card px-4">
-      <a href="/worklist" class="btn btn-ghost btn-sm text-muted-foreground">
-        <i data-lucide="arrow-left" class="h-4 w-4"></i><span data-i18n="worklist"></span>
+    <header class="flex h-16 shrink-0 items-center gap-2 border-b border-border bg-card px-2 sm:gap-3 sm:px-4">
+      <a href="/worklist" class="btn btn-ghost btn-sm shrink-0 text-muted-foreground" data-i18n-title="worklist">
+        <i data-lucide="arrow-left" class="h-4 w-4"></i><span class="max-sm:sr-only" data-i18n="worklist"></span>
       </a>
-      <div class="h-6 w-px bg-border"></div>
+      <div class="h-6 w-px shrink-0 bg-border max-sm:hidden"></div>
       <div id="patient-head" class="flex min-w-0 items-center gap-3"></div>
       <p id="report-status" class="hidden items-center gap-1.5 whitespace-nowrap text-[13px] text-muted-foreground xl:flex"></p>
 
-      <div class="ml-auto flex items-center gap-2">
-        <div class="flex rounded-md border border-input bg-muted p-0.5 text-xs font-semibold" role="group" aria-label="Idioma">
+      <div class="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
+        <div class="flex rounded-md border border-input bg-muted p-0.5 text-xs font-semibold max-sm:hidden" role="group" aria-label="Idioma">
           <button class="lang-btn rounded px-2.5 py-1" data-lang="pt">PT</button>
           <button class="lang-btn rounded px-2.5 py-1" data-lang="en">EN</button>
         </div>
@@ -24,6 +24,7 @@
           <i data-lucide="moon" class="h-[18px] w-[18px] dark:hidden"></i>
           <i data-lucide="sun" class="hidden h-[18px] w-[18px] dark:block"></i>
         </button>
+        <button id="side-open" type="button" class="btn btn-outline btn-icon lg:hidden" data-i18n-title="side_open"><i data-lucide="panel-right-open" class="h-[18px] w-[18px]"></i></button>
       </div>
     </header>
 
@@ -43,9 +44,9 @@
       <section class="flex min-w-0 flex-1 flex-col">
 
         <!-- Barra de ferramentas -->
-        <div class="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-border bg-card px-3 py-2">
+        <div class="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-2 border-b border-border bg-card px-2 py-2 sm:gap-x-4 sm:px-3">
           <label class="tool-label"><span class="sr-only 2xl:not-sr-only" data-i18n="montage"></span>
-            <span class="relative"><select id="t-montage" class="select"></select><i data-lucide="chevron-down" class="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2"></i></span>
+            <span class="relative"><select id="t-montage" class="select max-w-52"></select><i data-lucide="chevron-down" class="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2"></i></span>
             <button id="t-medit" class="btn btn-ghost btn-icon h-8 w-8 text-muted-foreground" type="button" data-action="montage-editor" data-i18n-title="me_open"><i data-lucide="sliders-horizontal" class="h-4 w-4"></i></button>
           </label>
           <label class="tool-label"><span class="sr-only 2xl:not-sr-only" data-i18n="sens"></span>
@@ -87,13 +88,13 @@
 
         <!-- Canvas -->
         <div id="plot" class="relative min-h-0 flex-1 bg-card">
-          <canvas id="eeg" class="absolute inset-0 h-full w-full cursor-crosshair"></canvas>
+          <canvas id="eeg" class="absolute inset-0 h-full w-full cursor-crosshair touch-none"></canvas>
 
           <!-- Carregamento do EDF / aviso de falha (file://) com seleção manual do arquivo -->
           <div id="edf-overlay" class="absolute inset-0 z-30 hidden items-center justify-center overflow-y-auto bg-card p-6"></div>
 
           <!-- Painéis flutuantes à direita (vídeo e detecção por IA), empilhados -->
-          <div id="float-stack" class="pointer-events-none absolute bottom-24 right-3 top-8 z-10 flex w-80 flex-col gap-2">
+          <div id="float-stack" class="pointer-events-none absolute bottom-24 left-3 right-3 top-8 z-10 flex flex-col gap-2 sm:left-auto sm:w-80">
           <!-- Vídeo sincronizado (Vídeo-EEG) -->
           <div id="video-pane" class="pointer-events-auto hidden shrink-0 overflow-hidden rounded-lg border border-border bg-card shadow-xl">
             <div class="flex items-center justify-between gap-2 border-b border-border px-3 py-1.5">
@@ -164,11 +165,11 @@
         <!-- Linha do tempo -->
         <div class="shrink-0 border-t border-border bg-card px-3 py-2">
           <div class="flex items-center gap-1">
-            <button class="btn btn-ghost btn-icon" data-nav="first" data-i18n-title="nav_first"><i data-lucide="chevrons-left" class="h-4 w-4"></i></button>
+            <button class="btn btn-ghost btn-icon max-sm:hidden" data-nav="first" data-i18n-title="nav_first"><i data-lucide="chevrons-left" class="h-4 w-4"></i></button>
             <button class="btn btn-ghost btn-icon" data-nav="prev" data-i18n-title="nav_prev"><i data-lucide="chevron-left" class="h-4 w-4"></i></button>
-            <span id="t-time" class="min-w-32 whitespace-nowrap px-1 text-center font-mono text-sm tabular-nums text-muted-foreground"></span>
+            <span id="t-time" class="whitespace-nowrap px-1 sm:min-w-32 text-center font-mono text-sm tabular-nums text-muted-foreground"></span>
             <button class="btn btn-ghost btn-icon" data-nav="next" data-i18n-title="nav_next"><i data-lucide="chevron-right" class="h-4 w-4"></i></button>
-            <button class="btn btn-ghost btn-icon" data-nav="last" data-i18n-title="nav_last"><i data-lucide="chevrons-right" class="h-4 w-4"></i></button>
+            <button class="btn btn-ghost btn-icon max-sm:hidden" data-nav="last" data-i18n-title="nav_last"><i data-lucide="chevrons-right" class="h-4 w-4"></i></button>
             <div id="timeline" class="relative ml-2 h-8 flex-1 cursor-pointer overflow-hidden rounded-md bg-muted"></div>
           </div>
         </div>
@@ -177,8 +178,13 @@
       <!-- ============ ASSISTENTE IA (montado por vis-assist.js) ============ -->
       <aside id="asst" class="hidden shrink-0 flex-col border-l border-border bg-background" aria-label="Assistente IA"></aside>
 
-      <!-- ============ PAINEL LATERAL (compacto) ============ -->
-      <aside class="flex w-72 shrink-0 flex-col border-l border-border bg-card">
+      <!-- ============ PAINEL LATERAL (gaveta no celular e tablet) ============ -->
+      <div id="side-backdrop" class="fixed inset-0 z-40 hidden bg-slate-950/40 lg:hidden"></div>
+      <aside id="side" class="flex w-72 shrink-0 flex-col border-l border-border bg-card max-lg:fixed max-lg:inset-y-0 max-lg:right-0 max-lg:z-50 max-lg:w-80 max-lg:max-w-[88vw] max-lg:translate-x-full max-lg:shadow-2xl max-lg:transition-transform max-lg:data-[open=true]:translate-x-0">
+        <div class="flex h-14 shrink-0 items-center justify-between border-b border-border px-4 lg:hidden">
+          <p class="side-title" data-i18n="side_exam"></p>
+          <button type="button" class="btn btn-ghost btn-icon -mr-2 text-muted-foreground" data-side-close data-i18n-title="close"><i data-lucide="x" class="h-4 w-4"></i></button>
+        </div>
         <div class="min-h-0 flex-1 space-y-6 overflow-y-auto p-4">
 
           <!-- Revisão do residente e segunda opinião -->
@@ -426,7 +432,7 @@
           <span class="relative"><select id="cmp-exam" class="select"></select><i data-lucide="chevron-down" class="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2"></i></span>
         </label>
         <label class="tool-label"><span data-i18n="montage"></span>
-          <span class="relative"><select id="cmp-montage" class="select"></select><i data-lucide="chevron-down" class="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2"></i></span>
+          <span class="relative"><select id="cmp-montage" class="select max-w-52"></select><i data-lucide="chevron-down" class="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2"></i></span>
         </label>
         <label class="tool-label"><span data-i18n="sens"></span>
           <span class="relative"><select id="cmp-sens" class="select"></select><i data-lucide="chevron-down" class="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2"></i></span>
