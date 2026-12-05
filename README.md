@@ -115,6 +115,19 @@ The seed creates a demo clinic:
 - one pending resident review;
 - one second opinion.
 
+The EEG recordings come from public, de-identified [PhysioNet](https://physionet.org) datasets and are stored in [`database/samples/edf`](database/samples/edf/README.md):
+
+| File | Dataset | Contents |
+|---|---|---|
+| `S001R01.edf` | EEG Motor Movement/Imagery | 1 min, 64 channels, resting with eyes open |
+| `S001R02.edf` | EEG Motor Movement/Imagery | 1 min, 64 channels, resting with eyes closed |
+| `S001R03.edf` | EEG Motor Movement/Imagery | 2 min, 64 channels, motor task with EDF+ annotations |
+| `chb01_03.edf` | CHB-MIT Scalp EEG | 60 min, child with epilepsy, real seizure at 49:56 to 50:36 |
+| `SC4001E0-PSG.edf` | Sleep-EDF Expanded | 22 h polysomnography |
+| `SC4001EC-Hypnogram.edf` | Sleep-EDF Expanded | Sleep stages for the polysomnography above |
+
+Licenses and citations are in [Acknowledgments](#acknowledgments).
+
 Every demo account uses the password `neuroopen`:
 
 | E-mail | Role |
