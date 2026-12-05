@@ -8,7 +8,8 @@ const I18N = {
     profile_only_doctor: "O perfil profissional é só para médicos. Entre com um usuário médico para editar CRM, RQE e assinatura.",
     pro_data: "Dados profissionais", pro_data_desc: "Aparecem no rodapé de todo laudo que você assinar.",
     p_name: "Nome", p_name_hint: "O nome vem do cadastro do usuário. Peça ao coordenador para alterar.",
-    p_crm: "CRM (número)", p_specialty: "Especialidade", p_area: "Área de atuação",
+    p_crm: "CRM principal (número)", crm_other: "Outros CRMs", crm_other_desc: "Inscrições em outros estados. O CRM principal é o que aparece no laudo.",
+    crm_add: "Adicionar CRM", crm_make_main: "Tornar principal", crm_remove: "Remover", p_specialty: "Especialidade", p_area: "Área de atuação",
     rqe_hint: "O RQE (Registro de Qualificação de Especialista) é exigido pelo CFM sempre que o médico divulga uma especialidade. Sem RQE, o laudo mostra apenas o CRM.",
     sig_title: "Imagem da assinatura", sig_desc: "Vai acima do seu nome no laudo. É só a imagem: a validade jurídica vem da assinatura eletrônica com certificado digital.",
     sig_draw: "Desenhar", sig_upload: "Enviar imagem", sig_clear: "Limpar", sig_use: "Usar este desenho",
@@ -21,7 +22,7 @@ const I18N = {
     clinic_data: "Dados da clínica", c_name: "Nome da clínica", c_legal: "Razão social", c_address: "Endereço", c_city: "Cidade", c_phone: "Telefone",
     err_c_name: "Informe o nome da clínica.",
     director_title: "Responsável técnico", director_desc: "Médico responsável técnico pela clínica perante o CRM. Pode aparecer no cabeçalho do laudo.",
-    header_title: "Cabeçalho e rodapé do laudo", logo: "Logo", change: "Trocar", logo_hint: "PNG, JPG ou SVG, até 1 MB.", logo_big: "A imagem passa de 1 MB.",
+    header_title: "Cabeçalho e rodapé do laudo", logo: "Logo", change: "Trocar", logo_hint: "PNG, JPG ou SVG, até 1 MB. Também aparece no menu lateral e na tela de login. Sem logo, fica o do NeuroOpen.", logo_big: "A imagem passa de 1 MB.",
     color: "Cor de destaque", footer_note: "Texto do rodapé", show_qr: "Mostrar QR code de verificação", show_director: "Mostrar o responsável técnico no cabeçalho",
     reset: "Restaurar padrão", clinic_saved: "Dados da clínica salvos.", clinic_reset: "Padrão restaurado. Salve para aplicar.",
     preview_header: "Prévia do laudo",
@@ -55,7 +56,8 @@ const I18N = {
     profile_only_doctor: "The professional profile is for physicians only. Sign in as a physician to edit license, specialty and signature.",
     pro_data: "Professional details", pro_data_desc: "Printed in the footer of every report you sign.",
     p_name: "Name", p_name_hint: "The name comes from the user account. Ask the coordinator to change it.",
-    p_crm: "CRM (license no.)", p_specialty: "Specialty", p_area: "Practice area",
+    p_crm: "Main CRM (license no.)", crm_other: "Other CRMs", crm_other_desc: "Licenses in other states. The main CRM is the one shown on reports.",
+    crm_add: "Add CRM", crm_make_main: "Make main", crm_remove: "Remove", p_specialty: "Specialty", p_area: "Practice area",
     rqe_hint: "The RQE (specialist registration) is required by Brazil's Federal Council of Medicine whenever a physician advertises a specialty. Without it, the report shows only the license number.",
     sig_title: "Signature image", sig_desc: "Placed above your name on the report. It is only an image: legal validity comes from the electronic signature with a digital certificate.",
     sig_draw: "Draw", sig_upload: "Upload image", sig_clear: "Clear", sig_use: "Use this drawing",
@@ -68,7 +70,7 @@ const I18N = {
     clinic_data: "Clinic details", c_name: "Clinic name", c_legal: "Legal name", c_address: "Address", c_city: "City", c_phone: "Phone",
     err_c_name: "Enter the clinic name.",
     director_title: "Medical director", director_desc: "Physician legally responsible for the clinic. May appear in the report header.",
-    header_title: "Report header and footer", logo: "Logo", change: "Change", logo_hint: "PNG, JPG or SVG, up to 1 MB.", logo_big: "The image is over 1 MB.",
+    header_title: "Report header and footer", logo: "Logo", change: "Change", logo_hint: "PNG, JPG or SVG, up to 1 MB. Also shown in the side menu and on the sign-in page. Without a logo, the NeuroOpen logo is used.", logo_big: "The image is over 1 MB.",
     color: "Accent color", footer_note: "Footer text", show_qr: "Show verification QR code", show_director: "Show the medical director in the header",
     reset: "Restore defaults", clinic_saved: "Clinic details saved.", clinic_reset: "Defaults restored. Save to apply.",
     preview_header: "Report preview",
@@ -117,6 +119,7 @@ let users = NeuroData.loadUsers();
 const isAdmin = () => !!users.find((u) => u.name === me.name && u.coordinator && u.active);
 
 let profile = isDoctor ? NeuroData.loadDoctor(me.name) : null;
+if (profile) profile.otherCrms ??= [];
 let clinic = NeuroData.loadClinic();
 let tab = (location.hash || "").slice(1) || (isDoctor ? "perfil" : "clinica");
 let sigMode = "draw";
@@ -133,6 +136,32 @@ function readProfile() {
   profile.rqe = $("#p-rqe").value.replace(/\D/g, "");
   profile.specialty = $("#p-spec").value.trim();
   profile.area = $("#p-area").value.trim();
+  profile.otherCrms = $$("[data-crm-row]").map((row) => ({
+    number: row.querySelector("[data-crm=number]").value.replace(/D/g, ""),
+    uf: row.querySelector("[data-crm=uf]").value,
+    rqe: row.querySelector("[data-crm=rqe]").value.replace(/D/g, ""),
+  }));
+}
+function renderCrms() {
+  if (!profile) return;
+  const ufs = (uf) => NeuroData.UFS.map((u) => `<option ${u === uf ? "selected" : ""}>${u}</option>`).join("");
+  $("#crm-list").innerHTML = profile.otherCrms.map((c, i) => `
+    <div class="flex items-center gap-2" data-crm-row>
+      <input class="input flex-3" inputmode="numeric" placeholder="000000" aria-label="CRM" data-crm="number" value="${esc(c.number)}" />
+      <span class="relative block flex-1"><select class="select" aria-label="UF" data-crm="uf">${ufs(c.uf)}</select><i data-lucide="chevron-down" class="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"></i></span>
+      <input class="input flex-2" inputmode="numeric" placeholder="RQE" aria-label="RQE" data-crm="rqe" value="${esc(c.rqe)}" />
+      <button type="button" class="btn btn-ghost btn-icon shrink-0" data-crm-main="${i}" title="${t("crm_make_main")}" aria-label="${t("crm_make_main")}"><i data-lucide="star" class="h-4 w-4"></i></button>
+      <button type="button" class="btn btn-ghost btn-icon shrink-0 text-muted-foreground" data-crm-del="${i}" title="${t("crm_remove")}" aria-label="${t("crm_remove")}"><i data-lucide="trash-2" class="h-4 w-4"></i></button>
+    </div>`).join("");
+  lucide.createIcons();
+}
+function makeMainCrm(i) {
+  readProfile();
+  const other = profile.otherCrms[i];
+  profile.otherCrms[i] = { number: profile.crmNumber, uf: profile.crmUf, rqe: profile.rqe };
+  Object.assign(profile, { crmNumber: other.number, crmUf: other.uf, rqe: other.rqe });
+  $("#p-crm").value = profile.crmNumber; $("#p-uf").value = profile.crmUf; $("#p-rqe").value = profile.rqe;
+  renderCrms(); renderProfilePreview();
 }
 function fillProfile() {
   $("#profile-locked").classList.toggle("hidden", isDoctor); $("#profile-locked").classList.toggle("flex", !isDoctor);
@@ -141,6 +170,7 @@ function fillProfile() {
   $("#p-name").value = profile.name;
   $("#p-crm").value = profile.crmNumber; $("#p-uf").value = profile.crmUf; $("#p-rqe").value = profile.rqe;
   $("#p-spec").value = profile.specialty; $("#p-area").value = profile.area;
+  renderCrms();
 }
 function renderSig(saved = true) {
   if (!profile) return;
@@ -429,7 +459,7 @@ function renderStatic() {
   document.title = `${t("title")} · NeuroOpen`;
 }
 function renderAll() {
-  renderStatic(); renderTabs(); renderSig(); renderProfilePreview(); renderClinicPreview(); renderUsers(); renderTokens(); lucide.createIcons();
+  renderStatic(); renderTabs(); renderSig(); renderProfilePreview(); renderCrms(); renderClinicPreview(); renderUsers(); renderTokens(); lucide.createIcons();
 }
 
 function toast(msg, icon = "info", danger = false) {
@@ -481,18 +511,22 @@ document.addEventListener("click", (e) => {
   if (el.dataset.swatch) { $("#c-color").value = el.dataset.swatch; renderClinicPreview(); renderLogo(); return; }
   if (el.dataset.tokenToggle) { toggleToken(el.dataset.tokenToggle); return; }
   if (el.dataset.userEdit) { openUser(users.find((u) => u.id === el.dataset.userEdit)); return; }
+  if (el.dataset.crmMain) { makeMainCrm(+el.dataset.crmMain); return; }
+  if (el.dataset.crmDel) { readProfile(); profile.otherCrms.splice(+el.dataset.crmDel, 1); renderCrms(); return; }
   if (el.dataset.rolePick) { editing.role = el.dataset.rolePick; renderRoleChoices(); syncResident(); return; }
   switch (el.dataset.action) {
     case "sig-clear": fitCanvas(); break;
     case "sig-use":
       if (!drawn) { toast(t("sig_empty"), "circle-alert", true); break; }
       profile.signature = canvasToPng(); renderSig(false); renderProfilePreview(); break;
+    case "crm-add": readProfile(); profile.otherCrms.push({ number: "", uf: profile.crmUf, rqe: "" }); renderCrms(); $$("[data-crm=number]").at(-1).focus(); break;
     case "sig-remove": profile.signature = null; renderSig(false); renderProfilePreview(); break;
     case "save-profile":
       readProfile(); errors = {};
       if (!profile.crmNumber) errors.crm = "err_crm";
       renderErrors();
       if (errors.crm) { $("#p-crm").focus(); break; }
+      profile.otherCrms = profile.otherCrms.filter((c) => c.number); renderCrms();
       NeuroData.saveDoctor(profile); renderSig(true); toast(t("profile_saved"), "check"); break;
     case "logo-remove": clinic.logo = null; renderLogo(); renderClinicPreview(); break;
     case "clinic-reset": clinic = { ...NeuroData.DEFAULT_CLINIC }; fillClinic(); renderClinicPreview(); toast(t("clinic_reset"), "rotate-ccw"); break;

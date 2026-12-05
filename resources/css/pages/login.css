@@ -2,6 +2,7 @@
 @import '@fontsource-variable/inter';
 @source '../../views/pages/login.edge';
 @source '../../views/pages/password.edge';
+@source '../../views/components/app';
 @source '../../../public/js';
 
 @custom-variant dark (&:where(.dark, .dark *));

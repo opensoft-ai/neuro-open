@@ -9,7 +9,7 @@
     <!-- ============ SIDEBAR ============ -->
     <aside class="sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto border-r border-border bg-card lg:flex">
       <div class="flex h-16 items-center gap-2.5 px-5 border-b border-border">
-        <svg viewBox="0 0 64 64" class="h-9 w-9 shrink-0" role="img" aria-label="NeuroOpen"><defs><linearGradient id="no-logo-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d64d8"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="18" fill="url(#no-logo-g)"/><path d="M19 45V19l8 13 4-7 14 20V19" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        @!app.logo()
         <div class="leading-tight">
           <p class="text-[15px] font-semibold tracking-tight">NeuroOpen</p>
           <p class="text-[11px] text-muted-foreground">EEG · open source</p>
@@ -85,6 +85,10 @@
             <p id="subtitle" class="mt-1 text-sm text-muted-foreground"></p>
           </div>
           <div class="flex gap-2">
+            <button id="fl-open" type="button" class="btn btn-outline">
+              <i data-lucide="sliders-horizontal" class="h-4 w-4"></i><span data-i18n="fl_btn"></span>
+              <span id="fl-count" class="hidden rounded-full bg-primary px-1.5 text-[11px] font-semibold leading-5 text-primary-foreground"></span>
+            </button>
             <a href="/worklist" class="btn btn-outline"><i data-lucide="list-checks" class="h-4 w-4"></i><span data-i18n="go_worklist"></span></a>
             <a href="/exams/new" data-hide-for="resident" class="btn btn-primary"><i data-lucide="plus" class="h-4 w-4"></i><span data-i18n="new_exam"></span></a>
           </div>
@@ -99,7 +103,7 @@
             <div class="flex items-start justify-between gap-3">
               <div>
                 <h2 class="text-sm font-semibold" data-i18n="sla_title"></h2>
-                <p class="text-xs text-muted-foreground" data-i18n="last30"></p>
+                <p class="text-xs text-muted-foreground" data-period></p>
               </div>
               <button id="sla-edit" class="btn btn-ghost btn-sm hidden text-primary"><i data-lucide="settings-2" class="h-4 w-4"></i><span data-i18n="sla_edit"></span></button>
             </div>
@@ -108,7 +112,7 @@
           <div class="card overflow-hidden lg:col-span-2">
             <div class="border-b border-border px-5 py-4">
               <h2 class="text-sm font-semibold" data-i18n="prod_title"></h2>
-              <p class="text-xs text-muted-foreground" data-i18n="prod_sub"></p>
+              <p id="prod-sub" class="text-xs text-muted-foreground"></p>
             </div>
             <div id="prod" class="overflow-x-auto"></div>
           </div>
@@ -120,7 +124,7 @@
             <div class="flex items-baseline justify-between gap-3">
               <div>
                 <h2 class="text-sm font-semibold" data-i18n="daily_title"></h2>
-                <p class="text-xs text-muted-foreground" data-i18n="daily_sub"></p>
+                <p class="text-xs text-muted-foreground" data-period></p>
               </div>
               <p id="daily-total" class="text-right text-sm text-muted-foreground"></p>
             </div>
@@ -129,7 +133,7 @@
 
           <div class="card p-5">
             <h2 class="text-sm font-semibold" data-i18n="type_title"></h2>
-            <p class="text-xs text-muted-foreground" data-i18n="last30"></p>
+            <p class="text-xs text-muted-foreground" data-period></p>
             <div id="by-type" class="mt-5 space-y-4"></div>
           </div>
         </section>
@@ -160,6 +164,46 @@
   </div>
 
   <!-- Prazos do laudo (coordenador) -->
+  <div id="fl-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
+    <div class="card w-full max-w-md shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="fl-title">
+      <div class="flex items-center gap-3 border-b border-border px-5 py-4">
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary"><i data-lucide="sliders-horizontal" class="h-4 w-4"></i></span>
+        <h2 id="fl-title" class="flex-1 text-base font-semibold" data-i18n="fl_title"></h2>
+        <button type="button" class="btn btn-ghost btn-icon text-muted-foreground" data-fl-close data-i18n-title="close"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <div class="space-y-5 px-5 py-4">
+        <div>
+          <span class="fl-label" data-i18n="fl_period"></span>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" class="fl-chip" data-fl-days="7"></button>
+            <button type="button" class="fl-chip" data-fl-days="14"></button>
+            <button type="button" class="fl-chip" data-fl-days="30"></button>
+            <button type="button" class="fl-chip" data-fl-days="90"></button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <span class="fl-label" data-i18n="fl_priority"></span>
+            <div class="flex gap-1.5">
+              <button type="button" class="fl-chip" data-fl-prio="urgent"><i data-lucide="triangle-alert" class="h-3.5 w-3.5"></i><span data-i18n="fl_urgent"></span></button>
+              <button type="button" class="fl-chip" data-fl-prio="routine" data-i18n="fl_routine"></button>
+            </div>
+          </div>
+          <div>
+            <label class="fl-label" for="fl-type" data-i18n="fl_type"></label>
+            <select id="fl-type" class="input"></select>
+          </div>
+        </div>
+        <p class="text-xs text-muted-foreground" data-i18n="fl_hint"></p>
+      </div>
+      <div class="flex items-center gap-2 border-t border-border px-5 py-3">
+        <button type="button" id="fl-reset" class="btn btn-ghost mr-auto text-muted-foreground" data-i18n="fl_reset"></button>
+        <button type="button" class="btn btn-outline" data-fl-close data-i18n="cancel"></button>
+        <button type="button" id="fl-apply" class="btn btn-primary"><i data-lucide="check" class="h-4 w-4"></i><span data-i18n="fl_apply"></span></button>
+      </div>
+    </div>
+  </div>
+
   <div id="sla-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
     <div class="card w-full max-w-md p-6 shadow-2xl" role="dialog" aria-modal="true">
       <h2 class="flex items-center gap-2 text-base font-semibold"><i data-lucide="alarm-clock" class="h-4 w-4 text-primary"></i><span data-i18n="sla_modal"></span></h2>

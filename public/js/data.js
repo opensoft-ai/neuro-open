@@ -219,7 +219,7 @@
   /** Perfil profissional do médico (nome, CRM/UF, RQE, especialidade e imagem da assinatura). */
   function loadDoctor(name) {
     const saved = read("neuroopen-doctors", "{}");
-    return { ...(DEFAULT_DOCTORS[name] || { name, crmNumber: "", crmUf: "SP", rqe: "", specialty: "", area: "", signature: null }), ...(saved[name] || {}) };
+    return { ...(DEFAULT_DOCTORS[name] || { name, crmNumber: "", crmUf: "SP", rqe: "", otherCrms: [], specialty: "", area: "", signature: null }), ...(saved[name] || {}) };
   }
   function saveDoctor(p) {
     const saved = read("neuroopen-doctors", "{}");

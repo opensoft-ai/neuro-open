@@ -3,6 +3,7 @@ import db from '@adonisjs/lucid/services/db'
 import StateService, { clientUser } from '#services/state_service'
 import { can, roleOf, type Permission } from '#abilities/roles'
 import Assistant from '#assistant/assistant'
+import Clinic from '#models/clinic'
 
 type Page = { view: string; permission?: Permission; history?: boolean; past?: boolean }
 
@@ -28,10 +29,11 @@ export default class PagesController {
     const service = new StateService(user)
     const extra = [request.input('id'), request.input('exam')].filter(Boolean).map(String)
     const state = await service.load(extra)
-    if (page.history) state['neuroopen-history'] = await service.history()
+    if (page.history) state['neuroopen-history'] = await service.history(90)
     if (page.past) state['neuroopen-past'] = await service.pastExams()
     const users = await db.from('users').where('clinic_id', user.clinicId)
     view.share({
+      clinicLogo: Clinic.logoOf(state['neuroopen-clinic']),
       neuroState: JSON.stringify(state).replace(/</g, '\\u003c'),
       neuroUser: JSON.stringify({
         ...clientUser(user, users),

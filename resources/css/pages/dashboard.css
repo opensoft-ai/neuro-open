@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/inter';
 @source '../../views/pages/dashboard.edge';
+@source '../../views/components/app';
 @source '../../../public/js';
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -89,6 +90,9 @@ html { transition: background-color .2s ease; }
   }
 
   .card { @apply rounded-xl border border-border bg-card text-card-foreground shadow-xs; }
+  .fl-label { @apply mb-1.5 block text-sm font-medium; }
+  .fl-chip { @apply inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-3 text-sm text-muted-foreground hover:bg-accent hover:text-foreground; }
+  .fl-chip[data-on="true"] { @apply border-primary bg-primary-soft text-primary; }
 
   .badge {
     @apply inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap;

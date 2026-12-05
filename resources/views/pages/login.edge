@@ -23,9 +23,13 @@
 
       <div class="relative flex flex-1 flex-col justify-between p-12 xl:p-16">
         <div class="flex items-center gap-3">
+          @if(clinicLogo)
+          <span class="flex h-10 items-center rounded-xl bg-white px-2 shadow-sm"><img src="{{ clinicLogo }}" alt="" class="h-7 max-w-32 object-contain" /></span>
+          @else
           <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25 backdrop-blur">
             <svg viewBox="0 0 64 64" class="h-6 w-6"><path d="M19 45V19l8 13 4-7 14 20V19" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" /></svg>
           </span>
+          @end
           <span class="text-lg font-bold tracking-[-0.02em]">NeuroOpen</span>
         </div>
 
@@ -41,7 +45,7 @@
     <main class="relative flex flex-col bg-white">
       <div class="flex items-center justify-between p-6">
         <div class="flex items-center gap-2 lg:invisible">
-          <svg viewBox="0 0 64 64" class="h-8 w-8"><defs><linearGradient id="lg-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d64d8"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="18" fill="url(#lg-g)"/><path d="M19 45V19l8 13 4-7 14 20V19" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          @!app.logo()
           <span class="font-bold tracking-[-0.02em]">NeuroOpen</span>
         </div>
         <div class="flex rounded-md border border-slate-200 bg-slate-100 p-0.5 text-xs font-semibold" role="group" aria-label="Idioma">

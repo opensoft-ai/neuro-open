@@ -1,11 +1,15 @@
 import { DateTime } from 'luxon'
 import User from '#models/user'
+import Clinic from '#models/clinic'
+import db from '@adonisjs/lucid/services/db'
 import { loginValidator } from '#validators/user'
 import type { HttpContext } from '@adonisjs/core/http'
 
 export default class SessionController {
   async create({ view }: HttpContext) {
-    return view.render('pages/login')
+    const clinics = await db.from('clinics').select('settings').limit(2)
+    const clinicLogo = clinics.length === 1 ? Clinic.logoOf(clinics[0].settings) : null
+    return view.render('pages/login', { clinicLogo })
   }
 
   async store({ request, auth, response, session }: HttpContext) {
