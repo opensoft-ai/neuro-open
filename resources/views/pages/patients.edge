@@ -1,0 +1,396 @@
+@layouts.neuro({ title: "Pacientes · NeuroOpen", css: 'resources/css/pages/patients.css', vendor: ["resources/js/icons.js"], scripts: ["store","session","data","pages/patients","notifications"], bodyClass: "bg-background text-foreground font-sans antialiased" })
+  @slot('head')
+  <script>
+    (() => {
+      const saved = localStorage.getItem("neuroopen-theme");
+      const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.classList.toggle("dark", dark);
+    })();
+  </script>
+  @end
+  <div class="flex min-h-screen">
+
+    <!-- ============ SIDEBAR ============ -->
+    <aside class="sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto border-r border-border bg-card lg:flex">
+      <div class="flex h-16 items-center gap-2.5 px-5 border-b border-border">
+        <svg viewBox="0 0 64 64" class="h-9 w-9 shrink-0" role="img" aria-label="NeuroOpen"><defs><linearGradient id="no-logo-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d64d8"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="18" fill="url(#no-logo-g)"/><path d="M19 45V19l8 13 4-7 14 20V19" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="leading-tight">
+          <p class="text-[15px] font-semibold tracking-tight">NeuroOpen</p>
+          <p class="text-[11px] text-muted-foreground">EEG · open source</p>
+        </div>
+      </div>
+
+      <nav class="flex-1 space-y-6 p-3">
+        <div class="space-y-1">
+          <p class="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground" data-i18n="nav_section_main"></p>
+          <a href="/dashboard" class="nav-item">
+            <i data-lucide="layout-dashboard" class="h-4 w-4"></i><span data-i18n="nav_dashboard"></span>
+          </a>
+          <a href="/worklist" class="nav-item">
+            <i data-lucide="list-checks" class="h-4 w-4"></i><span data-i18n="nav_worklist"></span>
+          </a>
+          <a href="/exams/new" class="nav-item">
+            <i data-lucide="file-plus" class="h-4 w-4"></i><span data-i18n="nav_new"></span>
+          </a>
+          <a href="/patients" class="nav-item" data-active="true"><i data-lucide="users" class="h-4 w-4"></i><span data-i18n="nav_patients"></span></a>
+          <a href="/assistant" class="nav-item"><i data-lucide="sparkles" class="h-4 w-4"></i><span data-i18n="nav_assistant"></span><span class="ml-auto rounded-full bg-gradient-to-r from-[#1d64d8] to-[#7c3aed] px-1.5 text-[10px] font-semibold leading-4 text-white">IA</span></a>
+        </div>
+        <div class="space-y-1">
+          <p class="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground" data-i18n="nav_section_system"></p>
+          <a href="/templates" class="nav-item" data-role="doctor">
+            <i data-lucide="file-text" class="h-4 w-4"></i><span data-i18n="nav_templates"></span>
+          </a>
+          <a href="/templates?tab=ph" class="nav-item" data-role="doctor"><i data-lucide="text-quote" class="h-4 w-4"></i><span data-i18n="nav_phrases"></span></a>
+          <a href="/settings" class="nav-item">
+            <i data-lucide="settings" class="h-4 w-4"></i><span data-i18n="nav_settings"></span>
+          </a>
+        </div>
+      </nav>
+
+      <div class="border-t border-border p-3">
+        <div class="mb-1 flex items-center justify-between gap-2 px-2 pb-2">
+          <div class="flex rounded-md border border-input bg-muted p-0.5 text-xs font-semibold" role="group" aria-label="Idioma">
+            <button class="lang-btn rounded px-2.5 py-1" data-lang="pt">PT</button>
+            <button class="lang-btn rounded px-2.5 py-1" data-lang="en">EN</button>
+          </div>
+          <div class="flex items-center gap-0.5">
+            <button id="notif-btn" class="btn btn-ghost btn-icon relative text-muted-foreground">
+              <i data-lucide="bell" class="h-[18px] w-[18px]"></i>
+              <span data-notif-count class="absolute -right-0.5 -top-0.5 hidden min-w-4 rounded-full bg-destructive px-1 text-center text-[10px] font-semibold leading-4 text-white ring-2 ring-card tabular-nums"></span>
+            </button>
+            <button id="theme-toggle" class="btn btn-ghost btn-icon text-muted-foreground" data-i18n-title="theme_toggle">
+              <i data-lucide="moon" class="h-[18px] w-[18px] dark:hidden"></i>
+              <i data-lucide="sun" class="hidden h-[18px] w-[18px] dark:block"></i>
+            </button>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 rounded-md p-2 hover:bg-accent">
+          <div class="flex h-9 w-9 items-center justify-center rounded-full bg-primary-soft text-sm font-semibold text-primary" data-user-initials>HP</div>
+          <div class="min-w-0 flex-1 leading-tight">
+            <p class="truncate text-sm font-medium" data-user-name>Dra. Helena Prado</p>
+            <p class="truncate text-xs text-muted-foreground" data-user-role></p>
+          </div>
+          <button class="btn btn-ghost btn-icon text-muted-foreground" aria-label="Sair" title="Sair" data-logout>
+            <i data-lucide="log-out" class="h-4 w-4"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ============ CONTEÚDO ============ -->
+    <div class="flex min-w-0 flex-1 flex-col">
+
+      <main class="flex-1 space-y-6 p-4 lg:p-8">
+
+        <!-- Título -->
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 class="text-2xl font-semibold tracking-tight" data-i18n="title"></h1>
+            <p class="mt-1 text-sm text-muted-foreground" data-i18n="subtitle"></p>
+          </div>
+          <div class="flex gap-2">
+            <a href="/exams/new" class="btn btn-outline"><i data-lucide="file-plus" class="h-4 w-4"></i><span data-i18n="new_exam"></span></a>
+            <button class="btn btn-primary" data-action="new-patient"><i data-lucide="user-plus" class="h-4 w-4"></i><span data-i18n="new_patient"></span></button>
+          </div>
+        </div>
+
+        <section class="card overflow-hidden">
+          <div class="flex flex-col gap-3 border-b border-border p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div class="relative w-full sm:max-w-sm">
+              <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"></i>
+              <input id="search" class="input pl-9" data-i18n-placeholder="search_ph" autocomplete="off" />
+            </div>
+            <p id="count" class="text-sm text-muted-foreground"></p>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-b border-border text-left text-xs font-medium text-muted-foreground">
+                  <th class="px-4 py-3 font-medium" data-i18n="col_patient"></th>
+                  <th class="px-4 py-3 font-medium" data-i18n="col_mrn"></th>
+                  <th class="px-4 py-3 font-medium" data-i18n="col_doc"></th>
+                  <th class="px-4 py-3 font-medium" data-i18n="col_phone"></th>
+                  <th class="px-4 py-3 text-center font-medium" data-i18n="col_exams"></th>
+                  <th class="px-4 py-3 font-medium" data-i18n="col_last"></th>
+                  <th class="px-4 py-3 font-medium" data-i18n="col_consent"></th>
+                  <th class="w-10 px-4 py-3"></th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal: ficha do paciente -->
+  <div id="sheet" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
+    <div class="card flex max-h-[90vh] w-full max-w-2xl flex-col shadow-2xl" role="dialog" aria-modal="true">
+      <div class="flex items-start gap-4 border-b border-border px-5 py-4">
+        <span id="sheet-avatar" class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary-soft text-base font-semibold text-primary"></span>
+        <div class="min-w-0 flex-1">
+          <h2 id="sheet-name" class="truncate text-lg font-semibold"></h2>
+          <p id="sheet-sub" class="truncate text-sm text-muted-foreground"></p>
+        </div>
+        <button class="btn btn-ghost btn-icon text-muted-foreground" data-sheet-close data-i18n-title="close"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+
+      <div class="min-h-0 flex-1 space-y-6 overflow-y-auto p-5">
+        <dl id="sheet-data" class="grid grid-cols-2 gap-x-6 gap-y-4 text-sm sm:grid-cols-3"></dl>
+        <!-- Consentimento LGPD (status + registrar) -->
+        <div id="sheet-consent"></div>
+        <div>
+          <div class="mb-2 flex items-baseline justify-between">
+            <h3 class="text-sm font-semibold" data-i18n="history"></h3>
+            <span id="sheet-count" class="text-xs text-muted-foreground"></span>
+          </div>
+          <div id="sheet-exams" class="overflow-hidden rounded-lg border border-border"></div>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 border-t border-border px-5 py-3">
+        <button class="btn btn-outline" data-sheet-close data-i18n="close"></button>
+        <a id="sheet-new" class="btn btn-primary"><i data-lucide="file-plus" class="h-4 w-4"></i><span data-i18n="new_for"></span></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: novo paciente -->
+  <div id="np" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
+    <form id="np-form" class="card flex max-h-[90vh] w-full max-w-lg flex-col shadow-2xl" role="dialog" aria-modal="true" novalidate>
+      <div class="flex items-start gap-3 border-b border-border px-5 py-4">
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary"><i data-lucide="user-plus" class="h-4 w-4"></i></span>
+        <div class="min-w-0 flex-1">
+          <h2 class="text-base font-semibold" data-i18n="np_title"></h2>
+          <p class="text-sm text-muted-foreground"><span data-i18n="np_mrn"></span> <span id="np-mrn" class="font-mono text-xs text-foreground"></span></p>
+        </div>
+        <button type="button" class="btn btn-ghost btn-icon text-muted-foreground" data-np-close data-i18n-title="close"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+
+      <div id="np-tabs" class="flex gap-1 border-b border-border px-3">
+        <button type="button" class="np-tab" data-tab="basic"><span data-i18n="tab_basic"></span><span class="np-dot hidden"></span></button>
+        <button type="button" class="np-tab" data-tab="docs"><span data-i18n="tab_docs"></span><span class="np-dot hidden"></span></button>
+        <button type="button" class="np-tab" data-tab="contact"><span data-i18n="tab_contact"></span><span class="np-dot hidden"></span></button>
+        <button type="button" class="np-tab" data-tab="plan"><span data-i18n="tab_plan"></span><span class="np-dot hidden"></span></button>
+        <button type="button" class="np-tab" data-tab="consent"><span data-i18n="tab_consent"></span><span class="np-dot hidden"></span></button>
+      </div>
+
+      <div class="min-h-[23rem] flex-1 overflow-y-auto p-5">
+       <div data-panel="basic" class="space-y-4">
+        <div>
+          <label class="np-label" for="np-name"><span data-i18n="np_name"></span> <span class="text-destructive">*</span></label>
+          <input id="np-name" class="input" autocomplete="off" data-i18n-placeholder="np_name_ph" />
+          <p class="np-err hidden" data-err="name"></p>
+        </div>
+        <div>
+          <label class="np-label" for="np-social"><span data-i18n="np_social"></span> <span class="font-normal text-muted-foreground" data-i18n="optional"></span></label>
+          <input id="np-social" class="input" autocomplete="off" data-i18n-placeholder="np_social_ph" />
+        </div>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-5">
+          <div class="sm:col-span-2">
+            <label class="np-label" for="np-birth"><span data-i18n="np_birth"></span> <span class="text-destructive">*</span></label>
+            <input id="np-birth" type="date" class="input" />
+            <p id="np-age" class="mt-1 text-xs text-muted-foreground"></p>
+            <p class="np-err hidden" data-err="birth"></p>
+          </div>
+          <div class="sm:col-span-3">
+            <span class="np-label"><span data-i18n="np_sex"></span> <span class="text-destructive">*</span></span>
+            <div id="np-sex" class="grid h-9 grid-cols-3 gap-1 rounded-md bg-muted p-1">
+              <button type="button" class="np-seg" data-sex="F" data-i18n="sex_F"></button>
+              <button type="button" class="np-seg" data-sex="M" data-i18n="sex_M"></button>
+              <button type="button" class="np-seg" data-sex="O" data-i18n="sex_O"></button>
+            </div>
+            <p class="np-err hidden" data-err="sex"></p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label class="np-label" for="np-doc"><span data-i18n="f_doc"></span> <span class="font-normal text-muted-foreground" data-i18n="optional"></span></label>
+            <input id="np-doc" class="input tabular-nums" inputmode="numeric" placeholder="000.000.000-00" />
+            <p class="np-err hidden" data-err="doc"></p>
+          </div>
+          <div>
+            <label class="np-label" for="np-phone"><span data-i18n="f_phone"></span> <span class="font-normal text-muted-foreground" data-i18n="optional"></span></label>
+            <input id="np-phone" class="input tabular-nums" inputmode="tel" placeholder="(00) 00000-0000" />
+            <p class="np-err hidden" data-err="phone"></p>
+          </div>
+        </div>
+        <div id="np-guardian-wrap" class="hidden">
+          <label class="np-label" for="np-guardian"><span data-i18n="f_guardian"></span> <span class="text-destructive">*</span></label>
+          <input id="np-guardian" class="input" autocomplete="off" data-i18n-placeholder="np_guardian_ph" />
+          <p class="mt-1 text-xs text-muted-foreground" data-i18n="np_guardian_hint"></p>
+          <p class="np-err hidden" data-err="guardian"></p>
+        </div>
+       </div>
+
+       <div data-panel="docs" class="hidden space-y-4">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label class="np-label" for="np-cns"><span data-i18n="f_cns"></span></label>
+            <input id="np-cns" class="input tabular-nums" inputmode="numeric" placeholder="000 0000 0000 0000" />
+            <p class="np-err hidden" data-err="cns"></p>
+          </div>
+          <div>
+            <label class="np-label" for="np-rg"><span data-i18n="f_rg"></span></label>
+            <input id="np-rg" class="input" autocomplete="off" data-i18n-placeholder="f_rg_ph" />
+          </div>
+        </div>
+        <div>
+          <label class="np-label" for="np-mother"><span data-i18n="f_mother"></span></label>
+          <input id="np-mother" class="input" autocomplete="off" data-i18n-placeholder="np_name_ph" />
+        </div>
+        <div>
+          <label class="np-label" for="np-gender"><span data-i18n="f_gender"></span></label>
+          <select id="np-gender" class="input">
+            <option value="" data-i18n="g_none"></option>
+            <option value="cis_woman" data-i18n="g_cis_woman"></option>
+            <option value="cis_man" data-i18n="g_cis_man"></option>
+            <option value="trans_woman" data-i18n="g_trans_woman"></option>
+            <option value="trans_man" data-i18n="g_trans_man"></option>
+            <option value="nonbinary" data-i18n="g_nonbinary"></option>
+            <option value="other" data-i18n="g_other"></option>
+          </select>
+        </div>
+       </div>
+
+       <div data-panel="contact" class="hidden space-y-4">
+        <div>
+          <label class="np-label" for="np-email"><span data-i18n="f_email"></span></label>
+          <input id="np-email" type="email" class="input" autocomplete="off" placeholder="nome@email.com" />
+          <p class="np-err hidden" data-err="email"></p>
+        </div>
+        <div class="grid grid-cols-6 gap-3">
+          <div class="col-span-2">
+            <label class="np-label" for="np-cep">CEP</label>
+            <input id="np-cep" class="input tabular-nums" inputmode="numeric" placeholder="00000-000" />
+          </div>
+          <div class="col-span-3">
+            <label class="np-label" for="np-street"><span data-i18n="f_street"></span></label>
+            <input id="np-street" class="input" autocomplete="off" />
+          </div>
+          <div class="col-span-1">
+            <label class="np-label" for="np-num"><span data-i18n="f_num"></span></label>
+            <input id="np-num" class="input" autocomplete="off" />
+          </div>
+          <p id="np-cep-hint" class="col-span-6 -mt-1 hidden text-xs text-muted-foreground"></p>
+          <div class="col-span-3">
+            <label class="np-label" for="np-district"><span data-i18n="f_district"></span></label>
+            <input id="np-district" class="input" autocomplete="off" />
+          </div>
+          <div class="col-span-2">
+            <label class="np-label" for="np-city"><span data-i18n="f_city"></span></label>
+            <input id="np-city" class="input" autocomplete="off" />
+          </div>
+          <div class="col-span-1">
+            <label class="np-label" for="np-uf">UF</label>
+            <input id="np-uf" class="input uppercase" maxlength="2" autocomplete="off" />
+          </div>
+        </div>
+        <div class="space-y-3 border-t border-border pt-4">
+          <p class="np-sub" data-i18n="f_emergency"></p>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <input id="np-em_name" class="input" autocomplete="off" data-i18n-placeholder="f_em_name" />
+            <div>
+              <input id="np-em_phone" class="input tabular-nums" inputmode="tel" placeholder="(00) 00000-0000" />
+              <p class="np-err hidden" data-err="em_phone"></p>
+            </div>
+          </div>
+        </div>
+       </div>
+
+       <div data-panel="plan" class="hidden space-y-4">
+        <div>
+          <span class="np-label" data-i18n="f_plan_type"></span>
+          <div class="grid h-9 w-full grid-cols-2 gap-1 rounded-md bg-muted p-1 sm:w-72">
+            <button type="button" class="np-seg" data-plan="private" data-i18n="plan_private"></button>
+            <button type="button" class="np-seg" data-plan="insurance" data-i18n="plan_insurance"></button>
+          </div>
+        </div>
+        <div id="np-plan-fields" class="hidden space-y-4">
+          <div>
+            <label class="np-label" for="np-insurer"><span data-i18n="f_insurer"></span></label>
+            <input id="np-insurer" class="input" list="np-insurers" autocomplete="off" data-i18n-placeholder="f_insurer_ph" />
+            <datalist id="np-insurers">
+              <option>Amil</option><option>Bradesco Saúde</option><option>Cassi</option><option>Golden Cross</option><option>Hapvida</option>
+              <option>NotreDame Intermédica</option><option>Porto Seguro Saúde</option><option>SulAmérica</option><option>Unimed</option>
+            </datalist>
+          </div>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-5">
+            <div class="sm:col-span-3">
+              <label class="np-label" for="np-card"><span data-i18n="f_card"></span></label>
+              <input id="np-card" class="input tabular-nums" autocomplete="off" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="np-label" for="np-validity"><span data-i18n="f_validity"></span></label>
+              <input id="np-validity" type="month" class="input" />
+            </div>
+          </div>
+        </div>
+        <p id="np-plan-private" class="rounded-md bg-muted/60 px-3 py-2.5 text-sm text-muted-foreground" data-i18n="plan_private_hint"></p>
+       </div>
+
+       <!-- Consentimento LGPD (campos gerados por consentFieldsHtml) -->
+       <div data-panel="consent" class="hidden">
+        <div id="np-consent-fields"></div>
+       </div>
+      </div>
+
+      <div class="flex justify-end gap-2 border-t border-border px-5 py-3">
+        <button type="button" class="btn btn-outline" data-np-close data-i18n="cancel"></button>
+        <button type="submit" class="btn btn-primary"><i data-lucide="check" class="h-4 w-4"></i><span data-i18n="np_save"></span></button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modal: registrar consentimento LGPD de paciente já cadastrado -->
+  <div id="cm" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
+    <form id="cm-form" class="card flex max-h-[90vh] w-full max-w-lg flex-col shadow-2xl" role="dialog" aria-modal="true" novalidate>
+      <div class="flex items-start gap-3 border-b border-border px-5 py-4">
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary"><i data-lucide="shield-check" class="h-4 w-4"></i></span>
+        <div class="min-w-0 flex-1">
+          <h2 class="text-base font-semibold" data-i18n="cm_title"></h2>
+          <p id="cm-sub" class="truncate text-sm text-muted-foreground"></p>
+        </div>
+        <button type="button" class="btn btn-ghost btn-icon text-muted-foreground" data-cm-close data-i18n-title="close"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <div class="min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
+        <div id="cm-guardian-wrap" class="hidden">
+          <label class="np-label" for="cm-guardian"><span data-i18n="cm_guardian"></span> <span class="text-destructive">*</span></label>
+          <input id="cm-guardian" class="input" autocomplete="off" data-i18n-placeholder="np_guardian_ph" />
+          <p class="np-err hidden" data-err="cm_guardian"></p>
+        </div>
+        <div id="cm-consent-fields"></div>
+      </div>
+      <div class="flex justify-end gap-2 border-t border-border px-5 py-3">
+        <button type="button" class="btn btn-outline" data-cm-close data-i18n="cancel"></button>
+        <button type="submit" class="btn btn-primary"><i data-lucide="check" class="h-4 w-4"></i><span data-i18n="cm_save"></span></button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modal: termo de consentimento completo -->
+  <div id="terms" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
+    <div class="card flex max-h-[90vh] w-full max-w-2xl flex-col shadow-2xl" role="dialog" aria-modal="true">
+      <div class="flex items-start gap-3 border-b border-border px-5 py-4">
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary"><i data-lucide="file-text" class="h-4 w-4"></i></span>
+        <div class="min-w-0 flex-1">
+          <h2 class="text-base font-semibold" data-i18n="terms_title"></h2>
+          <p id="terms-version" class="text-sm text-muted-foreground"></p>
+        </div>
+        <button type="button" class="btn btn-ghost btn-icon text-muted-foreground" data-terms-close data-i18n-title="close"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <div class="min-h-0 flex-1 overflow-y-auto p-5">
+        <p id="terms-draft" class="mb-4 flex gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300"></p>
+        <div id="terms-body" class="space-y-3 text-sm leading-relaxed"></div>
+      </div>
+      <div class="flex justify-end border-t border-border px-5 py-3">
+        <button type="button" class="btn btn-outline" data-terms-close data-i18n="close"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toasts -->
+  <div id="toasts" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2"></div>
+@end

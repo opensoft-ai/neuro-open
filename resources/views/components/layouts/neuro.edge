@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="{{ csrfToken }}" />
+  <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+  <title>{{ title }}</title>
+  @if(neuroState)
+    <script>window.__NEURO__ = {{{ neuroState }}}; window.__USER__ = {{{ neuroUser }}};</script>
+  @end
+  @if($slots.head)
+    {{{ await $slots.head() }}}
+  @end
+  @vite([css, ...vendor])
+  @each(src in scripts)
+    <script defer src="/js/{{ src }}.js"></script>
+  @end
+</head>
+<body class="{{ bodyClass }}">
+  {{{ await $slots.main() }}}
+</body>
+</html>

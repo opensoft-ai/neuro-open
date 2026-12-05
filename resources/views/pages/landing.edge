@@ -1,0 +1,351 @@
+@layouts.site({
+  title: 'NeuroOpen · Software livre para laudos de EEG',
+  titleEn: 'NeuroOpen · Open-source EEG reporting',
+  description: 'NeuroOpen é um software livre para o fluxo de EEG: worklist, visualizador, editor de laudo, assinatura e compartilhamento.',
+})
+  @!site.header({ repoUrl, base: '' })
+
+  <main>
+    <section class="relative overflow-hidden">
+      <div class="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-gradient-to-b from-brand-soft/70 to-white"></div>
+      <canvas id="hero-waves" class="pointer-events-none absolute inset-x-0 top-0 h-[560px] w-full" aria-hidden="true"></canvas>
+      <div class="relative mx-auto max-w-6xl px-5 pb-16 pt-16 text-center sm:pt-24">
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <a href="{{ repoUrl }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600 shadow-sm hover:border-slate-300">
+            <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-700">Open source</span>
+            <span data-en="MIT license">Licença MIT</span> {{ svg('lucide:arrow-right', { class: 'h-3.5 w-3.5' }) }}
+          </a>
+          <a href="#tour" id="ai-chip" class="ai-chip">
+            {{ svg('lucide:sparkles', { class: 'h-3.5 w-3.5' }) }}<span data-en="With Artificial Intelligence">Com Inteligência Artificial</span>
+          </a>
+        </div>
+        <h1 class="mx-auto mt-6 max-w-3xl text-4xl font-semibold tracking-tight sm:text-6xl" data-en="EEG reports, from recording to signature.">Laudos de EEG, do exame à assinatura.</h1>
+        <p class="mx-auto mt-5 max-w-2xl text-lg text-slate-600" data-en="Open-source software for clinics and neurologists: it receives the exam, organizes the queue, opens the trace in the browser and produces the signed report. <span class='font-medium text-slate-900'><span class='ai-text'>Artificial intelligence</span> points out spikes and possible seizures for the physician to review.</span> No paid license and no lock-in to the device maker.">
+          Um software livre para clínicas e neurologistas: recebe o exame, organiza a fila, abre o traçado no navegador e gera o laudo assinado.
+          <span class="font-medium text-slate-900">A <span class="ai-text">inteligência artificial</span> aponta espículas e possíveis crises para o médico revisar.</span>
+          Sem licença paga e sem depender do fabricante do aparelho.
+        </p>
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <a href="{{ repoUrl }}" target="_blank" rel="noopener" class="btn btn-dark h-11 px-5"><svg class="h-4 w-4"><use href="#gh" /></svg><span data-en="View on GitHub">Ver no GitHub</span></a>
+          <a href="#documentacao" class="btn btn-outline h-11 px-5">{{ svg('lucide:book-open', { class: 'h-4 w-4' }) }}<span data-en="Documentation">Documentação</span></a>
+        </div>
+        <div class="mx-auto mt-6 flex max-w-md items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-950 py-2.5 pl-4 pr-2 text-left font-mono text-[13px] text-slate-200">
+          <span class="truncate"><span class="select-none text-slate-500">$ </span><span id="clone-cmd">git clone {{ repoUrl }}.git</span></span>
+          <button id="copy" class="flex h-7 w-7 shrink-0 items-center justify-center rounded text-slate-400 hover:bg-white/10 hover:text-white" title="Copiar" aria-label="Copiar" data-en-title="Copy" data-en-aria-label="Copy">{{ svg('lucide:copy', { class: 'h-3.5 w-3.5', 'data-copy-idle': '' }) }}{{ svg('lucide:check', { class: 'hidden h-3.5 w-3.5', 'data-copy-done': '' }) }}</button>
+        </div>
+
+        <div id="tour" class="mx-auto mt-14 max-w-5xl" aria-roledescription="carrossel" aria-label="Telas do NeuroOpen" data-en-aria-roledescription="carousel" data-en-aria-label="NeuroOpen screens">
+          <div class="flex justify-center">
+            <div id="tour-tabs" role="tablist" aria-label="Escolha a tela" data-en-aria-label="Choose a screen" class="no-scrollbar relative flex max-w-full gap-1 overflow-x-auto rounded-full border border-slate-200 bg-white/90 p-1 shadow-sm backdrop-blur">
+              @each((slide, index) in gallery)
+                <button role="tab" id="tour-tab-{{ index }}" aria-controls="tour-stage" aria-selected="{{ index === 0 }}" tabindex="{{ index === 0 ? 0 : -1 }}" class="tour-tab" data-index="{{ index }}" data-path="{{ slide.path }}" data-title="{{ slide.title }}" data-desc="{{ slide.desc }}" data-title-en="{{ slide.en.title }}" data-desc-en="{{ slide.en.desc }}" {{ slide.dark ? 'data-dark' : '' }}>
+                  {{ svg('lucide:' + slide.icon, { class: 'h-4 w-4' }) }}<span data-en="{{ slide.en.tab }}">{{ slide.tab }}</span>
+                </button>
+              @end
+            </div>
+          </div>
+
+          <div id="tour-frame" class="tour-frame group relative mt-5 overflow-hidden rounded-xl border shadow-2xl shadow-slate-900/15">
+            <div class="tour-chrome relative flex items-center gap-1.5 border-b px-4 py-2.5">
+              <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+              <span id="tour-url" class="tour-url absolute left-1/2 hidden -translate-x-1/2 rounded-md px-3 py-0.5 font-mono text-[11px] sm:block">neuroopen / {{ gallery[0].path }}</span>
+              <span id="tour-count" class="tour-muted ml-auto font-mono text-[11px] tabular-nums">1 / {{ gallery.length }}</span>
+              <button id="tour-zoom" class="tour-muted ml-2 flex h-6 w-6 items-center justify-center rounded hover:bg-slate-500/15" title="Ampliar" aria-label="Ampliar imagem" data-en-title="Zoom in" data-en-aria-label="Zoom in on the image">{{ svg('lucide:maximize-2', { class: 'h-3.5 w-3.5' }) }}</button>
+            </div>
+            <div class="tour-progress" aria-hidden="true"><span id="tour-bar"></span></div>
+            <div id="tour-stage" class="relative aspect-[16/9] cursor-zoom-in touch-pan-y select-none bg-slate-100" aria-labelledby="tour-tab-0">
+              @each((slide, index) in gallery)
+                <img src="{{ slide.img }}" alt="{{ slide.alt }}" data-en-alt="{{ slide.en.alt }}" class="tour-slide {{ index === 0 ? 'on' : '' }}" draggable="false" {{ index ? 'loading=lazy' : '' }} />
+              @end
+            </div>
+            <button data-tour-step="-1" class="tour-arrow left-3" aria-label="Tela anterior" data-en-aria-label="Previous screen">{{ svg('lucide:chevron-left', { class: 'h-5 w-5' }) }}</button>
+            <button data-tour-step="1" class="tour-arrow right-3" aria-label="Próxima tela" data-en-aria-label="Next screen">{{ svg('lucide:chevron-right', { class: 'h-5 w-5' }) }}</button>
+          </div>
+
+          <div class="mx-auto mt-6 min-h-[76px] max-w-2xl" aria-live="polite">
+            <h3 id="tour-title" class="text-lg font-semibold tracking-tight">{{ gallery[0].title }}</h3>
+            <p id="tour-desc" class="mt-1.5 text-[15px] text-slate-600">{{ gallery[0].desc }}</p>
+          </div>
+        </div>
+
+        <dialog id="tour-dialog" class="m-auto max-h-none max-w-none bg-transparent p-0 backdrop:bg-slate-950/85 backdrop:backdrop-blur-sm">
+          <div class="relative flex h-[100dvh] w-screen items-center justify-center p-4 sm:p-10">
+            <img id="tour-dialog-img" alt="" class="max-h-full max-w-full rounded-lg shadow-2xl" />
+            <button data-tour-step="-1" class="tour-arrow left-4 opacity-100" aria-label="Tela anterior" data-en-aria-label="Previous screen">{{ svg('lucide:chevron-left', { class: 'h-5 w-5' }) }}</button>
+            <button data-tour-step="1" class="tour-arrow right-4 opacity-100" aria-label="Próxima tela" data-en-aria-label="Next screen">{{ svg('lucide:chevron-right', { class: 'h-5 w-5' }) }}</button>
+            <button id="tour-close" class="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20" aria-label="Fechar" data-en-aria-label="Close">{{ svg('lucide:x', { class: 'h-5 w-5' }) }}</button>
+            <p id="tour-dialog-cap" class="absolute inset-x-0 bottom-3 text-center text-sm text-white/80"></p>
+          </div>
+        </dialog>
+      </div>
+    </section>
+
+    <section id="sobre" class="scroll-mt-16 border-t border-slate-200">
+      <div class="mx-auto grid max-w-6xl gap-10 px-5 py-20 md:grid-cols-[1fr_1.4fr]">
+        <div>
+          <p class="eyebrow" data-en="About">Sobre</p>
+          <h2 class="mt-3 text-3xl font-semibold tracking-tight" data-en="What NeuroOpen is">O que é o NeuroOpen</h2>
+        </div>
+        <div class="space-y-4 text-[15px] leading-relaxed text-slate-600">
+          <p data-en="NeuroOpen covers the whole electroencephalogram workflow in one place. The clinic registers the patient and uploads the exam file. The physician sees the prioritized queue, reviews the trace, writes the report with ready-made templates and signs it. The report can be sent to the patient through a secure link, complete or de-identified, and anyone can check its authenticity with the QR code printed on the document.">O NeuroOpen cobre o fluxo inteiro do eletroencefalograma num só lugar. A clínica cadastra o paciente e envia o arquivo do exame. O médico vê a fila priorizada, analisa o traçado, escreve o laudo com modelos prontos e assina. O laudo pode ser enviado ao paciente por link seguro, completo ou anonimizado, e qualquer pessoa confere a autenticidade pelo QR code impresso no documento.</p>
+          <p data-en="It runs in the browser, has a Portuguese and English interface, light and dark themes, and its code is open for anyone to study, adapt and use. To try it out, it ships with real, public and de-identified EEG exams from PhysioNet: a routine EEG, a monitoring study with a recorded seizure and a polysomnography.">Roda no navegador, tem interface em português e inglês, tema claro e escuro, e o código é aberto para qualquer pessoa estudar, adaptar e usar. Para testar, já vem com exames de EEG reais, públicos e anonimizados, do PhysioNet: rotina, monitorização com crise registrada e polissonografia.</p>
+          <dl class="grid grid-cols-3 gap-4 pt-4">
+            <div class="rounded-lg border border-slate-200 p-4"><dt class="text-xs text-slate-500" data-en="License">Licença</dt><dd class="mt-1 font-semibold text-slate-900">MIT</dd></div>
+            <div class="rounded-lg border border-slate-200 p-4"><dt class="text-xs text-slate-500" data-en="Exam format">Formato do exame</dt><dd class="mt-1 font-semibold text-slate-900">EDF / EDF+</dd></div>
+            <div class="rounded-lg border border-slate-200 p-4"><dt class="text-xs text-slate-500" data-en="Languages">Idiomas</dt><dd class="mt-1 font-semibold text-slate-900">PT · EN</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section id="proposito" class="scroll-mt-16 bg-slate-50">
+      <div class="mx-auto max-w-6xl px-5 py-20">
+        <div class="max-w-2xl">
+          <p class="eyebrow" data-en="Purpose">Propósito</p>
+          <h2 class="mt-3 text-3xl font-semibold tracking-tight" data-en="EEG deserves open tools">O EEG merece ferramentas abertas</h2>
+          <p class="mt-4 text-[15px] leading-relaxed text-slate-600" data-en="Radiology and cardiology gained digital standards and workflows. EEG is still tied to closed software, one per device maker, and to dated tools. NeuroOpen aims to be the open foundation of this workflow: something any clinic can use and any developer can improve.">
+            Radiologia e cardiologia ganharam padrões e fluxos digitais. O EEG continua preso a softwares fechados, um para cada fabricante, e a ferramentas antigas. O NeuroOpen quer ser a base aberta desse fluxo: algo que qualquer clínica pode usar e qualquer desenvolvedor pode melhorar.
+          </p>
+        </div>
+        <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="feature"><div class="feature-ic">{{ svg('lucide:lock-open', { class: 'h-4 w-4' }) }}</div><h3 class="font-semibold" data-en="Truly open">Aberto de verdade</h3><p class="mt-1.5 text-sm text-slate-600" data-en="Public code and a permissive license. No license fees and no vendor lock-in.">Código público e licença permissiva. Sem custo de licença e sem amarra com fornecedor.</p></div>
+          <div class="feature"><div class="feature-ic">{{ svg('lucide:cable', { class: 'h-4 w-4' }) }}</div><h3 class="font-semibold" data-en="Any device">Qualquer aparelho</h3><p class="mt-1.5 text-sm text-slate-600" data-en="One interface for exams from different makers, through the open EDF format.">Uma interface só para exames de fabricantes diferentes, a partir do formato aberto EDF.</p></div>
+          <div class="feature"><div class="feature-ic">{{ svg('lucide:shield-check', { class: 'h-4 w-4' }) }}</div><h3 class="font-semibold" data-en="Careful with data">Dados com cuidado</h3><p class="mt-1.5 text-sm text-slate-600" data-en="LGPD consent, one-click de-identified reports, expiring links and a log of every access.">Consentimento LGPD, laudo anonimizado com um clique, link com prazo de validade e log de cada acesso.</p></div>
+          <div class="feature"><div class="feature-ic">{{ svg('lucide:stethoscope', { class: 'h-4 w-4' }) }}</div><h3 class="font-semibold" data-en="Built for readers">Feito para quem lauda</h3><p class="mt-1.5 text-sm text-slate-600" data-en="Keyboard shortcuts, templates and ready-made phrases for faster, standardized reports.">Atalhos de teclado, modelos e frases prontas para laudar mais rápido e de forma padronizada.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="funcionalidades" class="scroll-mt-16">
+      <div class="mx-auto max-w-6xl px-5 py-20">
+        <div class="max-w-2xl">
+          <p class="eyebrow" data-en="Features">Funcionalidades</p>
+          <h2 class="mt-3 text-3xl font-semibold tracking-tight" data-en="Everything the EEG workflow needs">Tudo o que o fluxo de EEG precisa</h2>
+        </div>
+        <div class="mt-12 space-y-12">
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500" data-en="Exam and worklist">Exame e fila de trabalho</h3>
+            <div class="mt-5 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+              <div class="flex gap-4"><div class="feature-ic shrink-0">{{ svg('lucide:file-plus', { class: 'h-4 w-4' }) }}</div><div><h3 class="font-semibold" data-en="New exam">Novo exame</h3><p class="mt-1 text-sm text-slate-600" data-en="Patient registration, EDF upload, history questionnaire and medical order with ICD-10, insurer and TUSS code.">Cadastro do paciente, envio do arquivo EDF, questionário de anamnese e pedido médico com CID-10, convênio e código TUSS.</p></div></div>
+              <div class="flex gap-4"><div class="feature-ic shrink-0">{{ svg('lucide:list-checks', { class: 'h-4 w-4' }) }}</div><div><h3 class="font-semibold">Worklist</h3><p class="mt-1 text-sm text-slate-600" data-en="A queue prioritized by urgency and waiting time, with the report deadline, search, filters and column sorting.">Fila priorizada por urgência e tempo de espera, com prazo do laudo, busca, filtros e ordenação por coluna.</p></div></div>
+              <div class="flex gap-4"><div class="feature-ic shrink-0">{{ svg('lucide:users', { class: 'h-4 w-4' }) }}</div><div><h3 class="font-semibold" data-en="Patients">Pacientes</h3><p class="mt-1 text-sm text-slate-600" data-en="Full records, with social name, documents, insurer, legal guardian and exam history.">Cadastro completo, com nome social, documentos, convênio, responsável legal e histórico de exames.</p></div></div>
+              <div class="flex gap-4"><div class="feature-ic shrink-0">{{ svg('lucide:layout-dashboard', { class: 'h-4 w-4' }) }}</div><div><h3 class="font-semibold">Dashboard</h3><p class="mt-1 text-sm text-slate-600" data-en="Exam volume, exam types, urgent exams waiting, output per physician and the share of reports delivered on time.">Volume de exames, tipos, urgentes aguardando, produtividade por médico e percentual de laudos entregues no prazo.</p></div></div>
+              <div class="flex gap-4"><div class="feature-ic shrink-0">{{ svg('lucide:timer', { class: 'h-4 w-4' }) }}</div><div><h3 class="font-semibold" data-en="Report deadline">Prazo do laudo</h3><p class="mt-1 text-sm text-slate-600" data-en="A maximum turnaround per exam type and urgency, set by the coordinator. The alert shows before it runs out.">Prazo máximo por tipo de exame e urgência, definido pelo coordenador. O alerta aparece antes de vencer.</p></div></div>
+              <div class="flex gap-4"><div class="feature-ic shrink-0">{{ svg('lucide:bell', { class: 'h-4 w-4' }) }}</div><div><h3 class="font-semibold" data-en="Notifications">Notificações</h3><p class="mt-1 text-sm text-slate-600" data-en="Alerts for urgent exams waiting, new exams, released reports and unacknowledged critical results.">Avisos de exame urgente aguardando, exame novo, laudo liberado e resultado crítico sem confirmação.</p></div></div>
+            </div>
+          </div>
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500" data-en="Trace review">Análise do traçado</h3>
+            <div class="mt-5 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+              <div class="flex gap-4"><div class="feature-ic shrink-0">{{ svg('lucide:activity', { class: 'h-4 w-4' }) }}</div><div><h3 class="font-semibold" data-en="EEG viewer">Visualizador de EEG</h3><p class="mt-1 text-sm text-slate-600" data-en="Montages, sensitivity, filters and notch, amplitude and frequency ruler, marks and video-EEG.">Montagens, sensibilidade, filtros e notch, régua de amplitude e frequência, marcações e vídeo-EEG.</p></div></div>
+              <div class="flex gap-4"><div class="feature-ic shrink-0">{{ svg('lucide:audio-waveform', { class: 'h-4 w-4' }) }}</div><div><h3 class="font-semibold" data-en="Spectrum and topographic map">Espectro e mapa topográfico</h3><p class="mt-1 text-sm text-slate-600" data-en="Spectral analysis by band (delta, theta, alpha and beta) and a head map with the power of each region.">Análise espectral por bandas (delta, teta, alfa e beta) e mapa da cabeça com a potência de cada região.</p></div></div>
+              <div class="flex gap-4"><div class="feature-ic shrink-0">{{ svg('lucide:sparkles', { class: 'h-4 w-4' }) }}</div><div><h3 class="font-semibold" data-en="AI spike detection">Detecção de espículas por IA</h3><p class="mt-1 text-sm text-slate-600" data-en="Suggests suspicious segments for the physician to review, accept or dismiss. The decision is always the physician’s.">Sugere trechos suspeitos para o médico revisar, aceitar ou descartar. A decisão é sempre do médico.</p></div></div>
+              <div class="flex gap-4"><div class="feature-ic shrink-0">{{ svg('lucide:columns-2', { class: 'h-4 w-4' }) }}</div><div><h3 class="font-semibold" data-en="Comparison with the previous exam">Comparação com exame anterior</h3><p class="mt-1 text-sm text-slate-600" data-en="The current and previous trace of the same patient side by side, with the same montage and position.">Traçado atual e anterior do mesmo paciente lado a lado, com a mesma montagem e posição.</p></div></div>
+              <div class="flex gap-4"><div class="feature-ic shrink-0">{{ svg('lucide:gauge', { class: 'h-4 w-4' }) }}</div><div><h3 class="font-semibold" data-en="Impedance and events">Impedância e eventos</h3><p class="mt-1 text-sm text-slate-600" data-en="Electrode impedance table and a list of technician and physician events, with a direct jump to the segment.">Tabela de impedância dos eletrodos e lista de eventos do técnico e do médico, com salto direto ao trecho.</p></div></div>
+              <div class="flex gap-4"><div class="feature-ic shrink-0">{{ svg('lucide:chart-area', { class: 'h-4 w-4' }) }}</div><div><h3 class="font-semibold" data-en="Recording trends">Tendências do registro</h3><p class="mt-1 text-sm text-slate-600" data-en="Spectrogram (CSA), aEEG, spikes per minute and events for the whole recording, to find the right segment in long exams.">Espectrograma (CSA), aEEG, espículas por minuto e eventos do registro inteiro, para achar o trecho certo em exames longos.</p></div></div>
+              <div class="flex gap-4"><div class="feature-ic shrink-0">{{ svg('lucide:moon', { class: 'h-4 w-4' }) }}</div><div><h3 class="font-semibold" data-en="Hypnogram">Hipnograma</h3><p class="mt-1 text-sm text-slate-600" data-en="Sleep stages read from the file or scored by hand in 30 s epochs, with a summary (TST, efficiency, latencies) inserted into the report.">Estágios do sono lidos do arquivo ou estagiados à mão em épocas de 30 s, com resumo (TST, eficiência, latências) inserido no laudo.</p></div></div>
+              <div class="flex gap-4"><div class="feature-ic shrink-0">{{ svg('lucide:sliders-horizontal', { class: 'h-4 w-4' }) }}</div><div><h3 class="font-semibold" data-en="Montages and channels">Montagens e canais</h3><p class="mt-1 text-sm text-slate-600" data-en="An editor for your own montages (bipolar, referential and average) and, per channel, hide, adjust the gain and highlight.">Editor de montagens próprias (bipolar, referencial e média) e, por canal, ocultar, ajustar o ganho e destacar.</p></div></div>
+              <div class="flex gap-4"><div class="feature-ic shrink-0">{{ svg('lucide:scissors', { class: 'h-4 w-4' }) }}</div><div><h3 class="font-semibold" data-en="Snapshot and clip">Foto do trecho e recorte</h3><p class="mt-1 text-sm text-slate-600" data-en="A figure of the selected segment, with scale and caption, straight into the report. An EDF+ clip of the exam with only the relevant segments.">Figura do trecho selecionado, com escala e legenda, direto no laudo. Recorte do exame em EDF+ só com os trechos relevantes.</p></div></div>
+            </div>
+          </div>
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500" data-en="Report">Laudo</h3>
+            <div class="mt-5 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+              <div class="flex gap-4"><div class="feature-ic shrink-0">{{ svg('lucide:pen-line', { class: 'h-4 w-4' }) }}</div><div><h3 class="font-semibold" data-en="Report editor">Editor de laudo</h3><p class="mt-1 text-sm text-slate-600" data-en="Formatted text, report and phrase templates, an automatically saved draft and a document preview.">Texto formatado, modelos de laudo e de frase, rascunho salvo automaticamente e prévia do documento.</p></div></div>
+              <div class="flex gap-4"><div class="feature-ic shrink-0">{{ svg('lucide:mic', { class: 'h-4 w-4' }) }}</div><div><h3 class="font-semibold" data-en="Voice dictation">Ditado por voz</h3><p class="mt-1 text-sm text-slate-600" data-en="Dictation in the editor, with punctuation commands, 10-20 electrode names and an editable technical vocabulary.">Ditado no editor, com comandos de pontuação, nomes de eletrodos do 10-20 e vocabulário técnico editável.</p></div></div>
+              <div class="flex gap-4"><div class="feature-ic shrink-0">{{ svg('lucide:siren', { class: 'h-4 w-4' }) }}</div><div><h3 class="font-semibold" data-en="Critical result">Resultado crítico</h3><p class="mt-1 text-sm text-slate-600" data-en="A serious finding is reported to the requester right away, and the alert stays open until someone records the read receipt.">Achado grave é comunicado na hora ao solicitante, e o aviso fica aberto até alguém registrar a confirmação de leitura.</p></div></div>
+              <div class="flex gap-4"><div class="feature-ic shrink-0">{{ svg('lucide:user-round-check', { class: 'h-4 w-4' }) }}</div><div><h3 class="font-semibold" data-en="Review and second opinion">Revisão e segunda opinião</h3><p class="mt-1 text-sm text-slate-600" data-en="The resident writes and the supervisor reviews and signs. Any physician can ask a colleague for an opinion.">O residente escreve e o preceptor revisa e assina. Qualquer médico pode pedir a opinião de um colega.</p></div></div>
+              <div class="flex gap-4"><div class="feature-ic shrink-0">{{ svg('lucide:signature', { class: 'h-4 w-4' }) }}</div><div><h3 class="font-semibold" data-en="Signing and release">Assinatura e liberação</h3><p class="mt-1 text-sm text-slate-600" data-en="Reports signed with a SHA-256 hash, medical license (CRM), specialty number (RQE) and the physician’s signature image in the footer.">Laudo assinado com hash SHA-256, CRM, RQE e imagem da assinatura do médico no rodapé.</p></div></div>
+              <div class="flex gap-4"><div class="feature-ic shrink-0">{{ svg('lucide:git-branch', { class: 'h-4 w-4' }) }}</div><div><h3 class="font-semibold" data-en="Addenda and versions">Adendos e versões</h3><p class="mt-1 text-sm text-slate-600" data-en="A signed report is never deleted: a correction becomes an addendum or a new version, with the reason recorded and the previous one kept in the history.">Laudo assinado não é apagado: a correção vira adendo ou nova versão, com o motivo registrado e a anterior no histórico.</p></div></div>
+              <div class="flex gap-4"><div class="feature-ic shrink-0">{{ svg('lucide:share-2', { class: 'h-4 w-4' }) }}</div><div><h3 class="font-semibold" data-en="Sharing">Compartilhamento</h3><p class="mt-1 text-sm text-slate-600" data-en="PDF, e-mail and a secure expiring link, in the complete or de-identified version.">PDF, envio por e-mail e link seguro com validade, na versão completa ou anonimizada.</p></div></div>
+            </div>
+          </div>
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500" data-en="Security and compliance">Segurança e conformidade</h3>
+            <div class="mt-5 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+              <div class="flex gap-4"><div class="feature-ic shrink-0">{{ svg('lucide:shield-check', { class: 'h-4 w-4' }) }}</div><div><h3 class="font-semibold" data-en="Public verification">Verificação pública</h3><p class="mt-1 text-sm text-slate-600" data-en="The QR code and the code in the footer lead to a page that confirms whether the report is authentic and still in force.">QR code e código no rodapé levam a uma página que confirma se o laudo é autêntico e se ainda está em vigor.</p></div></div>
+              <div class="flex gap-4"><div class="feature-ic shrink-0">{{ svg('lucide:scroll-text', { class: 'h-4 w-4' }) }}</div><div><h3 class="font-semibold" data-en="Log of every exam">Log de cada exame</h3><p class="mt-1 text-sm text-slate-600" data-en="Who registered, opened, reported, signed, viewed and shared it, with date and time. Exportable as CSV.">Quem cadastrou, abriu, laudou, assinou, visualizou e compartilhou, com data e hora. Exportável em CSV.</p></div></div>
+              <div class="flex gap-4"><div class="feature-ic shrink-0">{{ svg('lucide:file-lock', { class: 'h-4 w-4' }) }}</div><div><h3 class="font-semibold" data-en="LGPD consent">Consentimento LGPD</h3><p class="mt-1 text-sm text-slate-600" data-en="A consent form in the patient record, with its version, how it was collected and the research authorization.">Termo de consentimento no cadastro do paciente, com versão, forma de coleta e autorização para pesquisa.</p></div></div>
+              <div class="flex gap-4"><div class="feature-ic shrink-0">{{ svg('lucide:user-cog', { class: 'h-4 w-4' }) }}</div><div><h3 class="font-semibold" data-en="Users and roles">Usuários e perfis</h3><p class="mt-1 text-sm text-slate-600" data-en="Physician, resident, technician and reception, each with their own permissions. The coordinating physician reassigns exams and looks after the clinic details.">Médico, residente, técnico e recepção, cada um com suas permissões. O médico coordenador redistribui exames e cuida dos dados da clínica.</p></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="perfis" class="scroll-mt-16 border-t border-slate-200 bg-slate-50">
+      <div class="mx-auto max-w-6xl px-5 py-20">
+        <div class="max-w-2xl">
+          <p class="eyebrow" data-en="Roles">Perfis</p>
+          <h2 class="mt-3 text-3xl font-semibold tracking-tight" data-en="Everyone sees what they need">Cada pessoa vê o que precisa</h2>
+          <p class="mt-4 text-[15px] leading-relaxed text-slate-600" data-en="The roles come ready and follow the path of the exam: reception registers, the technician records, the physician reports and signs. Every action goes to the exam log with name, date and time.">Os perfis já vêm prontos e seguem o caminho do exame: a recepção cadastra, o técnico registra, o médico lauda e assina. Cada ação fica no log do exame com nome, data e hora.</p>
+        </div>
+
+        <div class="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <article class="profile">
+            <div class="profile-head"><span class="profile-ic bg-emerald-50 text-emerald-700">{{ svg('lucide:concierge-bell', { class: 'h-5 w-5' }) }}</span><div><h3 class="font-semibold" data-en="Reception">Recepção</h3><p class="text-xs text-slate-500" data-en="Starts the exam’s journey">Abre o caminho do exame</p></div></div>
+            <ul class="profile-list">
+              <li>{{ svg('lucide:check') }}<span data-en="Registers patients and records LGPD consent">Cadastra pacientes e registra o consentimento LGPD</span></li>
+              <li>{{ svg('lucide:check') }}<span data-en="Registers exams with the medical order, ICD-10, insurer and TUSS">Cadastra exames com pedido médico, CID-10, convênio e TUSS</span></li>
+              <li>{{ svg('lucide:check') }}<span data-en="Follows the queue and deadlines on the worklist">Acompanha a fila e os prazos na worklist</span></li>
+              <li>{{ svg('lucide:check') }}<span data-en="Sends the released report by e-mail or secure link">Envia o laudo liberado por e-mail ou link seguro</span></li>
+            </ul>
+            <p class="profile-no">{{ svg('lucide:minus-circle') }}<span data-en="Does not open the trace or write reports.">Não abre o traçado nem escreve laudo.</span></p>
+          </article>
+
+          <article class="profile">
+            <div class="profile-head"><span class="profile-ic bg-amber-50 text-amber-700">{{ svg('lucide:cable', { class: 'h-5 w-5' }) }}</span><div><h3 class="font-semibold" data-en="EEG technician">Técnico de EEG</h3><p class="text-xs text-slate-500" data-en="Records the exam and ensures its quality">Faz o registro e garante a qualidade</p></div></div>
+            <ul class="profile-list">
+              <li>{{ svg('lucide:check') }}<span data-en="Registers the exam and uploads the EDF file">Cadastra o exame e envia o arquivo EDF</span></li>
+              <li>{{ svg('lucide:check') }}<span data-en="Opens the trace and checks impedance and quality">Abre o traçado e confere impedância e qualidade</span></li>
+              <li>{{ svg('lucide:check') }}<span data-en="Marks events: seizures, artifacts and activation procedures">Marca eventos: crises, artefatos e provas de ativação</span></li>
+              <li>{{ svg('lucide:check') }}<span data-en="Reads the exam log">Consulta o log do exame</span></li>
+            </ul>
+            <p class="profile-no">{{ svg('lucide:minus-circle') }}<span data-en="Does not write or sign reports.">Não escreve nem assina laudo.</span></p>
+          </article>
+
+          <article class="profile">
+            <div class="profile-head"><span class="profile-ic bg-violet-50 text-violet-700">{{ svg('lucide:graduation-cap', { class: 'h-5 w-5' }) }}</span><div><h3 class="font-semibold" data-en="Resident physician">Médico residente</h3><p class="text-xs text-slate-500" data-en="Reports under supervision">Lauda com supervisão</p></div></div>
+            <ul class="profile-list">
+              <li>{{ svg('lucide:check') }}<span data-en="Reviews the trace with the same tools as the physician">Analisa o traçado com as mesmas ferramentas do médico</span></li>
+              <li>{{ svg('lucide:check') }}<span data-en="Writes the report with templates, ready-made phrases and dictation">Escreve o laudo com modelos, frases prontas e ditado</span></li>
+              <li>{{ svg('lucide:check') }}<span data-en="Sends the report to the supervisor for review">Envia o laudo para o preceptor revisar</span></li>
+              <li>{{ svg('lucide:check') }}<span data-en="Asks a colleague for an opinion">Pede a opinião de um colega</span></li>
+            </ul>
+            <p class="profile-no">{{ svg('lucide:minus-circle') }}<span data-en="Cannot release a report alone: the supervisor reviews and signs.">Não libera o laudo sozinho: o preceptor revisa e assina.</span></p>
+          </article>
+
+          <article class="profile">
+            <div class="profile-head"><span class="profile-ic bg-brand-soft text-brand">{{ svg('lucide:stethoscope', { class: 'h-5 w-5' }) }}</span><div><h3 class="font-semibold" data-en="Physician">Médico</h3><p class="text-xs text-slate-500" data-en="Reviews, reports and signs">Analisa, lauda e assina</p></div></div>
+            <ul class="profile-list">
+              <li>{{ svg('lucide:check') }}<span data-en="Reviews the trace with spectrum, trends and AI detection">Analisa o traçado com espectro, tendências e detecção por IA</span></li>
+              <li>{{ svg('lucide:check') }}<span data-en="Writes, signs and releases the report, with addenda and new versions">Escreve, assina e libera o laudo, com adendos e novas versões</span></li>
+              <li>{{ svg('lucide:check') }}<span data-en="Reports critical results to the requester">Comunica resultado crítico ao solicitante</span></li>
+              <li>{{ svg('lucide:check') }}<span data-en="Reviews the reports of the residents they supervise">Revisa os laudos dos residentes que supervisiona</span></li>
+              <li>{{ svg('lucide:check') }}<span data-en="Creates report and phrase templates">Cria modelos de laudo e de frase</span></li>
+            </ul>
+          </article>
+
+          <article class="profile">
+            <div class="profile-head"><span class="profile-ic bg-slate-900 text-white">{{ svg('lucide:shield', { class: 'h-5 w-5' }) }}</span><div><h3 class="font-semibold" data-en="Coordinating physician">Médico coordenador</h3><p class="text-xs text-slate-500" data-en="A physician who also runs the clinic">Médico que também cuida da clínica</p></div></div>
+            <ul class="profile-list">
+              <li>{{ svg('lucide:check') }}<span data-en="Everything a physician does">Tudo o que o médico faz</span></li>
+              <li>{{ svg('lucide:check') }}<span data-en="Reassigns exams between physicians">Redistribui exames entre os médicos</span></li>
+              <li>{{ svg('lucide:check') }}<span data-en="Sets report deadlines per exam type">Define os prazos do laudo por tipo de exame</span></li>
+              <li>{{ svg('lucide:check') }}<span data-en="Edits the clinic details and manages users">Altera os dados da clínica e gerencia os usuários</span></li>
+            </ul>
+          </article>
+
+          <article class="profile border-dashed bg-transparent">
+            <div class="profile-head"><span class="profile-ic bg-white text-slate-600 ring-1 ring-slate-200">{{ svg('lucide:link', { class: 'h-5 w-5' }) }}</span><div><h3 class="font-semibold" data-en="No sign-in">Sem login</h3><p class="text-xs text-slate-500" data-en="Patient, requester and anyone checking the report">Paciente, solicitante e quem confere o laudo</p></div></div>
+            <ul class="profile-list">
+              <li>{{ svg('lucide:check') }}<span data-en="Opens the report through the secure link, complete or de-identified">Abre o laudo pelo link seguro, completo ou anonimizado</span></li>
+              <li>{{ svg('lucide:check') }}<span data-en="Checks authenticity with the QR code or the code">Confere a autenticidade pelo QR code ou pelo código</span></li>
+              <li>{{ svg('lucide:check') }}<span data-en="The requester receives the critical-result alert">O solicitante recebe o aviso de resultado crítico</span></li>
+            </ul>
+            <p class="profile-no">{{ svg('lucide:minus-circle') }}<span data-en="The link expires and every access is logged.">O link tem prazo de validade e cada acesso fica registrado.</span></p>
+          </article>
+        </div>
+
+        <details class="group mt-8 rounded-xl border border-slate-200 bg-white">
+          <summary class="flex cursor-pointer list-none items-center gap-2 px-5 py-4 text-sm font-medium text-slate-700 hover:text-slate-900 [&::-webkit-details-marker]:hidden">
+            {{ svg('lucide:table-2', { class: 'h-4 w-4 text-brand' }) }}<span data-en="See the full permissions table">Ver a tabela completa de permissões</span>
+            {{ svg('lucide:chevron-down', { class: 'ml-auto h-4 w-4 text-slate-400 transition-transform group-open:rotate-180' }) }}
+          </summary>
+          <div class="overflow-x-auto border-t border-slate-200 px-5 pb-4">
+            <table id="perm-table" class="w-full min-w-[640px] text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 text-xs text-slate-500">
+                  <th class="py-3 pr-4 text-left font-medium" data-en="Permission">Permissão</th>
+                  @each(role in roles)
+                    <th class="px-3 py-3 text-center font-medium" data-en="{{ roleLabels[role].en }}">{{ roleLabels[role].pt }}</th>
+                  @end
+                </tr>
+              </thead>
+              <tbody>
+                @each(permission in permissions)
+                  <tr class="border-b border-slate-100 last:border-0">
+                    <td class="py-2.5 pr-4 text-slate-700" data-en="{{ permission.label.en }}">{{ permission.label.pt }}</td>
+                    @each(role in roles)
+                      <td class="px-3 py-2.5 text-center">
+                        @if(permission.grants[role] === 'with_supervisor')
+                          <span class="rounded-full bg-violet-50 px-2 py-0.5 text-xs font-medium whitespace-nowrap text-violet-700" data-en="with supervisor">com o preceptor</span>
+                        @elseif(permission.grants[role])
+                          {{ svg('lucide:check', { class: 'mx-auto h-4 w-4 text-emerald-600', 'aria-label': 'Sim', 'data-en-aria-label': 'Yes' }) }}
+                        @else
+                          <span class="text-slate-300" aria-label="Não" data-en-aria-label="No">—</span>
+                        @end
+                      </td>
+                    @end
+                  </tr>
+                @end
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section id="documentacao" class="scroll-mt-16 border-t border-slate-200">
+      <div class="mx-auto max-w-6xl px-5 py-20">
+        <div class="max-w-2xl">
+          <p class="eyebrow" data-en="Documentation">Documentação</p>
+          <h2 class="mt-3 text-3xl font-semibold tracking-tight" data-en="Everything NeuroOpen does, screen by screen">Tudo o que o NeuroOpen faz, tela por tela</h2>
+          <p class="mt-4 text-[15px] leading-relaxed text-slate-600" data-en="A to-the-point reference of the system’s features: from exam registration to the signed report, with access roles, the AI assistant and installation.">Uma referência objetiva das funções do sistema: do cadastro do exame ao laudo assinado, com os perfis de acesso, o assistente de IA e a instalação.</p>
+          <a href="/docs" class="btn btn-dark mt-6 h-11 px-5">{{ svg('lucide:book-open', { class: 'h-4 w-4' }) }}<span data-en="Open the documentation">Abrir a documentação</span></a>
+        </div>
+        <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <a href="/docs#introduction" class="feature group transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-slate-900/5"><div class="feature-ic">{{ svg('lucide:compass', { class: 'h-4 w-4' }) }}</div><h3 class="flex items-center gap-1 font-semibold"><span data-en="Introduction">Introdução</span>{{ svg('lucide:arrow-right', { class: 'h-4 w-4 opacity-0 transition group-hover:opacity-100' }) }}</h3><p class="mt-1.5 text-sm text-slate-600" data-en="What NeuroOpen is, who it is for and the path of an exam.">O que é o NeuroOpen, para quem foi feito e o caminho de um exame.</p></a>
+          <a href="/docs#viewer" class="feature group transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-slate-900/5"><div class="feature-ic">{{ svg('lucide:activity', { class: 'h-4 w-4' }) }}</div><h3 class="flex items-center gap-1 font-semibold"><span data-en="EEG viewer">Visualizador de EEG</span>{{ svg('lucide:arrow-right', { class: 'h-4 w-4 opacity-0 transition group-hover:opacity-100' }) }}</h3><p class="mt-1.5 text-sm text-slate-600" data-en="Montages, filters, marks, spectrum, trends, sleep and automatic detection.">Montagens, filtros, marcações, espectro, tendências, sono e detecção automática.</p></a>
+          <a href="/docs#report" class="feature group transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-slate-900/5"><div class="feature-ic">{{ svg('lucide:file-pen-line', { class: 'h-4 w-4' }) }}</div><h3 class="flex items-center gap-1 font-semibold"><span data-en="Report">Laudo</span>{{ svg('lucide:arrow-right', { class: 'h-4 w-4 opacity-0 transition group-hover:opacity-100' }) }}</h3><p class="mt-1.5 text-sm text-slate-600" data-en="Editor, templates, dictation, resident review, signing and verification.">Editor, modelos, ditado, revisão do residente, assinatura e verificação.</p></a>
+          <a href="/docs#installation" class="feature group transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-slate-900/5"><div class="feature-ic">{{ svg('lucide:server', { class: 'h-4 w-4' }) }}</div><h3 class="flex items-center gap-1 font-semibold"><span data-en="Installation">Instalação</span>{{ svg('lucide:arrow-right', { class: 'h-4 w-4 opacity-0 transition group-hover:opacity-100' }) }}</h3><p class="mt-1.5 text-sm text-slate-600" data-en="Requirements, configuration and how to start the system with demo data.">Requisitos, configuração e como subir o sistema com dados de demonstração.</p></a>
+        </div>
+      </div>
+    </section>
+
+    <section id="licenca" class="scroll-mt-16 bg-slate-50">
+      <div class="mx-auto max-w-6xl px-5 py-20">
+        <div class="grid gap-10 md:grid-cols-[1fr_1.4fr]">
+          <div>
+            <p class="eyebrow" data-en="License">Licença</p>
+            <h2 class="mt-3 text-3xl font-semibold tracking-tight">MIT License</h2>
+            <p class="mt-4 text-[15px] leading-relaxed text-slate-600" data-en="A short, permissive license: use, modify and distribute it as you wish, including in commercial products.">Uma licença curta e permissiva: use, modifique e distribua como quiser, inclusive em produtos comerciais.</p>
+            <a href="{{ repoUrl }}/blob/main/LICENSE" target="_blank" rel="noopener" class="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-brand hover:underline"><span data-en="Read the full license">Ler a licença completa</span> {{ svg('lucide:arrow-up-right', { class: 'h-4 w-4' }) }}</a>
+          </div>
+          <div class="grid gap-4 sm:grid-cols-3">
+            <div class="rounded-xl border border-slate-200 bg-white p-5">
+              <p class="flex items-center gap-2 text-sm font-semibold text-emerald-700">{{ svg('lucide:circle-check', { class: 'h-4 w-4' }) }}<span data-en="Can">Pode</span></p>
+              <ul class="mt-3 space-y-2 text-sm text-slate-600" data-en="<li>Commercial use</li><li>Modify</li><li>Distribute</li><li>Private use</li>"><li>Uso comercial</li><li>Modificar</li><li>Distribuir</li><li>Uso privado</li></ul>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-white p-5">
+              <p class="flex items-center gap-2 text-sm font-semibold text-brand">{{ svg('lucide:info', { class: 'h-4 w-4' }) }}<span data-en="Must">Deve</span></p>
+              <ul class="mt-3 space-y-2 text-sm text-slate-600" data-en="<li>Keep the license and copyright notice</li>"><li>Manter o aviso de licença e copyright</li></ul>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-white p-5">
+              <p class="flex items-center gap-2 text-sm font-semibold text-red-600">{{ svg('lucide:circle-x', { class: 'h-4 w-4' }) }}<span data-en="Does not include">Não inclui</span></p>
+              <ul class="mt-3 space-y-2 text-sm text-slate-600" data-en="<li>Warranty</li><li>Author liability</li>"><li>Garantia</li><li>Responsabilidade dos autores</li></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="border-t border-slate-200">
+      <div class="mx-auto flex max-w-6xl flex-col items-center px-5 py-20 text-center">
+        <img src="/logo.svg" alt="" class="h-12 w-12" />
+        <h2 class="mt-5 text-3xl font-semibold tracking-tight" data-en="Contribute to the project">Contribua com o projeto</h2>
+        <p class="mt-3 max-w-xl text-[15px] text-slate-600" data-en="Open an issue with suggestions or problems, send a pull request or leave a star so the project reaches more people.">Abra uma issue com sugestões ou problemas, envie um pull request ou deixe uma estrela para o projeto chegar a mais gente.</p>
+        <div class="mt-7 flex flex-wrap justify-center gap-3">
+          <a href="{{ repoUrl }}" target="_blank" rel="noopener" class="btn btn-dark h-11 px-5"><svg class="h-4 w-4"><use href="#gh" /></svg><span data-en="Star it">Dar uma estrela</span></a>
+          <a href="{{ repoUrl }}/issues" target="_blank" rel="noopener" class="btn btn-outline h-11 px-5">{{ svg('lucide:message-square', { class: 'h-4 w-4' }) }}<span data-en="Open an issue">Abrir uma issue</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <section class="border-t border-slate-200 bg-slate-50">
+    <p class="mx-auto flex max-w-6xl items-center justify-center gap-2 px-5 py-8 text-sm text-slate-500"><span data-en="Made in Brazil">Feito no Brasil</span><svg class="h-3.5 w-5 rounded-[2px]" viewBox="0 0 20 14" aria-label="Bandeira do Brasil" data-en-aria-label="Flag of Brazil" role="img"><rect width="20" height="14" fill="#009C3B"/><path d="M10 1.6 18.2 7 10 12.4 1.8 7z" fill="#FFDF00"/><circle cx="10" cy="7" r="3.1" fill="#002776"/><path d="M7.05 6.2a6.5 6.5 0 0 1 5.85 1.55" stroke="#fff" stroke-width=".6" fill="none"/></svg></p>
+  </section>
+
+  @!site.footer({ repoUrl, base: '' })
+@end

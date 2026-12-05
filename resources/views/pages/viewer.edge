@@ -1,0 +1,502 @@
+@layouts.neuro({ title: "Visualizador · NeuroOpen", css: 'resources/css/pages/viewer.css', vendor: ["resources/js/icons.js","resources/js/editor.js"], scripts: ["store","session","ai","data","examlog","dictation","edf","pages/viewer","vis-trends","vis-montage","vis-figure","vis-assist","vis-comments","vis-ui"], bodyClass: "h-screen overflow-hidden bg-background font-sans text-foreground antialiased" })
+  @slot('head')
+  <script>
+    (() => {
+      const saved = localStorage.getItem("neuroopen-theme");
+      const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.classList.toggle("dark", dark);
+    })();
+  </script>
+  @end
+  <div class="flex h-full flex-col">
+
+    <!-- ============ CABEÇALHO ============ -->
+    <header class="flex h-16 shrink-0 items-center gap-3 border-b border-border bg-card px-4">
+      <a href="/worklist" class="btn btn-ghost btn-sm text-muted-foreground">
+        <i data-lucide="arrow-left" class="h-4 w-4"></i><span data-i18n="worklist"></span>
+      </a>
+      <div class="h-6 w-px bg-border"></div>
+      <div id="patient-head" class="flex min-w-0 items-center gap-3"></div>
+      <p id="report-status" class="hidden items-center gap-1.5 whitespace-nowrap text-[13px] text-muted-foreground xl:flex"></p>
+
+      <div class="ml-auto flex items-center gap-2">
+        <div class="flex rounded-md border border-input bg-muted p-0.5 text-xs font-semibold" role="group" aria-label="Idioma">
+          <button class="lang-btn rounded px-2.5 py-1" data-lang="pt">PT</button>
+          <button class="lang-btn rounded px-2.5 py-1" data-lang="en">EN</button>
+        </div>
+        <button id="theme-toggle" class="btn btn-ghost btn-icon text-muted-foreground" data-i18n-title="theme_toggle">
+          <i data-lucide="moon" class="h-[18px] w-[18px] dark:hidden"></i>
+          <i data-lucide="sun" class="hidden h-[18px] w-[18px] dark:block"></i>
+        </button>
+      </div>
+    </header>
+
+    <div class="flex min-h-0 flex-1">
+
+      <!-- ============ TRAÇADO ============ -->
+      <section class="flex min-w-0 flex-1 flex-col">
+
+        <!-- Barra de ferramentas -->
+        <div class="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-border bg-card px-3 py-2">
+          <label class="tool-label"><span class="sr-only 2xl:not-sr-only" data-i18n="montage"></span>
+            <span class="relative"><select id="t-montage" class="select"></select><i data-lucide="chevron-down" class="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2"></i></span>
+            <button id="t-medit" class="btn btn-ghost btn-icon h-8 w-8 text-muted-foreground" type="button" data-action="montage-editor" data-i18n-title="me_open"><i data-lucide="sliders-horizontal" class="h-4 w-4"></i></button>
+          </label>
+          <label class="tool-label"><span class="sr-only 2xl:not-sr-only" data-i18n="sens"></span>
+            <span class="relative"><select id="t-sens" class="select"></select><i data-lucide="chevron-down" class="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2"></i></span>
+          </label>
+          <label class="tool-label"><span class="sr-only 2xl:not-sr-only" data-i18n="page"></span>
+            <span class="relative"><select id="t-page" class="select"></select><i data-lucide="chevron-down" class="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2"></i></span>
+          </label>
+          <!-- Filtros: um botão com o resumo; passa-alta, passa-baixa e notch num menu -->
+          <div class="relative" id="filters">
+            <button id="t-filters" type="button" class="chip" aria-haspopup="true" aria-expanded="false"><i data-lucide="filter" class="h-4 w-4"></i><span id="t-filters-label"></span><i data-lucide="chevron-down" class="h-3.5 w-3.5 opacity-60"></i></button>
+            <div id="filters-menu" class="absolute left-0 top-full z-30 mt-2 hidden w-64 space-y-3 rounded-xl border border-border bg-card p-3.5 shadow-xl">
+              <label class="tool-label justify-between"><span data-i18n="hp"></span>
+                <span class="relative"><select id="t-hp" class="select w-28"></select><i data-lucide="chevron-down" class="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2"></i></span>
+              </label>
+              <label class="tool-label justify-between"><span data-i18n="lp"></span>
+                <span class="relative"><select id="t-lp" class="select w-28"></select><i data-lucide="chevron-down" class="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2"></i></span>
+              </label>
+              <button id="t-notch" class="chip w-full justify-center" data-on="true"><i data-lucide="check" class="h-4 w-4"></i><span data-i18n="notch"></span></button>
+            </div>
+          </div>
+          <div class="ml-auto flex items-center gap-1.5">
+            <!-- Abrir um EDF do computador (visualização avulsa, não altera o exame) -->
+            <label id="t-open" class="chip tool-ic cursor-pointer" data-i18n-title="edf_open_hint"><i data-lucide="folder-open" class="h-4 w-4"></i>
+              <input id="edf-file" type="file" accept=".edf,.EDF,.rec" multiple class="hidden" />
+            </label>
+            <span class="mx-1 h-6 w-px bg-border"></span>
+            <button id="t-trends" class="chip tool-ic" data-on="false" data-i18n-title="tr_btn"><i data-lucide="chart-area" class="h-4 w-4"></i></button>
+            <button id="t-select" class="chip tool-ic" data-on="false" data-i18n-title="sel_btn"><i data-lucide="scan" class="h-4 w-4"></i></button>
+            <button id="t-ruler" class="chip tool-ic" data-on="false" data-i18n-title="ruler"><i data-lucide="ruler" class="h-4 w-4"></i></button>
+            <button id="t-video" class="chip tool-ic" data-on="false" data-i18n-title="video"><i data-lucide="video" class="h-4 w-4"></i></button>
+            <button id="t-keys" class="chip tool-ic" type="button" data-i18n-title="keys_title"><i data-lucide="keyboard" class="h-4 w-4"></i></button>
+          </div>
+
+        </div>
+
+        <!-- Tendências do registro inteiro (CSA, aEEG, espículas, eventos) -->
+        <div id="trends" class="hidden shrink-0 border-b border-border bg-card"></div>
+
+        <!-- Canvas -->
+        <div id="plot" class="relative min-h-0 flex-1 bg-card">
+          <canvas id="eeg" class="absolute inset-0 h-full w-full cursor-crosshair"></canvas>
+
+          <!-- Carregamento do EDF / aviso de falha (file://) com seleção manual do arquivo -->
+          <div id="edf-overlay" class="absolute inset-0 z-30 hidden items-center justify-center overflow-y-auto bg-card p-6"></div>
+
+          <!-- Painéis flutuantes à direita (vídeo e detecção por IA), empilhados -->
+          <div id="float-stack" class="pointer-events-none absolute bottom-24 right-3 top-8 z-10 flex w-80 flex-col gap-2">
+          <!-- Vídeo sincronizado (Vídeo-EEG) -->
+          <div id="video-pane" class="pointer-events-auto hidden shrink-0 overflow-hidden rounded-lg border border-border bg-card shadow-xl">
+            <div class="flex items-center justify-between gap-2 border-b border-border px-3 py-1.5">
+              <p class="flex items-center gap-1.5 text-xs font-semibold"><i data-lucide="video" class="h-3.5 w-3.5 text-primary"></i><span data-i18n="video_title"></span></p>
+              <div class="flex items-center gap-1">
+                <label class="btn btn-ghost btn-sm h-7 cursor-pointer px-2 text-xs text-muted-foreground" data-i18n-title="load_video">
+                  <i data-lucide="upload" class="h-3.5 w-3.5"></i><input id="video-file" type="file" accept="video/*" class="hidden" />
+                </label>
+                <button class="btn btn-ghost btn-icon h-7 w-7 text-muted-foreground" data-action="video-close" data-i18n-title="close"><i data-lucide="x" class="h-3.5 w-3.5"></i></button>
+              </div>
+            </div>
+            <div class="relative aspect-video bg-black">
+              <canvas id="vid-fake" class="absolute inset-0 h-full w-full"></canvas>
+              <video id="vid" class="absolute inset-0 hidden h-full w-full object-contain" muted playsinline></video>
+            </div>
+            <div class="flex items-center gap-2 px-3 py-2">
+              <button id="v-play" class="btn btn-primary btn-icon h-8 w-8" data-action="video-play"><i data-lucide="play" class="h-4 w-4"></i></button>
+              <span id="v-time" class="font-mono text-xs tabular-nums text-muted-foreground"></span>
+              <span class="relative ml-auto">
+                <select id="v-rate" class="select h-7 w-[68px] pl-2 pr-6 text-xs"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select>
+                <i data-lucide="chevron-down" class="pointer-events-none absolute right-1.5 top-1/2 h-3 w-3 -translate-y-1/2 text-muted-foreground"></i>
+              </span>
+            </div>
+            <p id="v-src" class="border-t border-border px-3 py-1.5 text-[11px] text-muted-foreground"></p>
+          </div>
+
+          <!-- Detecção de espículas por IA (sugestões para revisão) -->
+          <div id="ai-pane" class="pointer-events-auto hidden min-h-0 flex-col overflow-hidden rounded-lg border border-border bg-card shadow-xl">
+            <div class="flex items-center justify-between gap-2 border-b border-border px-3 py-1.5">
+              <p class="flex min-w-0 items-center gap-1.5 text-xs font-semibold">
+                <i data-lucide="sparkles" class="h-3.5 w-3.5 shrink-0 text-fuchsia-600 dark:text-fuchsia-400"></i><span class="truncate" data-i18n="ai_title"></span>
+                <span class="badge border-fuchsia-200 bg-fuchsia-50 px-1.5 py-0 text-[10px] text-fuchsia-700 dark:border-fuchsia-500/30 dark:bg-fuchsia-500/10 dark:text-fuchsia-300" data-i18n="ai_badge"></span>
+              </p>
+              <div class="flex items-center gap-1">
+                <button class="btn btn-ghost btn-icon h-7 w-7 text-muted-foreground" data-action="ai-run" data-i18n-title="ai_rerun"><i data-lucide="refresh-cw" class="h-3.5 w-3.5"></i></button>
+                <button class="btn btn-ghost btn-icon h-7 w-7 text-muted-foreground" data-action="ai-close" data-i18n-title="close"><i data-lucide="x" class="h-3.5 w-3.5"></i></button>
+              </div>
+            </div>
+            <p class="flex gap-1.5 border-b border-border bg-amber-50 px-3 py-2 text-[11px] leading-snug text-amber-800 dark:bg-amber-500/10 dark:text-amber-200">
+              <i data-lucide="shield-alert" class="mt-px h-3.5 w-3.5 shrink-0"></i><span data-i18n="ai_disclaimer"></span>
+            </p>
+            <div id="ai-list" class="min-h-0 flex-1 space-y-1.5 overflow-y-auto p-2"></div>
+            <div class="border-t border-border px-3 py-1.5 text-[11px] leading-snug text-muted-foreground">
+              <p id="ai-foot" class="font-medium text-foreground"></p>
+              <p data-i18n="ai_method"></p>
+            </div>
+          </div>
+          </div>
+
+          <!-- Popover: nova marcação -->
+          <div id="ann-pop" class="absolute z-20 hidden w-72 rounded-lg border border-border bg-card p-3 shadow-xl">
+            <p id="ann-pop-title" class="mb-2 text-xs font-semibold"></p>
+            <div id="ann-quick" class="mb-2 flex flex-wrap gap-1"></div>
+            <input id="ann-input" class="input h-8 text-[13px]" data-i18n-placeholder="ann_ph" />
+            <div class="mt-2 flex justify-end gap-2">
+              <button class="btn btn-ghost btn-sm" data-action="ann-cancel" data-i18n="cancel"></button>
+              <button class="btn btn-primary btn-sm" data-action="ann-save" data-i18n="save"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Linha do tempo -->
+        <div class="shrink-0 border-t border-border bg-card px-3 py-2">
+          <div class="flex items-center gap-1">
+            <button class="btn btn-ghost btn-icon" data-nav="first" data-i18n-title="nav_first"><i data-lucide="chevrons-left" class="h-4 w-4"></i></button>
+            <button class="btn btn-ghost btn-icon" data-nav="prev" data-i18n-title="nav_prev"><i data-lucide="chevron-left" class="h-4 w-4"></i></button>
+            <span id="t-time" class="min-w-32 whitespace-nowrap px-1 text-center font-mono text-sm tabular-nums text-muted-foreground"></span>
+            <button class="btn btn-ghost btn-icon" data-nav="next" data-i18n-title="nav_next"><i data-lucide="chevron-right" class="h-4 w-4"></i></button>
+            <button class="btn btn-ghost btn-icon" data-nav="last" data-i18n-title="nav_last"><i data-lucide="chevrons-right" class="h-4 w-4"></i></button>
+            <div id="timeline" class="relative ml-2 h-8 flex-1 cursor-pointer overflow-hidden rounded-md bg-muted"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ ASSISTENTE IA (montado por vis-assist.js) ============ -->
+      <aside id="asst" class="hidden shrink-0 flex-col border-l border-border bg-background" aria-label="Assistente IA"></aside>
+
+      <!-- ============ PAINEL LATERAL (compacto) ============ -->
+      <aside class="flex w-72 shrink-0 flex-col border-l border-border bg-card">
+        <div class="min-h-0 flex-1 space-y-6 overflow-y-auto p-4">
+
+          <!-- Revisão do residente e segunda opinião -->
+          <div id="collab" class="hidden space-y-3"></div>
+
+          <!-- Uso diário (Comentários e Assistente IA entram aqui pelos seus scripts) -->
+          <div class="space-y-2" id="side-main">
+            <button class="side-btn side-primary" data-tone="blue" data-modal-open="write" data-role="doctor"><i data-lucide="pen-line"></i><span data-i18n="open_write"></span></button>
+            <button class="side-btn" data-tone="blue" data-modal-open="preview"><i data-lucide="file-text"></i><span data-i18n="open_preview"></span></button>
+            <button class="side-btn" data-tone="amber" data-modal-open="marks"><i data-lucide="bookmark"></i><span data-i18n="open_marks"></span>
+              <span id="marks-count" class="ml-auto hidden rounded-full bg-primary-soft px-1.5 text-[11px] font-semibold text-primary tabular-nums"></span>
+            </button>
+            <button class="side-btn" data-tone="fuchsia" data-action="ai-open" data-role="doctor"><i data-lucide="sparkles"></i><span data-i18n="ai_detect"></span>
+              <span id="ai-count" class="ml-auto hidden rounded-full bg-fuchsia-100 px-1.5 text-[11px] font-semibold text-fuchsia-700 tabular-nums dark:bg-fuchsia-500/15 dark:text-fuchsia-300"></span>
+            </button>
+            <button id="imp-warn" class="hidden w-full cursor-pointer items-start gap-1.5 px-1 text-left text-xs leading-snug hover:underline" data-modal-open="impedance"></button>
+          </div>
+
+          <!-- Ferramentas: recolhível (lembra a escolha) -->
+          <div>
+            <button id="tools-toggle" type="button" class="flex w-full items-center gap-2 rounded-md py-1 text-left" aria-expanded="false" aria-controls="tools-list">
+              <span class="side-title" data-i18n="side_tools"></span>
+              <i data-lucide="chevron-down" class="ml-auto h-4 w-4 text-muted-foreground transition-transform"></i>
+            </button>
+            <div id="tools-list" class="mt-2 hidden space-y-2">
+              <button class="side-btn" data-tone="sky" data-modal-open="spectrum"><i data-lucide="audio-waveform"></i><span data-i18n="open_spectrum"></span></button>
+              <button class="side-btn" data-tone="teal" data-modal-open="compare"><i data-lucide="columns-2"></i><span data-i18n="open_compare"></span></button>
+              <button class="side-btn hidden" data-tone="indigo" id="hyp-btn" data-modal-open="hypno"><i data-lucide="moon-star"></i><span data-i18n="hy_title"></span></button>
+              <button class="side-btn" data-tone="emerald" data-modal-open="impedance"><i data-lucide="gauge"></i><span data-i18n="open_impedance"></span>
+                <span id="imp-dot" class="ml-auto hidden h-2 w-2 rounded-full"></span>
+              </button>
+              <button class="side-btn" data-tone="slate" data-action="montage-editor"><i data-lucide="sliders-horizontal"></i><span data-i18n="me_open"></span></button>
+              <button class="side-btn" data-tone="rose" data-modal-open="clip" data-role="doctor"><i data-lucide="scissors"></i><span data-i18n="cl_open"></span>
+                <span id="clip-count" class="ml-auto hidden rounded-full bg-amber-100 px-1.5 text-[11px] font-semibold text-amber-700 tabular-nums dark:bg-amber-500/15 dark:text-amber-300"></span>
+              </button>
+              <button class="side-btn" data-tone="teal" data-modal-open="history"><i data-lucide="clipboard-list"></i><span data-i18n="open_history"></span></button>
+              <button class="side-btn" data-tone="slate" id="log-btn"><i data-lucide="scroll-text"></i><span data-i18n="open_log"></span></button>
+              <button class="side-btn" data-tone="indigo" data-action="op-ask" data-role="doctor"><i data-lucide="message-circle-question"></i><span data-i18n="op_ask"></span></button>
+            </div>
+          </div>
+
+          <div>
+            <p class="side-title" data-i18n="side_exam"></p>
+            <dl id="exam-info" class="mt-3 space-y-2.5 text-sm"></dl>
+          </div>
+        </div>
+
+        <div class="shrink-0 space-y-2.5 border-t border-border p-4">
+          <p class="autosave flex items-center gap-1.5 text-xs text-muted-foreground"></p>
+          <div id="sign-area" class="space-y-2" data-role="doctor"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ============ MODAIS ============ -->
+
+  <!-- Escrever laudo (editor) -->
+  <div class="modal fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/50 p-3 backdrop-blur-sm sm:p-6" data-modal="write">
+    <div class="card flex h-full w-full max-w-[1280px] flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center gap-3 border-b border-border px-5 py-3">
+        <i data-lucide="pen-line" class="h-4 w-4 shrink-0 text-primary"></i>
+        <div class="min-w-0 flex-1 leading-tight">
+          <h2 class="text-base font-semibold" data-i18n="open_write"></h2>
+          <p id="write-sub" class="truncate text-xs text-muted-foreground"></p>
+        </div>
+        <button class="btn btn-ghost btn-icon text-muted-foreground" data-action="write-min" data-i18n-title="minimize"><i data-lucide="minus" class="h-4 w-4"></i></button>
+        <button class="btn btn-ghost btn-icon text-muted-foreground" data-modal-close data-i18n-title="close"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 border-b border-border bg-card px-4 py-2">
+        <div id="q-toolbar" class="flex flex-1 flex-wrap items-center">
+          <span class="ql-formats">
+            <select class="ql-header"><option value="2"></option><option value="3"></option><option selected></option></select>
+          </span>
+          <span class="ql-formats"><button class="ql-bold"></button><button class="ql-italic"></button><button class="ql-underline"></button></span>
+          <span class="ql-formats"><button class="ql-list" value="ordered"></button><button class="ql-list" value="bullet"></button></span>
+          <span class="ql-formats"><select class="ql-align"></select></span>
+          <span class="ql-formats"><button class="ql-clean"></button></span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="relative block">
+            <select id="tpl" class="select h-8 w-60 text-[13px]" data-i18n-title="tpl_hint"></select>
+            <i data-lucide="chevron-down" class="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"></i>
+          </span>
+          <span class="relative block">
+            <select id="phrase" class="select h-8 w-52 text-[13px]" data-i18n-title="phrase_hint"></select>
+            <i data-lucide="chevron-down" class="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"></i>
+          </span>
+          <div class="flex items-center">
+            <button id="dict-btn" class="btn btn-outline btn-sm rounded-r-none" type="button"></button>
+            <button id="dict-vocab" class="btn btn-outline btn-sm btn-icon -ml-px h-8 w-8 rounded-l-none" type="button"><i data-lucide="book-a" class="h-3.5 w-3.5"></i></button>
+          </div>
+          <button class="btn btn-outline btn-sm" data-action="insert-marks"><i data-lucide="bookmark-plus" class="h-3.5 w-3.5"></i><span data-i18n="insert_marks"></span></button>
+        </div>
+      </div>
+
+      <div class="min-h-0 flex-1 overflow-y-auto bg-muted/60 px-4 py-6">
+        <div class="mx-auto flex min-h-full max-w-[860px] flex-col rounded-md bg-card shadow-sm ring-1 ring-border">
+          <div id="q-editor" class="flex-1"></div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-3 border-t border-border px-5 py-3">
+        <div class="flex min-w-0 items-center gap-3">
+          <span class="autosave flex items-center gap-1.5 text-xs text-muted-foreground"></span>
+          <p class="field-error !mt-0" data-error="body"></p>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn btn-outline" data-modal-open="preview"><i data-lucide="file-text" class="h-4 w-4"></i><span data-i18n="open_preview"></span></button>
+          <button class="btn btn-primary" data-modal-close><span data-i18n="done"></span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Laudo minimizado -->
+  <div id="write-mini" class="fixed bottom-4 right-4 z-40 hidden w-80 items-center gap-3 rounded-lg border border-border bg-card px-3 py-2.5 shadow-xl">
+    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary-soft text-primary"><i data-lucide="pen-line" class="h-4 w-4"></i></span>
+    <button class="min-w-0 flex-1 text-left leading-tight" data-modal-open="write">
+      <span class="block truncate text-sm font-medium" data-i18n="open_write"></span>
+      <span class="autosave flex items-center gap-1 truncate text-xs text-muted-foreground"></span>
+    </button>
+    <button class="btn btn-ghost btn-icon h-8 w-8 text-muted-foreground" data-modal-open="write" data-i18n-title="maximize"><i data-lucide="maximize-2" class="h-4 w-4"></i></button>
+    <button class="btn btn-ghost btn-icon h-8 w-8 text-muted-foreground" data-action="write-close-mini" data-i18n-title="close"><i data-lucide="x" class="h-4 w-4"></i></button>
+  </div>
+
+  <!-- Prévia -->
+  <div class="modal fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm" data-modal="preview">
+    <div class="card flex max-h-[92vh] w-full max-w-3xl flex-col shadow-2xl">
+      <div class="flex items-center justify-between border-b border-border px-5 py-4">
+        <h2 class="flex items-center gap-2 text-base font-semibold"><i data-lucide="file-text" class="h-4 w-4 text-primary"></i><span data-i18n="open_preview"></span></h2>
+        <button class="btn btn-ghost btn-icon text-muted-foreground" data-modal-close data-i18n-title="close"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <div class="min-h-0 flex-1 overflow-y-auto bg-muted/70 p-6"><div id="preview-paper"></div></div>
+      <div class="flex justify-end gap-2 border-t border-border px-5 py-3">
+        <button class="btn btn-outline" data-modal-open="write" data-role="doctor"><i data-lucide="pen-line" class="h-4 w-4"></i><span data-i18n="edit"></span></button>
+        <button id="preview-return" class="btn btn-outline hidden" data-action="rv-return"><i data-lucide="undo-2" class="h-4 w-4"></i><span data-i18n="rv_return"></span></button>
+        <button id="preview-sign" class="btn btn-primary" data-action="open-sign" data-role="doctor"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Revisão / segunda opinião (detalhes) -->
+  <div class="modal fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm" data-modal="collab-view">
+    <div class="card flex max-h-[88vh] w-full max-w-xl flex-col shadow-2xl" role="dialog" aria-modal="true">
+      <div class="flex items-center gap-3 border-b border-border px-5 py-4">
+        <span id="cv-icon" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg"></span>
+        <h2 id="cv-title" class="min-w-0 flex-1 text-base font-semibold"></h2>
+        <span id="cv-badge"></span>
+        <button class="btn btn-ghost btn-icon text-muted-foreground" data-modal-close data-i18n-title="close"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <div id="cv-body" class="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4"></div>
+      <div id="cv-foot" class="flex flex-wrap justify-end gap-2 border-t border-border px-5 py-3"></div>
+    </div>
+  </div>
+
+  <!-- Marcações -->
+  <div class="modal fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm" data-modal="marks">
+    <div class="card flex max-h-[85vh] w-full max-w-lg flex-col shadow-2xl">
+      <div class="flex items-center justify-between border-b border-border px-5 py-4">
+        <h2 class="flex items-center gap-2 text-base font-semibold"><i data-lucide="bookmark" class="h-4 w-4 text-primary"></i><span data-i18n="events_title"></span></h2>
+        <button class="btn btn-ghost btn-icon text-muted-foreground" data-modal-close data-i18n-title="close"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <div id="marks-filter" class="flex flex-wrap gap-1.5 border-b border-border px-5 py-2.5"></div>
+      <div class="min-h-0 flex-1 overflow-y-auto p-3"><div id="marks-list" class="space-y-1"></div></div>
+      <div class="flex items-center justify-between gap-3 border-t border-border px-5 py-3">
+        <p class="text-xs leading-snug text-muted-foreground"><span data-i18n="events_hint"></span> <span data-i18n="marks_hint"></span></p>
+        <button class="btn btn-outline" data-modal-close data-i18n="close"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Anamnese -->
+  <div class="modal fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm" data-modal="history">
+    <div class="card flex max-h-[85vh] w-full max-w-lg flex-col shadow-2xl">
+      <div class="flex items-center justify-between border-b border-border px-5 py-4">
+        <h2 class="flex items-center gap-2 text-base font-semibold"><i data-lucide="clipboard-list" class="h-4 w-4 text-primary"></i><span data-i18n="open_history"></span></h2>
+        <button class="btn btn-ghost btn-icon text-muted-foreground" data-modal-close data-i18n-title="close"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <div class="min-h-0 flex-1 overflow-y-auto p-5"><dl id="history-list" class="space-y-4 text-sm"></dl></div>
+      <div class="flex justify-end border-t border-border px-5 py-3">
+        <button class="btn btn-outline" data-modal-close data-i18n="close"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Espectro (FFT) e mapa topográfico -->
+  <div class="modal fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/50 p-3 backdrop-blur-sm sm:p-6" data-modal="spectrum">
+    <div class="card flex max-h-full w-full max-w-6xl flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center gap-3 border-b border-border px-5 py-3">
+        <i data-lucide="audio-waveform" class="h-4 w-4 shrink-0 text-primary"></i>
+        <div class="min-w-0 flex-1 leading-tight">
+          <h2 class="text-base font-semibold" data-i18n="sp_title"></h2>
+          <p id="sp-sub" class="truncate text-xs text-muted-foreground"></p>
+        </div>
+        <button class="btn btn-ghost btn-icon text-muted-foreground" data-action="an-prev" data-i18n-title="nav_prev"><i data-lucide="chevron-left" class="h-4 w-4"></i></button>
+        <span id="sp-time" class="min-w-24 whitespace-nowrap px-1 text-center font-mono text-xs tabular-nums text-muted-foreground"></span>
+        <button class="btn btn-ghost btn-icon text-muted-foreground" data-action="an-next" data-i18n-title="nav_next"><i data-lucide="chevron-right" class="h-4 w-4"></i></button>
+        <div class="h-6 w-px bg-border"></div>
+        <button class="btn btn-ghost btn-icon text-muted-foreground" data-modal-close data-i18n-title="close"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <div class="grid min-h-0 flex-1 overflow-y-auto lg:grid-cols-[minmax(0,1fr)_360px]">
+        <section class="min-w-0 border-border p-5 lg:border-r">
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="tool-label"><span data-i18n="sp_channel"></span>
+              <span class="relative"><select id="sp-ch" class="select w-52"></select><i data-lucide="chevron-down" class="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2"></i></span>
+            </label>
+            <div id="sp-scale" class="seg p-0.5"></div>
+            <p id="sp-peak" class="ml-auto"></p>
+          </div>
+          <div class="relative mt-3 h-72"><canvas id="sp-canvas" class="absolute inset-0 h-full w-full"></canvas></div>
+          <div class="mt-5 flex items-baseline justify-between gap-3">
+            <p class="side-title" data-i18n="sp_bands"></p>
+            <p class="text-[11px] text-muted-foreground" data-i18n="sp_rel_note"></p>
+          </div>
+          <div id="sp-bands" class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4"></div>
+        </section>
+        <section class="min-w-0 p-5">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-sm font-semibold" data-i18n="sp_map"></p>
+            <div id="sp-band-seg" class="seg p-0.5"></div>
+          </div>
+          <div class="relative mx-auto mt-3 aspect-square w-full max-w-[300px]"><canvas id="topo" class="absolute inset-0 h-full w-full cursor-pointer"></canvas></div>
+          <div id="topo-legend" class="mx-auto mt-2 max-w-[260px]"></div>
+          <p id="topo-note" class="mt-3 text-[11px] leading-snug text-muted-foreground"></p>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Comparar com exame anterior -->
+  <div class="modal fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/50 p-3 backdrop-blur-sm sm:p-6" data-modal="compare">
+    <div class="card flex h-full w-full max-w-[1440px] flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center gap-3 border-b border-border px-5 py-3">
+        <i data-lucide="columns-2" class="h-4 w-4 shrink-0 text-primary"></i>
+        <div class="min-w-0 flex-1 leading-tight">
+          <h2 class="text-base font-semibold" data-i18n="cmp_title"></h2>
+          <p id="cmp-sub" class="truncate text-xs text-muted-foreground"></p>
+        </div>
+        <button class="btn btn-ghost btn-icon text-muted-foreground" data-modal-close data-i18n-title="close"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <div id="cmp-toolbar" class="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-border px-4 py-2">
+        <label class="tool-label"><span data-i18n="cmp_exam"></span>
+          <span class="relative"><select id="cmp-exam" class="select"></select><i data-lucide="chevron-down" class="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2"></i></span>
+        </label>
+        <label class="tool-label"><span data-i18n="montage"></span>
+          <span class="relative"><select id="cmp-montage" class="select"></select><i data-lucide="chevron-down" class="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2"></i></span>
+        </label>
+        <label class="tool-label"><span data-i18n="sens"></span>
+          <span class="relative"><select id="cmp-sens" class="select"></select><i data-lucide="chevron-down" class="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2"></i></span>
+        </label>
+        <div class="ml-auto flex items-center gap-1">
+          <button class="btn btn-ghost btn-icon" data-action="an-prev" data-i18n-title="nav_prev"><i data-lucide="chevron-left" class="h-4 w-4"></i></button>
+          <span id="cmp-time" class="min-w-28 whitespace-nowrap px-1 text-center font-mono text-xs tabular-nums text-muted-foreground"></span>
+          <button class="btn btn-ghost btn-icon" data-action="an-next" data-i18n-title="nav_next"><i data-lucide="chevron-right" class="h-4 w-4"></i></button>
+        </div>
+      </div>
+      <div id="cmp-body" class="min-h-0 flex-1"></div>
+      <p id="cmp-note" class="shrink-0 border-t border-border px-5 py-2 text-[11px] text-muted-foreground"></p>
+    </div>
+  </div>
+
+  <!-- Impedância dos eletrodos -->
+  <div class="modal fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm" data-modal="impedance">
+    <div class="card flex max-h-[90vh] w-full max-w-3xl flex-col shadow-2xl">
+      <div class="flex items-center gap-3 border-b border-border px-5 py-4">
+        <i data-lucide="gauge" class="h-4 w-4 shrink-0 text-primary"></i>
+        <div class="min-w-0 flex-1 leading-tight">
+          <h2 class="text-base font-semibold" data-i18n="imp_title"></h2>
+          <p id="imp-sub" class="truncate text-xs text-muted-foreground"></p>
+        </div>
+        <button class="btn btn-ghost btn-icon text-muted-foreground" data-modal-close data-i18n-title="close"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <div class="grid min-h-0 flex-1 gap-6 overflow-y-auto p-5 md:grid-cols-[250px_minmax(0,1fr)]">
+        <div>
+          <div id="imp-head" class="mx-auto max-w-[250px]"></div>
+          <div id="imp-legend" class="mt-3 space-y-1.5 text-xs"></div>
+        </div>
+        <div id="imp-table" class="grid content-start gap-x-5 sm:grid-cols-2"></div>
+      </div>
+      <div class="flex items-center justify-between gap-3 border-t border-border px-5 py-3">
+        <p class="text-xs leading-snug text-muted-foreground" data-i18n="imp_ref"></p>
+        <button class="btn btn-outline" data-modal-close data-i18n="close"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MODAL DE ASSINATURA ============ -->
+  <div id="sign-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
+    <div class="card w-full max-w-md p-6 shadow-2xl">
+      <div class="flex items-start gap-3">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary"><i data-lucide="signature" class="h-5 w-5"></i></div>
+        <div>
+          <h2 class="text-base font-semibold" data-i18n="sign_title"></h2>
+          <p class="mt-1 text-sm text-muted-foreground" data-i18n="sign_desc"></p>
+        </div>
+      </div>
+      <div class="mt-5">
+        <p class="label" data-i18n="s_name"></p>
+        <div id="s-doctor" class="flex items-center gap-4 rounded-lg border border-input p-3"></div>
+        <p class="field-error" data-error="profile"></p>
+      </div>
+      <p id="s-review" class="mt-4 hidden items-start gap-2 rounded-lg bg-violet-50 p-3 text-xs text-violet-800 dark:bg-violet-500/10 dark:text-violet-200"></p>
+      <label class="mt-4 flex cursor-pointer items-start gap-2.5 rounded-lg border border-input p-3 text-sm hover:bg-accent">
+        <input id="s-confirm" type="checkbox" class="mt-0.5 h-4 w-4 accent-[var(--primary)]" />
+        <span data-i18n="s_confirm"></span>
+      </label>
+      <p class="field-error" data-error="confirm"></p>
+      <div class="mt-6 flex justify-end gap-2">
+        <button class="btn btn-outline" data-action="close-sign" data-i18n="cancel"></button>
+        <button class="btn btn-primary" data-action="sign"><i data-lucide="lock" class="h-4 w-4"></i><span data-i18n="sign_btn"></span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Revisão / segunda opinião -->
+  <div id="collab-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
+    <div class="card w-full max-w-lg p-6 shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="cm-title">
+      <div class="flex items-start gap-3">
+        <div id="cm-icon" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-300"></div>
+        <div class="min-w-0"><h2 id="cm-title" class="text-base font-semibold"></h2><p id="cm-desc" class="mt-1 text-sm text-muted-foreground"></p></div>
+      </div>
+      <div id="cm-body" class="mt-5 space-y-4"></div>
+      <div class="mt-6 flex justify-end gap-2">
+        <button class="btn btn-outline" data-action="cm-close" data-i18n="cancel"></button>
+        <button id="cm-ok" class="btn btn-primary" data-action="cm-ok"></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toasts" class="fixed bottom-4 left-4 z-50 flex flex-col gap-2"></div>
+@end

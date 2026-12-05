@@ -1,0 +1,481 @@
+@layouts.neuro({ title: "Novo exame · NeuroOpen", css: 'resources/css/pages/new_exam.css', vendor: ["resources/js/icons.js"], scripts: ["store","session","data","pages/new_exam","notifications"], bodyClass: "bg-background text-foreground font-sans antialiased" })
+  @slot('head')
+  <script>
+    (() => {
+      const saved = localStorage.getItem("neuroopen-theme");
+      const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.classList.toggle("dark", dark);
+    })();
+  </script>
+  @end
+  <div class="flex min-h-screen">
+
+    <!-- ============ SIDEBAR ============ -->
+    <aside class="sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto border-r border-border bg-card lg:flex">
+      <div class="flex h-16 items-center gap-2.5 px-5 border-b border-border">
+        <svg viewBox="0 0 64 64" class="h-9 w-9 shrink-0" role="img" aria-label="NeuroOpen"><defs><linearGradient id="no-logo-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d64d8"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="18" fill="url(#no-logo-g)"/><path d="M19 45V19l8 13 4-7 14 20V19" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="leading-tight">
+          <p class="text-[15px] font-semibold tracking-tight">NeuroOpen</p>
+          <p class="text-[11px] text-muted-foreground">EEG · open source</p>
+        </div>
+      </div>
+
+      <nav class="flex-1 space-y-6 p-3">
+        <div class="space-y-1">
+          <p class="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground" data-i18n="nav_section_main"></p>
+          <a href="/dashboard" class="nav-item"><i data-lucide="layout-dashboard" class="h-4 w-4"></i><span data-i18n="nav_dashboard"></span></a>
+          <a href="/worklist" class="nav-item">
+            <i data-lucide="list-checks" class="h-4 w-4"></i><span data-i18n="nav_worklist"></span>
+          </a>
+          <a href="/exams/new" class="nav-item" data-active="true">
+            <i data-lucide="file-plus" class="h-4 w-4"></i><span data-i18n="nav_new"></span>
+          </a>
+          <a href="/patients" class="nav-item"><i data-lucide="users" class="h-4 w-4"></i><span data-i18n="nav_patients"></span></a>
+          <a href="/assistant" class="nav-item"><i data-lucide="sparkles" class="h-4 w-4"></i><span data-i18n="nav_assistant"></span><span class="ml-auto rounded-full bg-gradient-to-r from-[#1d64d8] to-[#7c3aed] px-1.5 text-[10px] font-semibold leading-4 text-white">IA</span></a>
+        </div>
+        <div class="space-y-1">
+          <p class="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground" data-i18n="nav_section_system"></p>
+          <a href="/templates" class="nav-item" data-role="doctor"><i data-lucide="file-text" class="h-4 w-4"></i><span data-i18n="nav_templates"></span></a>
+          <a href="/templates?tab=ph" class="nav-item" data-role="doctor"><i data-lucide="text-quote" class="h-4 w-4"></i><span data-i18n="nav_phrases"></span></a>
+          <a href="/settings" class="nav-item"><i data-lucide="settings" class="h-4 w-4"></i><span data-i18n="nav_settings"></span></a>
+        </div>
+      </nav>
+
+      <div class="border-t border-border p-3">
+        <div class="mb-1 flex items-center justify-between gap-2 px-2 pb-2">
+          <div class="flex rounded-md border border-input bg-muted p-0.5 text-xs font-semibold" role="group" aria-label="Idioma">
+            <button class="lang-btn rounded px-2.5 py-1" data-lang="pt">PT</button>
+            <button class="lang-btn rounded px-2.5 py-1" data-lang="en">EN</button>
+          </div>
+          <div class="flex items-center gap-0.5">
+            <button id="notif-btn" class="btn btn-ghost btn-icon relative text-muted-foreground">
+              <i data-lucide="bell" class="h-[18px] w-[18px]"></i>
+              <span data-notif-count class="absolute -right-0.5 -top-0.5 hidden min-w-4 rounded-full bg-destructive px-1 text-center text-[10px] font-semibold leading-4 text-white ring-2 ring-card tabular-nums"></span>
+            </button>
+            <button id="theme-toggle" class="btn btn-ghost btn-icon text-muted-foreground" data-i18n-title="theme_toggle">
+              <i data-lucide="moon" class="h-[18px] w-[18px] dark:hidden"></i>
+              <i data-lucide="sun" class="hidden h-[18px] w-[18px] dark:block"></i>
+            </button>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 rounded-md p-2 hover:bg-accent">
+          <div class="flex h-9 w-9 items-center justify-center rounded-full bg-primary-soft text-sm font-semibold text-primary" data-user-initials>HP</div>
+          <div class="min-w-0 flex-1 leading-tight">
+            <p class="truncate text-sm font-medium" data-user-name>Dra. Helena Prado</p>
+            <p class="truncate text-xs text-muted-foreground" data-user-role></p>
+          </div>
+          <button class="btn btn-ghost btn-icon text-muted-foreground" aria-label="Sair" title="Sair" data-logout><i data-lucide="log-out" class="h-4 w-4"></i></button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ============ CONTEÚDO ============ -->
+    <div class="flex min-w-0 flex-1 flex-col">
+
+      <main class="flex flex-1 flex-col p-4 lg:p-8">
+       <div class="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6">
+
+        <!-- Título -->
+        <div id="page-head">
+          <a href="/worklist" class="mb-3 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+            <i data-lucide="arrow-left" class="h-4 w-4"></i><span data-i18n="back_to_worklist"></span>
+          </a>
+          <h1 class="text-2xl font-semibold tracking-tight" data-i18n="title"></h1>
+          <p class="mt-1 text-sm text-muted-foreground" data-i18n="subtitle"></p>
+        </div>
+
+        <!-- ================= ASSISTENTE ================= -->
+        <div id="wizard" class="space-y-6">
+
+          <!-- Stepper -->
+          <ol id="stepper" class="card grid grid-cols-2 gap-4 p-4 md:grid-cols-4"></ol>
+
+          <div>
+
+            <!-- Formulário -->
+            <section class="card">
+
+              <!-- ========== ETAPA 1 · PACIENTE ========== -->
+              <div class="step-panel space-y-6 p-6" data-panel="1">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                  <div>
+                    <h2 class="section-title" data-i18n="s1_title"></h2>
+                    <p class="section-desc" data-i18n="s1_desc"></p>
+                  </div>
+                  <div class="seg shrink-0" role="tablist">
+                    <button class="seg-btn" data-mode="search"><i data-lucide="search" class="h-4 w-4"></i><span data-i18n="mode_search"></span></button>
+                    <button class="seg-btn" data-mode="new"><i data-lucide="user-plus" class="h-4 w-4"></i><span data-i18n="mode_new"></span></button>
+                  </div>
+                </div>
+
+                <!-- Buscar paciente existente -->
+                <div id="mode-search" class="space-y-3">
+                  <div id="search-box">
+                    <label class="label" for="patient-search" data-i18n="search_label"></label>
+                    <div class="relative">
+                      <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"></i>
+                      <input id="patient-search" class="input pl-9" autocomplete="off" data-i18n-placeholder="search_ph" />
+                    </div>
+                    <div id="search-results" class="mt-2 hidden max-h-72 overflow-y-auto rounded-lg border border-border"></div>
+                    <div id="new-cta" class="mt-5"><div class="flex justify-center">
+                      <button class="btn btn-outline" data-mode="new"><i data-lucide="user-plus" class="h-4 w-4"></i><span data-i18n="mode_new"></span></button>
+                    </div></div>
+                  </div>
+                  <div id="selected-patient"></div>
+                  <p class="field-error" data-error="selectedPatient"></p>
+                </div>
+
+                <!-- Novo paciente -->
+                <div id="mode-new" class="hidden">
+                  <div class="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-6">
+                    <div class="sm:col-span-6">
+                      <label class="label" for="p-name"><span data-i18n="f_name"></span> <span class="text-destructive">*</span></label>
+                      <input id="p-name" class="input" data-bind="patient.name" data-i18n-placeholder="f_name_ph" />
+                      <p class="field-error" data-error="patient.name"></p>
+                    </div>
+                    <div class="sm:col-span-3">
+                      <label class="label" for="p-birth"><span data-i18n="f_birth"></span> <span class="text-destructive">*</span></label>
+                      <input id="p-birth" type="date" class="input" data-bind="patient.birth" />
+                      <p class="hint" id="age-hint"></p>
+                      <p class="field-error" data-error="patient.birth"></p>
+                    </div>
+                    <div class="sm:col-span-3">
+                      <span class="label"><span data-i18n="f_sex"></span> <span class="text-destructive">*</span></span>
+                      <div id="sex-seg" class="seg w-full" data-bind-group="patient.sex">
+                        <button type="button" class="seg-btn flex-1 justify-center" data-value="F" data-i18n="sex_F"></button>
+                        <button type="button" class="seg-btn flex-1 justify-center" data-value="M" data-i18n="sex_M"></button>
+                        <button type="button" class="seg-btn flex-1 justify-center" data-value="O" data-i18n="sex_O"></button>
+                      </div>
+                      <p class="field-error" data-error="patient.sex"></p>
+                    </div>
+                    <div class="sm:col-span-3">
+                      <label class="label" for="p-doc"><span data-i18n="f_doc"></span> <span class="text-xs font-normal text-muted-foreground" data-i18n="optional"></span></label>
+                      <input id="p-doc" class="input" inputmode="numeric" data-bind="patient.doc" placeholder="000.000.000-00" />
+                    </div>
+                    <div class="sm:col-span-3">
+                      <label class="label" for="p-phone"><span data-i18n="f_phone"></span> <span class="text-xs font-normal text-muted-foreground" data-i18n="optional"></span></label>
+                      <input id="p-phone" class="input" inputmode="tel" data-bind="patient.phone" placeholder="(11) 90000-0000" />
+                    </div>
+                    <div id="guardian-wrap" class="hidden sm:col-span-6">
+                      <label class="label" for="p-guardian"><span data-i18n="f_guardian"></span> <span class="text-destructive">*</span></label>
+                      <input id="p-guardian" class="input" data-bind="patient.guardian" data-i18n-placeholder="f_guardian_ph" />
+                      <p class="hint" data-i18n="guardian_hint"></p>
+                      <p class="field-error" data-error="patient.guardian"></p>
+                    </div>
+                  </div>
+
+                  <!-- Consentimento LGPD -->
+                  <div class="mt-6 space-y-4 border-t border-border pt-6">
+                    <div>
+                      <h3 class="flex items-center gap-2 text-sm font-semibold"><i data-lucide="shield-check" class="h-4 w-4 text-primary"></i><span data-i18n="consent_title"></span></h3>
+                      <p class="section-desc" data-i18n="consent_desc"></p>
+                    </div>
+                    <div class="rounded-lg border border-border bg-muted/40 p-4">
+                      <ul class="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+                        <li data-i18n="consent_sum_1"></li><li data-i18n="consent_sum_2"></li><li data-i18n="consent_sum_3"></li><li data-i18n="consent_sum_4"></li>
+                      </ul>
+                      <button type="button" class="btn btn-ghost btn-sm mt-2 -ml-2 text-primary" data-action="open-terms"><i data-lucide="file-text" class="h-3.5 w-3.5"></i><span data-i18n="consent_read"></span></button>
+                    </div>
+                    <div id="consent-minor" class="hidden">
+                      <div class="flex gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
+                        <i data-lucide="baby" class="mt-px h-3.5 w-3.5 shrink-0"></i><span data-i18n="consent_minor"></span>
+                      </div>
+                    </div>
+                    <div>
+                      <label id="consent-accept-box" class="flex cursor-pointer items-start gap-2.5 rounded-md border border-input bg-card px-3 py-2.5 text-sm transition-colors hover:bg-accent">
+                        <input id="c-accept" type="checkbox" class="mt-0.5 h-4 w-4 shrink-0 accent-[var(--primary)]" />
+                        <span><span data-i18n="consent_accept"></span> <span class="text-destructive">*</span></span>
+                      </label>
+                      <p class="field-error" data-error="consent.accepted"></p>
+                    </div>
+                    <label class="flex cursor-pointer items-start gap-2.5 rounded-md border border-input bg-card px-3 py-2.5 text-sm transition-colors hover:bg-accent">
+                      <input id="c-research" type="checkbox" class="mt-0.5 h-4 w-4 shrink-0 accent-[var(--primary)]" /><span data-i18n="consent_research"></span>
+                    </label>
+                    <div>
+                      <span class="label"><span data-i18n="consent_channel"></span> <span class="text-destructive">*</span></span>
+                      <div id="channel-seg" class="seg grid w-full grid-cols-1 sm:grid-cols-2">
+                        <button type="button" class="seg-btn justify-center" data-channel="digital"><i data-lucide="pen-line" class="h-4 w-4"></i><span data-i18n="channel_digital"></span></button>
+                        <button type="button" class="seg-btn justify-center" data-channel="printed"><i data-lucide="printer" class="h-4 w-4"></i><span data-i18n="channel_printed"></span></button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="mt-5 flex items-center gap-2 rounded-lg bg-muted/60 px-3 py-2.5 text-xs text-muted-foreground">
+                    <i data-lucide="hash" class="h-3.5 w-3.5"></i><span data-i18n="mrn_auto"></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ========== ETAPA 2 · EXAME ========== -->
+              <div class="step-panel hidden space-y-6 p-6" data-panel="2">
+                <div>
+                  <h2 class="section-title" data-i18n="s2_title"></h2>
+                  <p class="section-desc" data-i18n="s2_desc"></p>
+                </div>
+
+                <!-- Upload (faixa compacta) -->
+                <div>
+                  <span class="label"><span data-i18n="f_file"></span> <span class="text-destructive">*</span></span>
+                  <label id="dropzone" for="file-input"
+                    class="flex cursor-pointer items-center gap-3 rounded-lg border border-dashed border-input bg-muted/40 px-4 py-3 transition-colors hover:border-primary hover:bg-primary-soft/40">
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary-soft text-primary">
+                      <i data-lucide="upload" class="h-4 w-4"></i>
+                    </span>
+                    <span class="min-w-0 flex-1">
+                      <span class="block text-sm"><span class="font-medium text-primary" data-i18n="drop_click"></span> <span data-i18n="drop_or"></span></span>
+                      <span class="block text-xs text-muted-foreground" data-i18n="drop_formats"></span>
+                    </span>
+                    <button id="sample-btn" type="button" class="btn btn-ghost btn-sm shrink-0 text-primary">
+                      <i data-lucide="flask-conical" class="h-3.5 w-3.5"></i><span data-i18n="use_sample"></span>
+                    </button>
+                    <input id="file-input" type="file" accept=".edf,.bdf,.rec" class="sr-only" />
+                  </label>
+                  <div id="file-card" class="hidden"></div>
+                  <p class="field-error" data-error="file"></p>
+                </div>
+
+                <!-- Tipo -->
+                <div>
+                  <span class="label"><span data-i18n="f_type"></span> <span class="text-destructive">*</span></span>
+                  <div id="type-seg" class="seg grid w-full grid-cols-2 sm:grid-cols-4"></div>
+                  <p id="type-hint" class="hint hidden"></p>
+                </div>
+
+                <div class="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-3">
+                  <div>
+                    <span class="label"><span data-i18n="f_priority"></span> <span class="text-destructive">*</span></span>
+                    <div id="priority-seg" class="seg w-full">
+                      <button type="button" class="seg-btn flex-1 justify-center" data-priority="routine"><span data-i18n="prio_routine"></span></button>
+                      <button type="button" class="seg-btn flex-1 justify-center" data-priority="urgent"><i data-lucide="triangle-alert" class="h-3.5 w-3.5"></i><span data-i18n="prio_urgent"></span></button>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="label" for="e-datetime"><span data-i18n="f_datetime"></span> <span class="text-destructive">*</span></label>
+                    <input id="e-datetime" type="datetime-local" class="input" data-bind="exam.datetime" />
+                    <p class="field-error" data-error="exam.datetime"></p>
+                  </div>
+                  <div>
+                    <label class="label" for="e-device" data-i18n="f_device"></label>
+                    <div class="relative">
+                      <select id="e-device" class="select" data-bind="exam.device"></select>
+                      <i data-lucide="chevron-down" class="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"></i>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <span class="label" data-i18n="f_activations"></span>
+                  <div id="activation-chips" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <div>
+                  <label class="label" for="e-notes"><span data-i18n="f_notes"></span> <span class="text-xs font-normal text-muted-foreground" data-i18n="optional"></span></label>
+                  <input id="e-notes" class="input" data-bind="exam.notes" data-i18n-placeholder="f_notes_ph" />
+                </div>
+
+                <!-- Pedido médico -->
+                <div class="space-y-5 border-t border-border pt-6">
+                  <div>
+                    <h3 class="flex items-center gap-2 text-base font-semibold tracking-tight"><i data-lucide="clipboard-pen-line" class="h-4 w-4 text-primary"></i><span data-i18n="order_title"></span></h3>
+                    <p class="section-desc" data-i18n="order_desc"></p>
+                  </div>
+                  <div class="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-6">
+                    <div class="sm:col-span-3">
+                      <label class="label" for="o-req-name"><span data-i18n="f_requester"></span> <span class="text-destructive">*</span></label>
+                      <input id="o-req-name" class="input" list="requesters-list" autocomplete="off" data-bind="order.reqName" data-i18n-placeholder="f_requester_ph" />
+                      <datalist id="requesters-list"></datalist>
+                      <p class="field-error" data-error="order.reqName"></p>
+                    </div>
+                    <div class="sm:col-span-2">
+                      <label class="label" for="o-crm"><span data-i18n="f_crm"></span> <span class="text-destructive">*</span></label>
+                      <input id="o-crm" class="input tabular-nums" inputmode="numeric" autocomplete="off" data-bind="order.crmNumber" placeholder="000000" />
+                      <p class="field-error" data-error="order.crmNumber"></p>
+                    </div>
+                    <div class="sm:col-span-1">
+                      <label class="label" for="o-crm-uf" data-i18n="f_uf"></label>
+                      <div class="relative">
+                        <select id="o-crm-uf" class="select" data-bind="order.crmUf"></select>
+                        <i data-lucide="chevron-down" class="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"></i>
+                      </div>
+                    </div>
+                    <div class="sm:col-span-6">
+                      <label class="label" for="o-cid"><span data-i18n="f_cid"></span> <span class="text-destructive">*</span></label>
+                      <input id="o-cid" class="input" list="cid-list" autocomplete="off" data-bind="order.cidText" data-i18n-placeholder="f_cid_ph" />
+                      <datalist id="cid-list"></datalist>
+                      <p id="cid-hint" class="hint"></p>
+                      <p class="field-error" data-error="order.cidText"></p>
+                    </div>
+                    <div class="sm:col-span-6">
+                      <label class="label" for="o-indication"><span data-i18n="f_order_indication"></span> <span class="text-xs font-normal text-muted-foreground" data-i18n="optional"></span></label>
+                      <textarea id="o-indication" class="textarea min-h-16" rows="2" data-bind="order.indication" data-i18n-placeholder="f_order_indication_ph"></textarea>
+                    </div>
+                    <div class="sm:col-span-3">
+                      <label class="label" for="o-insurance" data-i18n="f_insurance"></label>
+                      <div class="relative">
+                        <select id="o-insurance" class="select" data-bind="order.insurance"></select>
+                        <i data-lucide="chevron-down" class="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"></i>
+                      </div>
+                    </div>
+                    <div class="ins-field sm:col-span-3">
+                      <label class="label" for="o-plan"><span data-i18n="f_ins_plan"></span> <span class="text-xs font-normal text-muted-foreground" data-i18n="optional"></span></label>
+                      <input id="o-plan" class="input" autocomplete="off" data-bind="order.plan" data-i18n-placeholder="f_ins_plan_ph" />
+                    </div>
+                    <div class="ins-field sm:col-span-3">
+                      <label class="label" for="o-card"><span data-i18n="f_ins_card"></span> <span class="text-xs font-normal text-muted-foreground" data-i18n="optional"></span></label>
+                      <input id="o-card" class="input tabular-nums" autocomplete="off" data-bind="order.card" />
+                    </div>
+                    <div class="ins-field sm:col-span-3">
+                      <label class="label" for="o-auth"><span data-i18n="f_authorization"></span> <span class="text-xs font-normal text-muted-foreground" data-i18n="optional"></span></label>
+                      <input id="o-auth" class="input tabular-nums" autocomplete="off" data-bind="order.authorization" />
+                    </div>
+                    <div class="sm:col-span-6">
+                      <span class="label" data-i18n="f_tuss"></span>
+                      <div class="grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-6">
+                        <input id="o-tuss-code" class="input tabular-nums sm:col-span-2" inputmode="numeric" autocomplete="off" data-bind="order.tussCode" data-i18n-placeholder="f_tuss_code" aria-label="TUSS" />
+                        <input id="o-tuss-label" class="input sm:col-span-4" autocomplete="off" data-bind="order.tussLabel" data-i18n-placeholder="f_tuss_label" />
+                      </div>
+                      <p id="tuss-hint" class="hint"></p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ========== ETAPA 3 · QUESTIONÁRIO ========== -->
+              <div class="step-panel hidden space-y-8 p-6" data-panel="3">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                  <div>
+                    <h2 class="section-title" data-i18n="s3_title"></h2>
+                    <p class="section-desc" data-i18n="s3_desc"></p>
+                  </div>
+                  <label class="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-md border border-input px-3 py-2 text-sm hover:bg-accent">
+                    <input id="q-skip" type="checkbox" class="h-4 w-4 accent-[var(--primary)]" />
+                    <span data-i18n="q_skip"></span>
+                  </label>
+                </div>
+
+                <div id="q-fields" class="space-y-8 transition-opacity">
+                  <div>
+                    <label class="label" for="q-indication"><span data-i18n="f_indication"></span> <span class="text-destructive">*</span></label>
+                    <textarea id="q-indication" class="textarea" data-bind="q.indication" data-i18n-placeholder="f_indication_ph"></textarea>
+                    <p class="field-error" data-error="q.indication"></p>
+                  </div>
+
+                  <div>
+                    <span class="label" data-i18n="f_history"></span>
+                    <div id="history-chips" class="flex flex-wrap gap-2"></div>
+                  </div>
+
+                  <div class="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
+                    <div>
+                      <label class="label" for="q-last-seizure"><span data-i18n="f_last_seizure"></span> <span class="text-xs font-normal text-muted-foreground" data-i18n="optional"></span></label>
+                      <input id="q-last-seizure" type="date" class="input" data-bind="q.lastSeizure" />
+                    </div>
+                    <div>
+                      <label class="label" for="q-sleep"><span data-i18n="f_sleep_hours"></span> <span class="text-xs font-normal text-muted-foreground" data-i18n="optional"></span></label>
+                      <input id="q-sleep" type="number" min="0" max="24" step="0.5" class="input" data-bind="q.sleepHours" placeholder="7" />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="label" for="q-med-input" data-i18n="f_meds"></label>
+                    <div id="meds-box" class="flex min-h-9 w-full flex-wrap items-center gap-1.5 rounded-md border border-input bg-card px-2 py-1.5 shadow-xs focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/25">
+                      <div id="meds-tags" class="contents"></div>
+                      <input id="q-med-input" class="min-w-40 flex-1 bg-transparent px-1 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed" data-i18n-placeholder="f_meds_ph" />
+                    </div>
+                    <div class="mt-2 flex items-center justify-between gap-2">
+                      <p class="hint !mt-0" data-i18n="meds_hint"></p>
+                      <label class="inline-flex cursor-pointer items-center gap-2 text-xs text-muted-foreground">
+                        <input id="q-no-meds" type="checkbox" class="h-3.5 w-3.5 accent-[var(--primary)]" /><span data-i18n="no_meds"></span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
+                    <div>
+                      <span class="label" data-i18n="f_sedation"></span>
+                      <div id="sedation-seg" class="seg w-full">
+                        <button type="button" class="seg-btn flex-1 justify-center" data-sedation="no" data-i18n="no"></button>
+                        <button type="button" class="seg-btn flex-1 justify-center" data-sedation="yes" data-i18n="yes"></button>
+                      </div>
+                    </div>
+                    <div id="sedation-drug-wrap" class="hidden">
+                      <label class="label" for="q-sedation-drug" data-i18n="f_sedation_drug"></label>
+                      <input id="q-sedation-drug" class="input" data-bind="q.sedationDrug" data-i18n-placeholder="f_sedation_drug_ph" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ========== ETAPA 4 · REVISÃO ========== -->
+              <div class="step-panel hidden space-y-6 p-6" data-panel="4">
+                <div>
+                  <h2 class="section-title" data-i18n="s4_title"></h2>
+                  <p class="section-desc" data-i18n="s4_desc"></p>
+                </div>
+                <div id="review" class="space-y-4"></div>
+                <div id="name-warning-review"></div>
+              </div>
+
+              <!-- Rodapé do formulário -->
+              <div class="flex items-center justify-between gap-3 border-t border-border px-6 py-4">
+                <button id="btn-back" class="btn btn-outline"><i data-lucide="arrow-left" class="h-4 w-4"></i><span data-i18n="back"></span></button>
+                <div class="flex items-center gap-3">
+                  <span id="step-counter" class="hidden text-sm text-muted-foreground sm:inline"></span>
+                  <button id="btn-next" class="btn btn-primary"></button>
+                </div>
+              </div>
+            </section>
+
+          </div>
+        </div>
+
+        <!-- ================= SUCESSO ================= -->
+        <section id="success" class="hidden flex-1 items-center justify-center py-8">
+          <div class="card w-full max-w-md p-8 text-center">
+            <div class="relative mx-auto flex h-16 w-16 items-center justify-center">
+              <span class="absolute inset-0 animate-ping rounded-full bg-emerald-400/20 [animation-iteration-count:2]"></span>
+              <span class="relative flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 ring-8 ring-emerald-50/60 dark:bg-emerald-500/10 dark:text-emerald-400 dark:ring-emerald-500/5">
+                <i data-lucide="check" class="h-8 w-8"></i>
+              </span>
+            </div>
+            <h2 class="mt-6 text-xl font-semibold tracking-tight" data-i18n="success_title"></h2>
+            <p id="success-desc" class="mt-2 text-sm text-muted-foreground"></p>
+
+            <dl id="success-info" class="mt-6 divide-y divide-border rounded-lg border border-border text-left text-sm"></dl>
+
+            <div class="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <button id="btn-another" class="btn btn-outline"><i data-lucide="plus" class="h-4 w-4"></i><span data-i18n="another"></span></button>
+              <a href="/worklist" class="btn btn-primary"><i data-lucide="list-checks" class="h-4 w-4"></i><span data-i18n="go_worklist"></span></a>
+            </div>
+          </div>
+        </section>
+
+       </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal: termo de consentimento completo -->
+  <div id="terms" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
+    <div class="card flex max-h-[90vh] w-full max-w-2xl flex-col shadow-2xl" role="dialog" aria-modal="true">
+      <div class="flex items-start gap-3 border-b border-border px-5 py-4">
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary"><i data-lucide="file-text" class="h-4 w-4"></i></span>
+        <div class="min-w-0 flex-1">
+          <h2 class="text-base font-semibold" data-i18n="terms_title"></h2>
+          <p id="terms-version" class="text-sm text-muted-foreground"></p>
+        </div>
+        <button type="button" class="btn btn-ghost btn-icon text-muted-foreground" data-terms-close data-i18n-title="close"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <div class="min-h-0 flex-1 overflow-y-auto p-5">
+        <p id="terms-draft" class="mb-4 flex gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300"></p>
+        <div id="terms-body" class="space-y-3 text-sm leading-relaxed"></div>
+      </div>
+      <div class="flex justify-end border-t border-border px-5 py-3">
+        <button type="button" class="btn btn-outline" data-terms-close><span data-i18n="close"></span></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toasts" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2"></div>
+
+  <!-- data.js antes do script da página: NeuroData (CIDs, TUSS, convênios, pacientes) é usado já na inicialização -->
+@end

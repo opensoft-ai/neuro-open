@@ -1,0 +1,104 @@
+@layouts.neuro({ title: "Entrar · NeuroOpen", css: 'resources/css/pages/login.css', vendor: ["resources/js/icons.js"], scripts: ["store","session","pages/login"], bodyClass: "bg-white font-sans text-foreground antialiased" })
+  @slot('head')
+  <script>
+    document.documentElement.classList.remove("dark");
+  </script>
+  @end
+  <div class="grid min-h-screen lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+
+    <!-- ============ Painel da marca ============ -->
+    <aside class="relative hidden overflow-hidden bg-gradient-to-br from-[#1d64d8] via-[#1a5bc9] to-[#0b3a8f] text-white lg:flex lg:flex-col">
+      <!-- traçados de EEG ao fundo -->
+      <svg class="pointer-events-none absolute inset-0 h-full w-full opacity-[0.13]" preserveAspectRatio="none" viewBox="0 0 600 800" aria-hidden="true">
+        <g fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M0 140 C30 128 45 152 75 140 S120 126 150 140 S195 154 225 140 l10 -6 8 30 9 -48 9 34 8 -10 S300 128 330 140 S375 154 405 140 S450 126 480 140 S525 154 555 140 S590 130 600 140" />
+          <path d="M0 260 C25 250 40 270 65 260 S110 248 135 260 S180 272 205 260 S250 248 275 260 S320 272 345 260 l9 -5 7 26 8 -40 8 30 7 -9 S420 248 445 260 S490 272 515 260 S560 250 600 260" />
+          <path d="M0 380 C35 368 50 392 85 380 S135 366 170 380 l10 -6 8 30 9 -50 9 36 8 -10 S250 366 285 380 S335 394 370 380 S420 366 455 380 S505 394 540 380 S580 370 600 380" />
+          <path d="M0 500 C28 490 44 510 72 500 S118 488 146 500 S192 512 220 500 S266 488 294 500 S340 512 368 500 S414 488 442 500 l10 -5 8 28 9 -44 9 32 8 -9 S540 488 568 500 S592 506 600 500" />
+          <path d="M0 620 C30 610 46 630 76 620 S122 608 152 620 l9 -5 8 26 8 -42 9 30 7 -9 S230 608 260 620 S306 632 336 620 S382 608 412 620 S458 632 488 620 S534 608 564 620 S590 626 600 620" />
+        </g>
+      </svg>
+      <div class="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-sky-400/25 blur-3xl"></div>
+      <div class="pointer-events-none absolute -bottom-40 -left-24 h-96 w-96 rounded-full bg-indigo-900/40 blur-3xl"></div>
+
+      <div class="relative flex flex-1 flex-col justify-between p-12 xl:p-16">
+        <div class="flex items-center gap-3">
+          <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25 backdrop-blur">
+            <svg viewBox="0 0 64 64" class="h-6 w-6"><path d="M19 45V19l8 13 4-7 14 20V19" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </span>
+          <span class="text-lg font-bold tracking-[-0.02em]">NeuroOpen</span>
+        </div>
+
+        <div class="max-w-md">
+          <h2 class="text-[2.1rem] font-semibold leading-tight tracking-tight" data-i18n="hero_title"></h2>
+        </div>
+
+        <p class="flex items-center gap-2 text-xs text-blue-200/90"><i data-lucide="code-xml" class="h-3.5 w-3.5"></i><span data-i18n="oss"></span></p>
+      </div>
+    </aside>
+
+    <!-- ============ Formulário ============ -->
+    <main class="relative flex flex-col bg-white">
+      <div class="flex items-center justify-between p-6">
+        <div class="flex items-center gap-2 lg:invisible">
+          <svg viewBox="0 0 64 64" class="h-8 w-8"><defs><linearGradient id="lg-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d64d8"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="18" fill="url(#lg-g)"/><path d="M19 45V19l8 13 4-7 14 20V19" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="font-bold tracking-[-0.02em]">NeuroOpen</span>
+        </div>
+        <div class="flex rounded-md border border-slate-200 bg-slate-100 p-0.5 text-xs font-semibold" role="group" aria-label="Idioma">
+          <button class="lang-btn rounded px-2.5 py-1" data-lang="pt">PT</button>
+          <button class="lang-btn rounded px-2.5 py-1" data-lang="en">EN</button>
+        </div>
+      </div>
+
+      <div class="flex flex-1 items-center justify-center px-6 pb-16">
+        <form id="form" class="w-full max-w-[380px]" method="post" action="/login" novalidate data-email="{{ old('email') || '' }}" data-error="{{ flashMessages.has('errorsBag.E_INVALID_CREDENTIALS') ? 'invalid' : flashMessages.get('error') || '' }}">
+          {{ csrfField() }}
+          <h1 class="text-2xl font-semibold tracking-tight text-slate-900" data-i18n="title"></h1>
+          <p class="mt-1.5 text-sm text-slate-500" data-i18n="subtitle"></p>
+
+          <div class="mt-8 space-y-4">
+            <div>
+              <label class="mb-1.5 block text-sm font-medium text-slate-700" for="email" data-i18n="email"></label>
+              <div class="relative">
+                <i data-lucide="mail" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
+                <input id="email" name="email" type="email" class="field" autocomplete="username" data-i18n-placeholder="email_ph" />
+              </div>
+              <p class="mt-1 hidden text-xs font-medium text-red-600" data-error="email"></p>
+            </div>
+            <div>
+              <div class="mb-1.5 flex items-baseline justify-between">
+                <label class="text-sm font-medium text-slate-700" for="password" data-i18n="password"></label>
+                <a href="#" class="text-xs font-medium text-[#1d64d8] hover:underline" data-action="forgot" data-i18n="forgot"></a>
+              </div>
+              <div class="relative">
+                <i data-lucide="lock" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
+                <input id="password" name="password" type="password" class="field pr-10" autocomplete="current-password" placeholder="••••••••" />
+                <button type="button" class="absolute right-1.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded text-slate-400 hover:text-slate-700" data-action="toggle-pw" data-i18n-title="show_pw">
+                  <i data-lucide="eye" class="h-4 w-4"></i>
+                </button>
+              </div>
+              <p class="mt-1 hidden text-xs font-medium text-red-600" data-error="password"></p>
+            </div>
+            <label class="flex cursor-pointer items-center gap-2 text-sm text-slate-600">
+              <input type="checkbox" class="h-4 w-4 rounded accent-[#1d64d8]" checked /><span data-i18n="remember"></span>
+            </label>
+          </div>
+
+          <button type="submit" class="mt-6 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#1d64d8] text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition hover:bg-[#1853b5] active:scale-[.99]">
+            <span data-i18n="enter"></span><i data-lucide="arrow-right" class="h-4 w-4"></i>
+          </button>
+        </form>
+
+        <!-- Recuperar senha -->
+        <div id="forgot" class="hidden w-full max-w-[380px]">
+          <button type="button" class="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-900" data-action="back-login">
+            <i data-lucide="arrow-left" class="h-4 w-4"></i><span data-i18n="back_login"></span>
+          </button>
+          <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-[#1d64d8]"><i data-lucide="key-round" class="h-5 w-5"></i></div>
+          <h1 class="mt-4 text-2xl font-semibold tracking-tight text-slate-900" data-i18n="fg_title"></h1>
+          <p class="mt-1.5 text-sm text-slate-500" data-i18n="fg_sub"></p>
+        </div>
+      </div>
+    </main>
+  </div>
+@end

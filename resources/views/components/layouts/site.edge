@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <title data-en="{{ titleEn || title }}">{{ title }}</title>
+    @if(description)
+      <meta name="description" content="{{ description }}" />
+    @end
+    @vite(['resources/css/site.css', 'resources/js/site.js'])
+  </head>
+  <body class="bg-white font-sans text-slate-900 antialiased">
+    {{{ await $slots.main() }}}
+  </body>
+</html>

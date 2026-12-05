@@ -1,0 +1,282 @@
+@layouts.neuro({ title: "Logo · NeuroOpen", css: 'resources/css/pages/brand.css', vendor: [], scripts: [], bodyClass: "bg-[#f5f8fc] font-sans text-slate-900 antialiased" })
+    <!-- Símbolo desenhado uma vez e reaproveitado com <use> -->
+    <svg width="0" height="0" class="absolute" aria-hidden="true">
+      <defs>
+        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#1d64d8" /><stop offset="1" stop-color="#0ea5e9" />
+        </linearGradient>
+        <symbol id="mark" viewBox="0 0 64 64">
+          <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#g)" />
+          <path d="M19 45V19l8 13 4-7 14 20V19" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+        </symbol>
+        <symbol id="n" viewBox="0 0 64 64">
+          <path d="M19 45V19l8 13 4-7 14 20V19" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+        </symbol>
+        <symbol id="mark-mono" viewBox="0 0 64 64">
+          <rect x="2" y="2" width="60" height="60" rx="18" fill="currentColor" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <main class="mx-auto max-w-5xl space-y-6 px-6 py-12">
+
+      <!-- ============ Capa ============ -->
+      <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="grid grid-cols-1 md:grid-cols-2">
+          <div class="flex flex-col justify-center gap-4 p-8 sm:p-10">
+            <p class="text-xs font-semibold uppercase tracking-widest text-[#1d64d8]">NeuroOpen · guia da marca</p>
+            <h1 class="text-3xl font-semibold tracking-tight">Monograma N</h1>
+            <p class="text-sm leading-relaxed text-slate-600">
+              Um <strong>N</strong> cuja diagonal vira uma <strong>espícula</strong>, o grafoelemento mais característico do EEG,
+              dentro de um bloco com degradê azul. É a marca do NeuroOpen em todas as telas, no ícone do app e no favicon.
+            </p>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <a href="/logo.svg" download class="inline-flex items-center gap-1.5 rounded-md bg-[#1d64d8] px-3 py-1.5 font-medium text-white hover:bg-[#1853b5]">Baixar logo.svg</a>
+              <span class="inline-flex items-center rounded-md border border-slate-200 px-3 py-1.5 font-mono text-slate-500">64 × 64 · SVG</span>
+            </div>
+          </div>
+          <div class="flex items-center justify-center bg-gradient-to-br from-slate-50 to-sky-50 p-10">
+            <div class="flex items-center gap-4">
+              <svg class="h-24 w-24 drop-shadow-xl"><use href="#mark" /></svg>
+              <span class="word text-5xl">NeuroOpen</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 1. Conceito ============ -->
+      <section class="sec">
+        <p class="sec-n">01</p>
+        <h2 class="sec-h">Conceito</h2>
+        <p class="sec-p">A marca junta três ideias em um só traço.</p>
+        <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div class="rounded-xl border border-slate-200 p-5">
+            <svg class="h-14 w-14 text-slate-900"><use href="#n" /></svg>
+            <p class="mt-3 text-sm font-semibold">A letra N</p>
+            <p class="mt-1 text-xs leading-relaxed text-slate-500">Inicial de <em>Neuro</em>. Lê-se como letra antes de qualquer outra coisa, e continua reconhecível a 16 px.</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 p-5">
+            <svg viewBox="0 0 120 56" class="h-14 w-full text-[#1d64d8]">
+              <path d="M2 34h22l6-6 4 4 6-24 7 40 5-14 6 4h60" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <p class="mt-3 text-sm font-semibold">A espícula</p>
+            <p class="mt-1 text-xs leading-relaxed text-slate-500">No meio da diagonal o traço desce, dá um pequeno recuo e segue, como uma espícula no EEG: rápida, pontiaguda, inconfundível.</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 p-5">
+            <div class="h-14 w-14 rounded-[18px] bg-gradient-to-br from-[#1d64d8] to-[#0ea5e9]"></div>
+            <p class="mt-3 text-sm font-semibold">O bloco azul</p>
+            <p class="mt-1 text-xs leading-relaxed text-slate-500">Azul é a cor da confiança clínica. O degradê do azul clínico para o azul céu dá leveza e o ar de software moderno e aberto.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 2. Construção ============ -->
+      <section class="sec">
+        <p class="sec-n">02</p>
+        <h2 class="sec-h">Construção</h2>
+        <p class="sec-p">Desenhado numa grade de 64 × 64 unidades. Use sempre o arquivo original; as medidas abaixo servem para entender e recriar a marca, não para redesenhá-la.</p>
+        <div class="mt-6 grid grid-cols-1 items-center gap-8 md:grid-cols-[320px_1fr]">
+          <svg viewBox="-6 -8 76 78" class="mx-auto w-full max-w-[320px]">
+            <g stroke="#e2e8f0" stroke-width=".25">
+              <path d="M0 0h64M0 8h64M0 16h64M0 24h64M0 32h64M0 40h64M0 48h64M0 56h64M0 64h64" />
+              <path d="M0 0v64M8 0v64M16 0v64M24 0v64M32 0v64M40 0v64M48 0v64M56 0v64M64 0v64" />
+            </g>
+            <use href="#mark" width="64" height="64" />
+            <g fill="#fff" stroke="#e11d48" stroke-width=".6">
+              <circle cx="19" cy="45" r="1.4" /><circle cx="19" cy="19" r="1.4" /><circle cx="27" cy="32" r="1.4" />
+              <circle cx="31" cy="25" r="1.4" /><circle cx="45" cy="45" r="1.4" /><circle cx="45" cy="19" r="1.4" />
+            </g>
+            <g stroke="#e11d48" stroke-width=".4" stroke-dasharray="1 1"><path d="M2 -3h17M45 -3h17" /></g>
+            <g font-family="JetBrains Mono, monospace" font-size="2.6" fill="#e11d48" text-anchor="middle">
+              <text x="10.5" y="-4.5">17</text><text x="53.5" y="-4.5">17</text>
+            </g>
+          </svg>
+          <dl class="grid grid-cols-2 gap-x-6 gap-y-4 text-sm">
+            <div><dt class="text-xs text-slate-500">Bloco</dt><dd class="font-medium">60 × 60, centralizado</dd></div>
+            <div><dt class="text-xs text-slate-500">Raio do canto</dt><dd class="font-medium">18 <span class="text-slate-400">(30% do lado)</span></dd></div>
+            <div><dt class="text-xs text-slate-500">Espessura do traço</dt><dd class="font-medium">5,5 <span class="text-slate-400">(≈ 9%)</span></dd></div>
+            <div><dt class="text-xs text-slate-500">Pontas e junções</dt><dd class="font-medium">Arredondadas</dd></div>
+            <div><dt class="text-xs text-slate-500">Área do N</dt><dd class="font-medium">x 19–45 · y 19–45</dd></div>
+            <div><dt class="text-xs text-slate-500">Espícula</dt><dd class="font-medium">recuo em (27, 32) → (31, 25)</dd></div>
+            <div class="col-span-2">
+              <dt class="text-xs text-slate-500">Traço (SVG)</dt>
+              <dd class="mt-1 rounded-md bg-slate-50 px-3 py-2 font-mono text-xs text-slate-700">M19 45 V19 l8 13 4 -7 14 20 V19</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <!-- ============ 3. Versões ============ -->
+      <section class="sec">
+        <p class="sec-n">03</p>
+        <h2 class="sec-h">Versões</h2>
+        <p class="sec-p">A horizontal é a padrão. A vertical serve para telas de entrada e materiais quadrados; o símbolo sozinho, para espaços pequenos (ícone, avatar, favicon).</p>
+        <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div>
+            <div class="flex h-40 items-center justify-center rounded-xl border border-slate-200 bg-white">
+              <div class="flex items-center gap-3"><svg class="h-11 w-11"><use href="#mark" /></svg><span class="word text-2xl">NeuroOpen</span></div>
+            </div>
+            <p class="cap">Horizontal · fundo claro (padrão)</p>
+          </div>
+          <div>
+            <div class="flex h-40 items-center justify-center rounded-xl bg-[#0a1120]">
+              <div class="flex items-center gap-3"><svg class="h-11 w-11"><use href="#mark" /></svg><span class="word text-2xl text-white">NeuroOpen</span></div>
+            </div>
+            <p class="cap">Horizontal · fundo escuro</p>
+          </div>
+          <div>
+            <div class="flex h-40 flex-col items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white">
+              <svg class="h-14 w-14"><use href="#mark" /></svg><span class="word text-xl">NeuroOpen</span>
+            </div>
+            <p class="cap">Vertical</p>
+          </div>
+          <div>
+            <div class="flex h-40 items-center justify-center rounded-xl bg-[#1d64d8]">
+              <div class="flex items-center gap-3 text-white"><svg class="h-11 w-11"><use href="#n" /></svg><span class="word text-2xl">NeuroOpen</span></div>
+            </div>
+            <p class="cap">Monocromática · sobre azul (sem o bloco)</p>
+          </div>
+          <div>
+            <div class="flex h-40 items-center justify-center rounded-xl border border-slate-200 bg-white">
+              <div class="flex items-center gap-3 text-slate-900">
+                <span class="relative h-11 w-11"><svg class="absolute inset-0 h-11 w-11"><use href="#mark-mono" /></svg><svg class="absolute inset-0 h-11 w-11 text-white"><use href="#n" /></svg></span>
+                <span class="word text-2xl">NeuroOpen</span>
+              </div>
+            </div>
+            <p class="cap">Monocromática · preto (impressão, carimbo)</p>
+          </div>
+          <div>
+            <div class="flex h-40 items-center justify-center rounded-xl border border-slate-200 bg-white">
+              <svg class="h-20 w-20"><use href="#mark" /></svg>
+            </div>
+            <p class="cap">Símbolo</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 4. Tamanhos e ícones ============ -->
+      <section class="sec">
+        <p class="sec-n">04</p>
+        <h2 class="sec-h">Tamanhos e ícones</h2>
+        <p class="sec-p">O símbolo funciona até <strong>16 px</strong>. A versão horizontal não deve ficar com menos de <strong>96 px</strong> de largura; abaixo disso, use só o símbolo.</p>
+        <div class="mt-6 flex flex-wrap items-end gap-6 rounded-xl border border-slate-200 bg-slate-50 p-6">
+          <div class="text-center"><svg class="h-32 w-32"><use href="#mark" /></svg><p class="cap">128 · loja de apps</p></div>
+          <div class="text-center"><svg class="h-16 w-16"><use href="#mark" /></svg><p class="cap">64 · atalho</p></div>
+          <div class="text-center"><svg class="h-10 w-10"><use href="#mark" /></svg><p class="cap">40 · avatar</p></div>
+          <div class="text-center"><svg class="h-9 w-9"><use href="#mark" /></svg><p class="cap">36 · sidebar</p></div>
+          <div class="text-center"><svg class="h-6 w-6"><use href="#mark" /></svg><p class="cap">24</p></div>
+          <div class="text-center"><svg class="h-4 w-4"><use href="#mark" /></svg><p class="cap">16 · favicon</p></div>
+          <div class="ml-auto text-center">
+            <div class="flex w-56 items-center gap-2 rounded-t-lg border border-b-0 border-slate-300 bg-white px-3 py-2 shadow-sm">
+              <svg class="h-4 w-4"><use href="#mark" /></svg><span class="truncate text-xs text-slate-600">Worklist · NeuroOpen</span><span class="ml-auto text-xs text-slate-400">×</span>
+            </div>
+            <p class="cap">Aba do navegador</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 5. Área de proteção ============ -->
+      <section class="sec">
+        <p class="sec-n">05</p>
+        <h2 class="sec-h">Área de proteção</h2>
+        <p class="sec-p">Deixe livre ao redor da marca um espaço igual a <strong>¼ da altura do símbolo</strong> (x). Nenhum texto, borda ou imagem entra nessa área.</p>
+        <div class="mt-6 flex justify-center rounded-xl border border-slate-200 bg-slate-50 p-10">
+          <div class="relative bg-white p-4 outline-2 outline-dashed outline-[#e11d48]/60">
+            <span class="absolute -top-5 left-1/2 -translate-x-1/2 font-mono text-[11px] text-[#e11d48]">x</span>
+            <span class="absolute -left-4 top-1/2 -translate-y-1/2 font-mono text-[11px] text-[#e11d48]">x</span>
+            <div class="flex items-center gap-4"><svg class="h-16 w-16"><use href="#mark" /></svg><span class="word pr-1 text-4xl">NeuroOpen</span></div>
+          </div>
+        </div>
+        <p class="mt-3 text-center text-xs text-slate-500">Espaço entre o símbolo e o nome: também ¼ da altura do símbolo.</p>
+      </section>
+
+      <!-- ============ 6. Cores ============ -->
+      <section class="sec">
+        <p class="sec-n">06</p>
+        <h2 class="sec-h">Cores</h2>
+        <p class="sec-p">O degradê vai do canto superior esquerdo ao inferior direito (45°). O azul clínico também é a cor primária do sistema (botões, links, seleção).</p>
+        <div class="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <div class="overflow-hidden rounded-xl border border-slate-200">
+            <div class="h-24 bg-[#1d64d8]"></div>
+            <div class="p-3 text-xs"><p class="font-semibold">Azul clínico</p><p class="font-mono text-slate-500">#1D64D8</p><p class="mt-1 text-slate-500">Início do degradê · cor primária</p></div>
+          </div>
+          <div class="overflow-hidden rounded-xl border border-slate-200">
+            <div class="h-24 bg-[#0ea5e9]"></div>
+            <div class="p-3 text-xs"><p class="font-semibold">Azul céu</p><p class="font-mono text-slate-500">#0EA5E9</p><p class="mt-1 text-slate-500">Fim do degradê</p></div>
+          </div>
+          <div class="overflow-hidden rounded-xl border border-slate-200">
+            <div class="h-24 bg-[#0f172a]"></div>
+            <div class="p-3 text-xs"><p class="font-semibold">Tinta</p><p class="font-mono text-slate-500">#0F172A</p><p class="mt-1 text-slate-500">Nome sobre fundo claro</p></div>
+          </div>
+          <div class="overflow-hidden rounded-xl border border-slate-200">
+            <div class="h-24 border-b border-slate-200 bg-white"></div>
+            <div class="p-3 text-xs"><p class="font-semibold">Branco</p><p class="font-mono text-slate-500">#FFFFFF</p><p class="mt-1 text-slate-500">O N · nome sobre fundo escuro</p></div>
+          </div>
+        </div>
+        <div class="mt-4 h-10 rounded-xl bg-gradient-to-r from-[#1d64d8] to-[#0ea5e9]"></div>
+      </section>
+
+      <!-- ============ 7. Tipografia ============ -->
+      <section class="sec">
+        <p class="sec-n">07</p>
+        <h2 class="sec-h">Tipografia</h2>
+        <div class="mt-4 grid grid-cols-1 items-center gap-6 md:grid-cols-2">
+          <p class="word text-6xl">NeuroOpen</p>
+          <dl class="grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
+            <div><dt class="text-xs text-slate-500">Fonte</dt><dd class="font-medium">Inter</dd></div>
+            <div><dt class="text-xs text-slate-500">Peso</dt><dd class="font-medium">Bold (700)</dd></div>
+            <div><dt class="text-xs text-slate-500">Espaçamento</dt><dd class="font-medium">−2% (−0,02em)</dd></div>
+            <div><dt class="text-xs text-slate-500">Grafia</dt><dd class="font-medium">Uma palavra, “N” e “O” maiúsculos</dd></div>
+          </dl>
+        </div>
+        <p class="mt-4 text-xs text-slate-500">Inter também é a fonte de toda a interface do sistema: gratuita e de código aberto (SIL Open Font License).</p>
+      </section>
+
+      <!-- ============ 8. Usos incorretos ============ -->
+      <section class="sec">
+        <p class="sec-n">08</p>
+        <h2 class="sec-h">Não faça</h2>
+        <div class="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
+          <div class="text-center">
+            <div class="relative flex h-28 items-center justify-center rounded-xl border border-slate-200 bg-white"><svg class="h-12 w-20" preserveAspectRatio="none" viewBox="0 0 64 64"><use href="#mark" width="64" height="64" /></svg><span class="absolute right-2 top-1 text-lg font-bold text-red-500">×</span></div>
+            <p class="cap">Distorcer</p>
+          </div>
+          <div class="text-center">
+            <div class="relative flex h-28 items-center justify-center rounded-xl border border-slate-200 bg-white"><svg class="h-12 w-12 rotate-[20deg]"><use href="#mark" /></svg><span class="absolute right-2 top-1 text-lg font-bold text-red-500">×</span></div>
+            <p class="cap">Girar</p>
+          </div>
+          <div class="text-center">
+            <div class="relative flex h-28 items-center justify-center rounded-xl border border-slate-200 bg-white"><span class="flex h-12 w-12 items-center justify-center rounded-[14px] bg-gradient-to-br from-fuchsia-500 to-orange-400 text-white"><svg class="h-12 w-12"><use href="#n" /></svg></span><span class="absolute right-2 top-1 text-lg font-bold text-red-500">×</span></div>
+            <p class="cap">Trocar as cores</p>
+          </div>
+          <div class="text-center">
+            <div class="relative flex h-28 items-center justify-center rounded-xl border border-slate-200 bg-white"><span class="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-[#1d64d8] to-[#0ea5e9] text-white"><svg class="h-12 w-12"><use href="#n" /></svg></span><span class="absolute right-2 top-1 text-lg font-bold text-red-500">×</span></div>
+            <p class="cap">Mudar a forma</p>
+          </div>
+          <div class="text-center">
+            <div class="relative flex h-28 items-center justify-center rounded-xl border border-slate-200 bg-[repeating-linear-gradient(45deg,#38bdf8_0_6px,#f472b6_6px_12px)]"><svg class="h-12 w-12"><use href="#mark" /></svg><span class="absolute right-2 top-1 text-lg font-bold text-red-500">×</span></div>
+            <p class="cap">Fundo poluído</p>
+          </div>
+          <div class="text-center">
+            <div class="relative flex h-28 items-center justify-center rounded-xl border border-slate-200 bg-white"><div class="flex items-center gap-1"><svg class="h-7 w-7"><use href="#mark" /></svg><span class="font-serif text-lg italic">neuro open</span></div><span class="absolute right-2 top-1 text-lg font-bold text-red-500">×</span></div>
+            <p class="cap">Outra fonte ou grafia</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 9. Arquivos e código ============ -->
+      <section class="sec">
+        <p class="sec-n">09</p>
+        <h2 class="sec-h">Arquivos e uso no código</h2>
+        <p class="sec-p">O arquivo <span class="font-mono text-xs">logo.svg</span> fica na raiz do projeto e já é o favicon de todas as telas. Na sidebar e no login a marca está embutida em SVG, sem requisição extra.</p>
+        <pre class="mt-4 overflow-x-auto rounded-xl bg-[#0a1120] p-4 font-mono text-xs leading-relaxed text-slate-200"><span class="text-slate-500">&lt;!-- favicon --&gt;</span>
+  &lt;link rel="icon" type="image/svg+xml" href="/logo.svg" /&gt;
+
+  <span class="text-slate-500">&lt;!-- marca + nome --&gt;</span>
+  &lt;img src="/logo.svg" alt="" width="36" height="36" /&gt;
+  &lt;span style="font: 700 15px Inter; letter-spacing: -0.02em"&gt;NeuroOpen&lt;/span&gt;</pre>
+      </section>
+
+      <p class="pb-4 text-center text-xs text-slate-400">NeuroOpen · software livre</p>
+    </main>
+@end

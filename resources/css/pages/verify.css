@@ -1,0 +1,12 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@source '../../views/pages/verify.edge';
+@source '../../../public/js';
+
+@theme inline { --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif; }
+@layer components {
+  .btn { @apply inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-md px-5 text-sm font-medium transition-colors cursor-pointer; }
+  .row { @apply flex justify-between gap-6 py-2.5 text-sm; }
+  .row dt { @apply shrink-0 text-slate-500; }
+  .row dd { @apply text-right font-medium text-slate-900; }
+}

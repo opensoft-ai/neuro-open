@@ -1,0 +1,748 @@
+@layouts.site({
+  title: 'Documentação · NeuroOpen',
+  titleEn: 'Documentation · NeuroOpen',
+  description: 'Documentação do NeuroOpen: todas as funções do sistema de laudos de EEG, tela por tela, com perfis de acesso, assistente de IA e instalação.',
+})
+  @!site.header({ repoUrl, base: '/' })
+
+  <div class="border-b border-slate-200 bg-slate-50">
+    <div class="mx-auto max-w-6xl px-5 py-12">
+      <p class="eyebrow" data-en="Documentation">Documentação</p>
+      <h1 class="mt-3 text-4xl font-semibold tracking-tight" data-en="NeuroOpen guide">Guia do NeuroOpen</h1>
+      <p class="mt-4 max-w-2xl text-[15px] leading-relaxed text-slate-600" data-en="Everything the system does, screen by screen. From exam registration to a signed, verifiable report, with access roles, the AI assistant and installation.">Tudo o que o sistema faz, tela por tela. Do cadastro do exame ao laudo assinado e verificável, com os perfis de acesso, o assistente de IA e a instalação.</p>
+    </div>
+  </div>
+
+  <div class="mx-auto max-w-6xl px-5 lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-14">
+    <aside class="hidden lg:block">
+      <nav id="docs-nav" class="doc-nav sticky top-16 max-h-[calc(100vh-4rem)] overflow-y-auto py-10 text-sm" aria-label="Seções da documentação" data-en-aria-label="Documentation sections">
+        <p data-en="Start here">Comece aqui</p>
+        <a href="#introduction" data-en="Introduction">Introdução</a>
+        <a href="#concepts" data-en="Concepts">Conceitos</a>
+        <a href="#roles" data-en="Access roles">Perfis de acesso</a>
+        <a href="#workflow" data-en="Path of an exam">Caminho de um exame</a>
+        <p data-en="Screens">Telas</p>
+        <a href="#worklist">Worklist</a>
+        <a href="#new-exam" data-en="New exam">Novo exame</a>
+        <a href="#patients" data-en="Patients">Pacientes</a>
+        <a href="#viewer" data-en="EEG viewer">Visualizador de EEG</a>
+        <a href="#report" data-en="Writing the report">Escrita do laudo</a>
+        <a href="#review" data-en="Review and second opinion">Revisão e segunda opinião</a>
+        <a href="#signed-report" data-en="Released report">Laudo liberado</a>
+        <a href="#verification" data-en="Public verification">Verificação pública</a>
+        <a href="#templates" data-en="Templates">Modelos</a>
+        <a href="#dashboard">Dashboard</a>
+        <a href="#settings" data-en="Settings">Configurações</a>
+        <a href="#assistant" data-en="AI assistant">Assistente de IA</a>
+        <p data-en="Reference">Referência</p>
+        <a href="#security" data-en="Security and privacy">Segurança e privacidade</a>
+        <a href="#architecture" data-en="Architecture">Arquitetura</a>
+        <a href="#api" data-en="Public API">API pública</a>
+        <a href="#installation" data-en="Installation">Instalação</a>
+        <a href="#scope" data-en="Scope">Escopo</a>
+      </nav>
+    </aside>
+
+    <article class="doc min-w-0 py-10">
+      <details class="mb-10 rounded-lg border border-slate-200 p-4 lg:hidden">
+        <summary class="cursor-pointer text-sm font-medium" data-en="Sections on this page">Seções desta página</summary>
+        <div class="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
+          <a href="#introduction" class="text-brand" data-en="Introduction">Introdução</a>
+          <a href="#concepts" class="text-brand" data-en="Concepts">Conceitos</a>
+          <a href="#roles" class="text-brand" data-en="Access roles">Perfis de acesso</a>
+          <a href="#workflow" class="text-brand" data-en="Path of an exam">Caminho de um exame</a>
+          <a href="#worklist" class="text-brand">Worklist</a>
+          <a href="#new-exam" class="text-brand" data-en="New exam">Novo exame</a>
+          <a href="#patients" class="text-brand" data-en="Patients">Pacientes</a>
+          <a href="#viewer" class="text-brand" data-en="Viewer">Visualizador</a>
+          <a href="#report" class="text-brand" data-en="Writing the report">Escrita do laudo</a>
+          <a href="#review" class="text-brand" data-en="Review">Revisão</a>
+          <a href="#signed-report" class="text-brand" data-en="Released report">Laudo liberado</a>
+          <a href="#verification" class="text-brand" data-en="Verification">Verificação</a>
+          <a href="#templates" class="text-brand" data-en="Templates">Modelos</a>
+          <a href="#dashboard" class="text-brand">Dashboard</a>
+          <a href="#settings" class="text-brand" data-en="Settings">Configurações</a>
+          <a href="#assistant" class="text-brand" data-en="AI assistant">Assistente de IA</a>
+          <a href="#security" class="text-brand" data-en="Security">Segurança</a>
+          <a href="#architecture" class="text-brand" data-en="Architecture">Arquitetura</a>
+          <a href="#api" class="text-brand" data-en="Public API">API pública</a>
+          <a href="#installation" class="text-brand" data-en="Installation">Instalação</a>
+          <a href="#scope" class="text-brand" data-en="Scope">Escopo</a>
+        </div>
+      </details>
+
+      <section id="introduction">
+        <h2><span class="doc-ic">{{ svg('lucide:compass', { class: 'h-4 w-4' }) }}</span><span data-en="Introduction">Introdução</span></h2>
+        <p data-en="<strong>NeuroOpen</strong> is open-source software for electroencephalogram (EEG) reporting. It organizes the work of a clinic or neurophysiology service from the start of an exam to its end:">O <strong>NeuroOpen</strong> é um software livre para laudos de eletroencefalograma (EEG). Ele organiza o trabalho de uma clínica ou serviço de neurofisiologia do começo ao fim do exame:</p>
+        <ol>
+          <li data-en="reception or the technician registers the exam and uploads the file from the device;">a recepção ou o técnico cadastra o exame e envia o arquivo do aparelho;</li>
+          <li data-en="the physician reviews the trace in the browser and writes the report;">o médico analisa o traçado no navegador e escreve o laudo;</li>
+          <li data-en="the report is signed and released with a verification code;">o laudo é assinado e liberado com um código de verificação;</li>
+          <li data-en="anyone can check the report’s authenticity with that code.">qualquer pessoa confere a autenticidade do laudo por esse código.</li>
+        </ol>
+
+        <h3 data-en="Who it is for">Para quem é</h3>
+        <ul>
+          <li data-en="<strong>Neurologists and neurophysiologists</strong> who report EEGs and want to review the trace in the browser, write with templates and ready-made phrases, and release a signed, verifiable report."><strong>Médicos neurologistas e neurofisiologistas</strong> que laudam EEG e querem analisar o traçado no navegador, escrever com modelos e frases prontas e liberar um laudo assinado e verificável.</li>
+          <li data-en="<strong>Clinics and neurophysiology services</strong> that want a single queue, visible deadlines and standardized reports."><strong>Clínicas e serviços de neurofisiologia</strong> que querem uma fila única, prazos visíveis e laudos padronizados.</li>
+          <li data-en="<strong>Teaching hospitals with residency programs</strong>, which need the workflow where the resident writes and the supervisor reviews and signs."><strong>Hospitais com residência médica</strong>, que precisam do fluxo em que o residente escreve e o preceptor revisa e assina.</li>
+          <li data-en="<strong>Developers and researchers</strong> who want to study, adapt or contribute to an open EEG system."><strong>Desenvolvedores e pesquisadores</strong> que querem estudar, adaptar ou contribuir com um sistema de EEG aberto.</li>
+        </ul>
+
+        <h3 data-en="Principles">Princípios</h3>
+        <ul>
+          <li data-en="<strong>Everything in the browser.</strong> Nothing has to be installed on workstations. The trace is read and drawn in the browser itself."><strong>Tudo no navegador.</strong> Não é preciso instalar nada nas estações de trabalho. O traçado é lido e desenhado no próprio navegador.</li>
+          <li data-en="<strong>Minimal infrastructure.</strong> The server only needs Node.js and PostgreSQL."><strong>Mínimo de infraestrutura.</strong> No servidor, bastam Node.js e PostgreSQL.</li>
+          <li data-en="<strong>The data stays with the clinic.</strong> The database and EDF files live on the server the clinic chooses."><strong>Os dados ficam com a clínica.</strong> Banco e arquivos EDF ficam no servidor que a clínica escolher.</li>
+          <li data-en="<strong>Open source.</strong> Anyone can audit, adapt and improve the system."><strong>Código aberto.</strong> Qualquer pessoa pode auditar, adaptar e melhorar o sistema.</li>
+          <li data-en="<strong>Bilingual.</strong> Portuguese and English interface, with light and dark themes."><strong>Bilíngue.</strong> Interface em português e inglês, com tema claro e escuro.</li>
+        </ul>
+
+        <figure><img src="/images/gallery/viewer.png" width="1600" height="900" alt="Visualizador de EEG do NeuroOpen com traçado, montagem bipolar, filtros e painel do laudo" data-en-alt="NeuroOpen EEG viewer with the trace, bipolar montage, filters and report panel" loading="lazy" /></figure>
+
+        <div class="doc-note">
+          {{ svg('lucide:triangle-alert', { class: 'mt-0.5 h-4 w-4 shrink-0' }) }}
+          <p data-en="NeuroOpen is decision-support software under active development. It is <strong>not a certified medical device</strong>. Every report must be reviewed and signed by a qualified physician. Software that supports diagnosis may be regulated, as under ANVISA RDC 657/2022 in Brazil. Check your country’s rules before clinical use.">O NeuroOpen é um software de apoio e está em desenvolvimento ativo. Ele <strong>não é um dispositivo médico certificado</strong>. Todo laudo deve ser revisado e assinado por um médico habilitado. Software que apoia o diagnóstico pode estar sujeito a regulação, como a RDC 657/2022 da ANVISA. Verifique as regras do seu país antes do uso clínico.</p>
+        </div>
+      </section>
+
+      <section id="concepts">
+        <h2><span class="doc-ic">{{ svg('lucide:book-marked', { class: 'h-4 w-4' }) }}</span><span data-en="Concepts">Conceitos</span></h2>
+        <table>
+          <thead><tr><th data-en="Term">Termo</th><th data-en="What it means in NeuroOpen">O que significa no NeuroOpen</th></tr></thead>
+          <tbody>
+            <tr><td data-en="<strong>Exam</strong>"><strong>Exame</strong></td><td data-en="One EEG recording of a patient, identified by a code such as <code>EX-2503</code>. It has a type, a priority, an EDF file, a medical order and a questionnaire.">Um registro de EEG de um paciente, identificado por um código como <code>EX-2503</code>. Tem tipo, prioridade, arquivo EDF, pedido médico e questionário.</td></tr>
+            <tr><td data-en="<strong>Exam type</strong>"><strong>Tipo de exame</strong></td><td data-en="Routine EEG, prolonged EEG, sleep EEG or video-EEG.">EEG de rotina, EEG prolongado, EEG com sono ou vídeo-EEG.</td></tr>
+            <tr><td data-en="<strong>Priority</strong>"><strong>Prioridade</strong></td><td data-en="Routine or urgent. Urgent exams always come first in the queue.">Rotina ou urgente. Urgentes sempre aparecem primeiro na fila.</td></tr>
+            <tr><td><strong>Status</strong></td><td data-en="<em>Waiting</em>: nobody has taken it yet. <em>Reporting</em>: a physician is reviewing it. <em>In review</em>: the resident sent it to the supervisor. <em>Reported</em>: the report was signed and released."><em>Aguardando</em>: ninguém assumiu ainda. <em>Em laudo</em>: um médico está analisando. <em>Em revisão</em>: o residente enviou para o preceptor. <em>Laudado</em>: o laudo foi assinado e liberado.</td></tr>
+            <tr><td data-en="<strong>Report deadline</strong>"><strong>Prazo do laudo</strong></td><td data-en="The maximum time between receiving the exam and signing it, set per type and priority. The alert shows once 75% of the time has passed.">Tempo máximo entre o recebimento do exame e a assinatura, definido por tipo e prioridade. O alerta aparece quando 75% do prazo já passou.</td></tr>
+            <tr><td data-en="<strong>Mark</strong>"><strong>Marcação</strong></td><td data-en="A point or segment of the trace annotated by the physician or technician, such as a spike-and-wave or an artifact.">Um ponto ou trecho do traçado anotado pelo médico ou pelo técnico, como espícula-onda ou artefato.</td></tr>
+            <tr><td data-en="<strong>Event</strong>"><strong>Evento</strong></td><td data-en="An annotation stored in the EDF+ file itself, such as eyes open, hyperventilation or a sleep stage.">Uma anotação gravada no próprio arquivo EDF+, como abertura ocular, hiperventilação ou estágio do sono.</td></tr>
+            <tr><td data-en="<strong>Exam log</strong>"><strong>Log do exame</strong></td><td data-en="The history of everything that happened to the exam: who did what, and when. Nobody can change or delete it.">O histórico de tudo o que aconteceu com o exame: quem fez, o quê e quando. Ninguém pode alterar ou apagar esse registro.</td></tr>
+            <tr><td data-en="<strong>Verification code</strong>"><strong>Código de verificação</strong></td><td data-en="Eight characters printed on the report, together with a QR code, used to check that the document is authentic.">Oito caracteres impressos no laudo, junto com um QR code, que permitem conferir a autenticidade do documento.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="roles">
+        <h2><span class="doc-ic">{{ svg('lucide:users', { class: 'h-4 w-4' }) }}</span><span data-en="Access roles">Perfis de acesso</span></h2>
+        <p data-en="Each user has a role. Permissions are checked on the server for every page opened and every change: hiding a button on screen is not enough.">Cada usuário tem um perfil. As permissões são conferidas no servidor a cada página aberta e a cada alteração: não basta esconder um botão na tela.</p>
+        <table>
+          <thead><tr><th data-en="Role">Perfil</th><th data-en="What it does">O que faz</th></tr></thead>
+          <tbody>
+            <tr><td data-en="<strong>Reception</strong>"><strong>Recepção</strong></td><td data-en="Registers patients and exams, follows the worklist and shares released reports. Does not open the trace.">Cadastra pacientes e exames, acompanha a worklist e compartilha laudos liberados. Não abre o traçado.</td></tr>
+            <tr><td data-en="<strong>Technician</strong>"><strong>Técnico</strong></td><td data-en="Registers exams and uploads the EDF file. Opens the trace, marks events and reads the exam log.">Cadastra exames e envia o arquivo EDF. Abre o traçado, marca eventos e consulta o log do exame.</td></tr>
+            <tr><td data-en="<strong>Resident</strong>"><strong>Residente</strong></td><td data-en="Opens the trace and writes reports. The report is only released after the supervisor reviews and signs it.">Abre o traçado e escreve laudos. Só libera o laudo depois que o preceptor revisa e assina.</td></tr>
+            <tr><td data-en="<strong>Physician</strong>"><strong>Médico</strong></td><td data-en="Writes, signs and releases reports. Manages templates, asks for and answers second opinions, reviews residents.">Escreve, assina e libera laudos. Gerencia modelos, pede e responde segundas opiniões, revisa residentes.</td></tr>
+            <tr><td data-en="<strong>Coordinator</strong>"><strong>Coordenador</strong></td><td data-en="A physician with administrative permissions: reassigns exams, sets report deadlines, edits the clinic details and manages users.">É um médico com permissões administrativas: redistribui exames, define os prazos do laudo, altera os dados da clínica e gerencia os usuários.</td></tr>
+          </tbody>
+        </table>
+        <p data-en="The full permissions table is on the <a href='/#perfis' class='text-brand hover:underline'>home page</a>.">A tabela completa de permissões está na <a href="/#perfis" class="text-brand hover:underline">página inicial</a>.</p>
+      </section>
+
+      <section id="workflow">
+        <h2><span class="doc-ic">{{ svg('lucide:route', { class: 'h-4 w-4' }) }}</span><span data-en="Path of an exam">Caminho de um exame</span></h2>
+        <ol>
+          <li data-en="<strong>Registration.</strong> Reception or the technician finds or registers the patient, records LGPD consent, uploads the EDF file and fills in the order and the questionnaire. The exam enters the worklist as <em>Waiting</em>."><strong>Cadastro.</strong> A recepção ou o técnico busca ou cadastra o paciente, registra o consentimento LGPD, envia o arquivo EDF e preenche o pedido e o questionário. O exame entra na worklist como <em>Aguardando</em>.</li>
+          <li data-en="<strong>Assignment.</strong> A physician takes the exam, or the coordinator assigns it to one. The status changes to <em>Reporting</em>."><strong>Distribuição.</strong> Um médico assume o exame, ou o coordenador o encaminha a um médico. O status passa a <em>Em laudo</em>.</li>
+          <li data-en="<strong>Review.</strong> In the viewer, the physician reviews the trace, adds marks and uses the analysis tools."><strong>Análise.</strong> No visualizador, o médico revisa o traçado, faz marcações e usa as ferramentas de análise.</li>
+          <li data-en="<strong>Writing.</strong> The report is written in the editor, from a template, ready-made phrases, voice dictation or the AI assistant."><strong>Escrita.</strong> O laudo é escrito no editor, a partir de um modelo, de frases prontas, do ditado por voz ou do assistente de IA.</li>
+          <li data-en="<strong>Supervision.</strong> If the author is a resident, the report goes to the supervisor, who approves it or sends it back with comments."><strong>Revisão.</strong> Se o autor for residente, o laudo vai para o preceptor, que aprova ou devolve com comentários.</li>
+          <li data-en="<strong>Signing.</strong> The physician signs and releases it. The report gets a verification code and the exam becomes <em>Reported</em>."><strong>Assinatura.</strong> O médico assina e libera. O laudo recebe um código de verificação e o exame passa a <em>Laudado</em>.</li>
+          <li data-en="<strong>Delivery and checking.</strong> The report can be printed or saved as PDF, and anyone can check its authenticity on the verification page."><strong>Entrega e conferência.</strong> O laudo pode ser impresso ou salvo em PDF, e qualquer pessoa confere a autenticidade na página de verificação.</li>
+        </ol>
+        <p data-en="Every one of these steps is recorded in the exam log.">Todas essas etapas ficam registradas no log do exame.</p>
+      </section>
+
+      <section id="worklist">
+        <h2><span class="doc-ic">{{ svg('lucide:list-checks', { class: 'h-4 w-4' }) }}</span>Worklist <span class="doc-route">/worklist</span></h2>
+        <div class="doc-who"><span data-en="All roles">Todos os perfis</span></div>
+        <p data-en="The clinic’s single exam queue, sorted by urgency and report deadline.">A fila única de exames da clínica, ordenada pela urgência e pelo prazo do laudo.</p>
+        <ul>
+          <li data-en="<strong>Tabs by state:</strong> Waiting, Reporting and Reported."><strong>Abas por situação:</strong> Aguardando, Em laudo e Laudados.</li>
+          <li data-en="<strong>Quick queues:</strong> Urgent, In review and Asking for my opinion."><strong>Filas rápidas:</strong> Urgentes, Em revisão e Pedem minha opinião.</li>
+          <li data-en="<strong>Search</strong> by patient, medical record number or exam code."><strong>Busca</strong> por paciente, prontuário ou código do exame.</li>
+          <li data-en="<strong>Filters</strong> by period (creation or release date), physician, type and priority, with three sort orders: urgent first, oldest or newest."><strong>Filtros</strong> por período (data de criação ou de liberação), médico, tipo e prioridade, com três ordenações: urgentes primeiro, mais antigos ou mais recentes.</li>
+          <li data-en="<strong>Deadline on every exam:</strong> on time, due soon or overdue. For reported exams, it shows whether the report was on time."><strong>Prazo em cada exame:</strong> no prazo, vence em breve ou atrasado. Nos laudados, mostra se saiu no prazo.</li>
+          <li data-en="<strong>Signals on the exam row:</strong> pending questionnaire, critical result (with or without read receipt) and a pending or answered second opinion."><strong>Sinais na linha do exame:</strong> questionário pendente, resultado crítico (com ou sem confirmação de leitura) e segunda opinião pendente ou respondida.</li>
+          <li data-en="<strong>Actions on each exam:</strong> open in the viewer, take it, see the questionnaire, download the EDF file, see the log and delete it with a mandatory reason."><strong>Ações de cada exame:</strong> abrir no visualizador, assumir, ver o questionário, baixar o arquivo EDF, ver o log e excluir com motivo obrigatório.</li>
+          <li data-en="<strong>Reassignment</strong> (coordinator): moves the exam to another physician or back to the queue, with a reason and each physician’s current workload in view. The change goes to the log."><strong>Redistribuição</strong> (coordenador): passa o exame para outro médico ou de volta à fila, com motivo e a carga atual de cada médico à vista. A mudança fica no log.</li>
+          <li data-en="<strong>Notifications:</strong> the bell collects comment mentions, review requests and second-opinion requests."><strong>Notificações:</strong> o sino reúne menções em comentários, pedidos de revisão e de segunda opinião.</li>
+        </ul>
+      </section>
+
+      <section id="new-exam">
+        <h2><span class="doc-ic">{{ svg('lucide:file-plus', { class: 'h-4 w-4' }) }}</span><span data-en="New exam">Novo exame</span> <span class="doc-route">/exams/new</span></h2>
+        <div class="doc-who"><span data-en="Reception">Recepção</span><span data-en="Technician">Técnico</span></div>
+        <p data-en="A four-step wizard to put the exam in the queue.">Um assistente em quatro etapas para colocar o exame na fila.</p>
+        <ol>
+          <li data-en="<strong>Patient.</strong> Search by name, medical record number or CPF, or register a new patient. The record number is generated automatically. LGPD consent is recorded with its version, how it was collected and an optional authorization for teaching and research."><strong>Paciente.</strong> Busca por nome, prontuário ou CPF, ou cadastro de um novo paciente. O prontuário é gerado automaticamente. O consentimento LGPD é registrado com versão, forma de coleta e autorização opcional para ensino e pesquisa.</li>
+          <li data-en="<strong>File and details.</strong> Upload of the EDF or EDF+ file. The system reads channels, sampling rate and duration, suggests the exam type from the duration and warns if the name stored in the file differs from the patient or if the file looks incomplete. It also records the priority, date and time, device, activation procedures (hyperventilation, photic stimulation, sleep deprivation, spontaneous sleep), technician notes and the medical order (requester, ICD-10, insurer)."><strong>Arquivo e detalhes.</strong> Envio do arquivo EDF ou EDF+. O sistema lê canais, frequência de amostragem e duração, sugere o tipo de exame pela duração e avisa se o nome gravado no arquivo é diferente do paciente ou se o arquivo parece incompleto. Também ficam registrados a prioridade, a data e hora, o aparelho, os procedimentos de ativação (hiperventilação, fotoestimulação, privação de sono, sono espontâneo), as observações do técnico e o pedido médico (solicitante, CID-10, convênio).</li>
+          <li data-en="<strong>Clinical questionnaire.</strong> Indication, relevant history, date of the last seizure, hours of sleep, medications and sedation. It can be left for later: the exam shows on the worklist with the questionnaire pending."><strong>Questionário clínico.</strong> Indicação, histórico relevante, data da última crise, horas de sono, medicações e sedação. Pode ficar para depois: o exame aparece na worklist com o questionário pendente.</li>
+          <li data-en="<strong>Review.</strong> Check everything and send the exam to the worklist as <em>Waiting</em>."><strong>Revisão.</strong> Confere tudo e envia o exame para a worklist como <em>Aguardando</em>.</li>
+        </ol>
+      </section>
+
+      <section id="patients">
+        <h2><span class="doc-ic">{{ svg('lucide:contact', { class: 'h-4 w-4' }) }}</span><span data-en="Patients">Pacientes</span> <span class="doc-route">/patients</span></h2>
+        <div class="doc-who"><span data-en="All roles">Todos os perfis</span></div>
+        <ul>
+          <li data-en="<strong>Patient list</strong> with search by name, medical record number or CPF, number of exams and date of the last exam."><strong>Lista de pacientes</strong> com busca por nome, prontuário ou CPF, número de exames e data do último exame.</li>
+          <li data-en="<strong>Exam history</strong> for each patient, with status and conclusion (normal or abnormal), and a shortcut to a new exam."><strong>Histórico de exames</strong> de cada paciente, com status e conclusão (normal ou anormal), e atalho para um novo exame.</li>
+          <li><span data-en="<strong>Full record:</strong>"><strong>Cadastro completo:</strong></span>
+            <ul>
+              <li data-en="legal name and social name, gender identity;">nome civil e nome social, identidade de gênero;</li>
+              <li data-en="documents: CPF, CNS, ID card or foreign document, mother’s name;">documentos: CPF, CNS, RG ou documento estrangeiro, nome da mãe;</li>
+              <li data-en="contact details, with address lookup by postal code (CEP);">contato, com busca de endereço pelo CEP;</li>
+              <li data-en="health insurer or private care.">convênio ou atendimento particular.</li>
+            </ul>
+          </li>
+          <li data-en="<strong>Legal guardian</strong> required for patients under 18."><strong>Responsável legal</strong> obrigatório para menores de 18 anos.</li>
+          <li data-en="<strong>Validation:</strong> CPF, CNS, phone and e-mail are checked, and the system prevents duplicate CPFs."><strong>Validações:</strong> CPF, CNS, telefone e e-mail são conferidos, e o sistema impede CPF duplicado.</li>
+          <li data-en="<strong>LGPD consent</strong> with a summary of the purpose, legal basis (art. 11 of Law 13,709/2018), data sharing and patient rights."><strong>Consentimento LGPD</strong> com resumo da finalidade, base legal (art. 11 da Lei 13.709/2018), compartilhamento e direitos do paciente.</li>
+        </ul>
+      </section>
+
+      <section id="viewer">
+        <h2><span class="doc-ic">{{ svg('lucide:activity', { class: 'h-4 w-4' }) }}</span><span data-en="EEG viewer">Visualizador de EEG</span> <span class="doc-route">/viewer</span></h2>
+        <div class="doc-who"><span data-en="Technician">Técnico</span><span data-en="Resident">Residente</span><span data-en="Physician">Médico</span><span data-en="Coordinator">Coordenador</span></div>
+        <p data-en="The exam trace, read from the EDF/EDF+ file and drawn in the browser, with the report panel always at hand.">O traçado do exame, lido do arquivo EDF/EDF+ e desenhado no navegador, com o painel do laudo sempre ao lado.</p>
+
+        <h3 data-en="Display">Exibição</h3>
+        <ul>
+          <li data-en="<strong>Montages:</strong> longitudinal bipolar, transverse bipolar, referential and common average, with an editor to add, hide and adjust channels. Click a channel name for a quick adjustment."><strong>Montagens</strong> bipolar longitudinal, bipolar transversal, referencial e média comum, com um editor para incluir, ocultar e ajustar canais. Basta clicar no nome de um canal para um ajuste rápido.</li>
+          <li data-en="<strong>Sensitivity</strong> in µV/mm, with an automatic suggestion when the signal clips."><strong>Sensibilidade</strong> em µV/mm, com sugestão automática quando o sinal satura.</li>
+          <li data-en="<strong>Filters:</strong> high-pass, low-pass and 60 Hz notch."><strong>Filtros</strong> passa-alta, passa-baixa e notch de 60 Hz.</li>
+          <li data-en="<strong>Configurable page length</strong>, a timeline with the recording’s events and keyboard navigation."><strong>Duração da página</strong> configurável, linha do tempo com os eventos do registro e navegação por teclado.</li>
+          <li data-en="<strong>Open a file from your computer</strong> for viewing only, without changing the exam."><strong>Abrir um arquivo do computador</strong> só para visualização, sem alterar o exame.</li>
+        </ul>
+
+        <h3 data-en="Marks and measurements">Marcações e medidas</h3>
+        <ul>
+          <li data-en="<strong>Marks:</strong> click the trace to create one. They are saved with the exam and listed with the EDF+ file events. One click on the list jumps to the segment."><strong>Marcações:</strong> clique no traçado para criar uma. Elas ficam salvas no exame e listadas junto com os eventos do arquivo EDF+. Um clique na lista leva ao trecho.</li>
+          <li data-en="<strong>Ruler:</strong> drag on the trace to measure time, frequency and amplitude."><strong>Régua:</strong> arraste no traçado para medir tempo, frequência e amplitude.</li>
+          <li data-en="<strong>Selected segment:</strong> becomes a snapshot for the report or a clip of the exam, producing a new, already checked EDF file."><strong>Trecho selecionado:</strong> vira uma foto para o laudo ou um recorte do exame, gerando um novo arquivo EDF já conferido.</li>
+        </ul>
+
+        <h3 data-en="Analysis">Análise</h3>
+        <ul>
+          <li data-en="<strong>Spectral analysis and topographic map</strong> of the page on screen."><strong>Análise espectral e mapa topográfico</strong> da página em exibição.</li>
+          <li data-en="<strong>Whole-recording trends:</strong> spectrogram, aEEG, spikes and events, to quickly find segments of interest in long recordings."><strong>Tendências do registro inteiro:</strong> espectrograma, aEEG, espículas e eventos, para encontrar rapidamente os trechos de interesse em registros longos.</li>
+          <li data-en="<strong>Comparison with the previous exam</strong> of the same patient, side by side."><strong>Comparação com o exame anterior</strong> do mesmo paciente, lado a lado.</li>
+          <li data-en="<strong>Sleep:</strong> a hypnogram read from the file or scored by hand (30 s epochs, keys W, 1, 2, 3 and R), with total recording time, total sleep time and the other measures ready for the report."><strong>Sono:</strong> hipnograma lido do arquivo ou estagiado à mão (épocas de 30 s, teclas W, 1, 2, 3 e R), com tempo total de registro, tempo total de sono e as demais medidas prontas para o laudo.</li>
+          <li data-en="<strong>Automatic detection:</strong> a signal-processing algorithm points out spike-and-wave candidates with a confidence score. The physician accepts or dismisses each suggestion, and only accepted ones go into the report."><strong>Detecção automática:</strong> um algoritmo de processamento de sinal aponta candidatos a espícula-onda, com uma nota de confiança. O médico aceita ou descarta cada sugestão, e só as aceitas entram no laudo.</li>
+        </ul>
+
+        <h3 data-en="Teamwork">Trabalho em equipe</h3>
+        <ul>
+          <li data-en="<strong>Comments</strong> pinned to a segment or mark, with @mentions that notify the colleague through the bell. Comments never go into the report."><strong>Comentários</strong> presos a um trecho ou marcação, com @menções que avisam o colega pelo sino. Os comentários nunca entram no laudo.</li>
+          <li data-en="<strong>Critical result:</strong> the physician records a finding that needs immediate communication, who was notified and the read-back confirmation."><strong>Resultado crítico:</strong> o médico registra um achado que precisa de comunicação imediata, quem foi avisado e a confirmação de leitura (read-back).</li>
+          <li data-en="<strong>Exam log</strong> available from the menu."><strong>Log do exame</strong> acessível pelo menu.</li>
+        </ul>
+      </section>
+
+      <section id="report">
+        <h2><span class="doc-ic">{{ svg('lucide:file-pen-line', { class: 'h-4 w-4' }) }}</span><span data-en="Writing the report">Escrita do laudo</span></h2>
+        <div class="doc-who"><span data-en="Resident">Residente</span><span data-en="Physician">Médico</span><span data-en="Coordinator">Coordenador</span></div>
+        <p data-en="The report is written inside the viewer, without leaving the trace.">O laudo é escrito dentro do visualizador, sem sair do traçado.</p>
+        <ul>
+          <li data-en="<strong>Standard structure</strong> in three sections: technical data (filled in automatically from the file), description of findings and diagnostic impression."><strong>Estrutura padrão</strong> em três seções: dados técnicos (preenchidos automaticamente a partir do arquivo), descrição dos achados e impressão diagnóstica.</li>
+          <li data-en="<strong>Report templates:</strong> applying a template replaces the whole text."><strong>Modelos de laudo:</strong> aplicar um modelo substitui o texto inteiro.</li>
+          <li data-en="<strong>Ready-made phrases:</strong> inserted at the cursor."><strong>Frases prontas:</strong> entram onde está o cursor.</li>
+          <li data-en="<strong>Voice dictation</strong> (F2 key), with an adjustable vocabulary and spoken commands."><strong>Ditado por voz</strong> (tecla F2), com vocabulário ajustável e comandos falados.</li>
+          <li data-en="<strong>Automatically saved draft</strong> while the physician writes."><strong>Rascunho salvo automaticamente</strong> enquanto o médico escreve.</li>
+          <li data-en="<strong>Preview</strong> of the report as it will be printed."><strong>Prévia</strong> do laudo como ele será impresso.</li>
+          <li data-en="<strong>Sign and release</strong>, with confirmation. Once signed, the text no longer changes: corrections become an addendum or a new version."><strong>Assinar e liberar</strong>, com confirmação. Depois de assinado, o texto não muda mais: correções viram adendo ou nova versão.</li>
+        </ul>
+      </section>
+
+      <section id="review">
+        <h2><span class="doc-ic">{{ svg('lucide:messages-square', { class: 'h-4 w-4' }) }}</span><span data-en="Review and second opinion">Revisão e segunda opinião</span></h2>
+        <h3 data-en="Resident review">Revisão do residente</h3>
+        <ol>
+          <li data-en="The resident writes the report and sends it to the supervisor for review.">O residente escreve o laudo e o envia para revisão do preceptor.</li>
+          <li data-en="The exam shows up for the supervisor in the <em>In review</em> queue and in the bell.">O exame aparece para o preceptor na fila <em>Em revisão</em> e no sino.</li>
+          <li data-en="The supervisor approves and signs it, or sends it back with what needs to change.">O preceptor aprova e assina, ou devolve com o que precisa ser ajustado.</li>
+          <li data-en="The final report records who wrote it and who reviewed it.">O laudo final registra quem elaborou e quem revisou.</li>
+        </ol>
+        <h3 data-en="Second opinion">Segunda opinião</h3>
+        <ul>
+          <li data-en="Any physician can ask a colleague’s opinion on the exam, with a question.">Qualquer médico pode pedir a opinião de um colega sobre o exame, com uma pergunta.</li>
+          <li data-en="The colleague sees the request in the <em>Asking for my opinion</em> queue and answers inside the exam.">O colega vê o pedido na fila <em>Pedem minha opinião</em> e responde dentro do exame.</li>
+          <li data-en="The request and the answer are recorded in the log.">Pedido e resposta ficam registrados no log.</li>
+        </ul>
+      </section>
+
+      <section id="signed-report">
+        <h2><span class="doc-ic">{{ svg('lucide:file-check', { class: 'h-4 w-4' }) }}</span><span data-en="Released report">Laudo liberado</span> <span class="doc-route">/report</span></h2>
+        <div class="doc-who"><span data-en="All roles">Todos os perfis</span></div>
+        <figure><img src="/images/gallery/report.png" width="1600" height="900" alt="Laudo de EEG assinado com QR code de verificação" data-en-alt="Signed EEG report with a verification QR code" loading="lazy" /></figure>
+        <ul>
+          <li data-en="<strong>Final document:</strong> clinic header, patient and order data (requester, ICD-10, insurer), the three report sections, and a signature with name, medical license (CRM) and signature image."><strong>Documento final:</strong> cabeçalho da clínica, dados do paciente e do pedido (solicitante, CID-10, convênio), as três seções do laudo, e assinatura com nome, CRM e imagem da assinatura.</li>
+          <li data-en="<strong>Verification code and QR code</strong>, generated from the SHA-256 hash of the signed content."><strong>Código de verificação e QR code</strong>, gerados a partir do hash SHA-256 do conteúdo assinado.</li>
+          <li data-en="<strong>Complete or de-identified version:</strong> the de-identified one removes name, medical record number and date of birth, for teaching, research and second opinions."><strong>Versão completa ou anonimizada:</strong> a anonimizada remove nome, prontuário e data de nascimento, para ensino, pesquisa e segunda opinião.</li>
+          <li data-en="<strong>PDF</strong> through the browser’s print dialog."><strong>PDF</strong> pela janela de impressão do navegador.</li>
+          <li><span data-en="<strong>Versions and addenda:</strong> a signed report is never deleted."><strong>Versões e adendos:</strong> o laudo assinado nunca é apagado.</span>
+            <ul>
+              <li data-en="An <em>addendum</em> appends information at the end and keeps the verification code.">O <em>adendo</em> acrescenta uma informação ao final e mantém o código de verificação.</li>
+              <li data-en="A <em>new version</em> corrects the text. The previous version stays in the history, and the old code now says it was superseded.">A <em>nova versão</em> corrige o texto. A versão anterior fica no histórico, e o código antigo passa a avisar que foi substituído.</li>
+              <li data-en="In both cases, a reason is required.">Nos dois casos, o motivo é obrigatório.</li>
+            </ul>
+          </li>
+          <li data-en="<strong>History</strong> of the report and access to the full exam log."><strong>Histórico</strong> do laudo e acesso ao log completo do exame.</li>
+        </ul>
+      </section>
+
+      <section id="verification">
+        <h2><span class="doc-ic">{{ svg('lucide:shield-check', { class: 'h-4 w-4' }) }}</span><span data-en="Public verification">Verificação pública</span> <span class="doc-route">/verify</span></h2>
+        <div class="doc-who"><span data-en="Anyone, no sign-in">Qualquer pessoa, sem login</span></div>
+        <p data-en="Whoever receives the report checks that it is authentic with the QR code or by typing the verification code.">Quem recebe o laudo confere se ele é autêntico pelo QR code ou digitando o código de verificação.</p>
+        <ul>
+          <li data-en="The page shows the exam code, type, date, the patient’s initials, who signed it and the report’s status (valid or superseded by a new version).">A página mostra o código do exame, o tipo, a data, as iniciais do paciente, quem assinou e a situação do laudo (válido ou substituído por nova versão).</li>
+          <li data-en="The clinical content <strong>never</strong> appears on the verification page.">O conteúdo clínico <strong>nunca</strong> aparece na verificação.</li>
+          <li data-en="Every lookup is recorded in the exam log.">Cada consulta fica registrada no log do exame.</li>
+        </ul>
+      </section>
+
+      <section id="templates">
+        <h2><span class="doc-ic">{{ svg('lucide:library', { class: 'h-4 w-4' }) }}</span><span data-en="Templates">Modelos</span> <span class="doc-route">/templates</span></h2>
+        <div class="doc-who"><span data-en="Resident">Residente</span><span data-en="Physician">Médico</span><span data-en="Coordinator">Coordenador</span></div>
+        <ul>
+          <li data-en="<strong>Report templates:</strong> complete reports to start writing from, which can be limited to one exam type. They can be created, edited, duplicated and deleted. Default templates ship with the system."><strong>Modelos de laudo:</strong> laudos completos para começar a escrita, que podem ser restritos a um tipo de exame. Podem ser criados, editados, duplicados e excluídos. Os modelos padrão vêm com o sistema.</li>
+          <li data-en="<strong>Phrase templates:</strong> ready-made phrases organized by category, such as background activity or conclusion, to insert while writing."><strong>Modelos de frase:</strong> frases prontas organizadas por categoria, como atividade de base ou conclusão, para inserir durante a escrita.</li>
+          <li data-en="Search by name, text or category.">Busca por nome, texto ou categoria.</li>
+        </ul>
+      </section>
+
+      <section id="dashboard">
+        <h2><span class="doc-ic">{{ svg('lucide:layout-dashboard', { class: 'h-4 w-4' }) }}</span>Dashboard <span class="doc-route">/dashboard</span></h2>
+        <div class="doc-who"><span data-en="All roles">Todos os perfis</span></div>
+        <figure><img src="/images/gallery/dashboard.png" width="1600" height="900" alt="Dashboard com indicadores da fila, prazo do laudo e produtividade" data-en-alt="Dashboard with queue indicators, report deadlines and output" loading="lazy" /></figure>
+        <ul>
+          <li data-en="<strong>Current indicators:</strong> exams waiting for a report (with the average wait), urgent exams in the queue, exams being reported and exams reported in the last 24 hours."><strong>Indicadores do momento:</strong> exames aguardando laudo (com a espera média), urgentes na fila, em laudo e laudados nas últimas 24 horas.</li>
+          <li data-en="<strong>Exams received</strong> in the last 14 days and <strong>breakdown by type</strong> over the last 30 days."><strong>Exames recebidos</strong> nos últimos 14 dias e <strong>distribuição por tipo</strong> nos últimos 30 dias.</li>
+          <li data-en="<strong>Report deadline:</strong> share of reports released on time, by priority. The coordinator adjusts the deadlines per exam type right here."><strong>Prazo do laudo:</strong> percentual de laudos liberados no prazo, por prioridade. O coordenador ajusta os prazos por tipo de exame direto daqui.</li>
+          <li data-en="<strong>Output per physician:</strong> reports signed in 30 days, average per working day, mean and median time to report, share on time and open exams."><strong>Produtividade por médico:</strong> laudos assinados em 30 dias, média por dia útil, tempo médio e mediano até o laudo, percentual no prazo e exames em aberto.</li>
+          <li data-en="<strong>Needs attention now:</strong> lists of urgent exams waiting and of exams whose deadline is running out."><strong>Atenção imediata:</strong> listas de urgentes aguardando e de exames com prazo vencendo.</li>
+        </ul>
+      </section>
+
+      <section id="settings">
+        <h2><span class="doc-ic">{{ svg('lucide:settings', { class: 'h-4 w-4' }) }}</span><span data-en="Settings">Configurações</span> <span class="doc-route">/settings</span></h2>
+        <h3 data-en="My profile <span class='font-normal text-slate-500'>(physicians)</span>">Meu perfil <span class="font-normal text-slate-500">(médicos)</span></h3>
+        <ul>
+          <li data-en="Professional details printed on the report: medical license (CRM), specialty and field of practice.">Dados profissionais que saem no laudo: CRM, especialidade e área de atuação.</li>
+          <li data-en="Signature image, drawn on screen or uploaded as a file, with a preview of the footer.">Imagem da assinatura, desenhada na tela ou enviada como arquivo, com prévia do rodapé.</li>
+          <li data-en="Reports already signed keep the details from the time of signing.">Laudos já assinados mantêm os dados da época da assinatura.</li>
+        </ul>
+        <h3 data-en="Clinic and report <span class='font-normal text-slate-500'>(coordinator)</span>">Clínica e laudo <span class="font-normal text-slate-500">(coordenador)</span></h3>
+        <ul>
+          <li data-en="The clinic’s name, legal name, address and phone.">Nome, razão social, endereço e telefone da clínica.</li>
+          <li data-en="Medical director registered with the CRM.">Responsável técnico perante o CRM.</li>
+          <li data-en="Report header and footer: logo, accent color, footer text, display of the QR code and the medical director, with a preview.">Cabeçalho e rodapé do laudo: logotipo, cor de destaque, texto do rodapé, exibição do QR code e do responsável técnico, com prévia.</li>
+        </ul>
+        <h3 data-en="Users and roles <span class='font-normal text-slate-500'>(coordinator)</span>">Usuários e perfis <span class="font-normal text-slate-500">(coordenador)</span></h3>
+        <ul>
+          <li data-en="Creating users with a temporary password of at least 8 characters.">Criação de usuários com senha provisória de no mínimo 8 caracteres.</li>
+          <li data-en="Setting the role, who is a coordinator and each resident’s supervisor.">Definição do perfil, de quem é coordenador e do preceptor de cada residente.</li>
+          <li data-en="Turning access on and off. An inactive user cannot sign in.">Ativação e desativação de acesso. Um usuário inativo não consegue entrar.</li>
+          <li data-en="Search by name or e-mail, and the date of the last access.">Busca por nome ou e-mail e data do último acesso.</li>
+        </ul>
+      </section>
+
+      <section id="assistant">
+        <h2><span class="doc-ic">{{ svg('lucide:sparkles', { class: 'h-4 w-4' }) }}</span><span data-en="AI assistant">Assistente de IA</span> <span class="doc-route">/assistant</span></h2>
+        <div class="doc-who"><span data-en="Optional">Opcional</span><span>Experimental</span></div>
+        <p data-en="A chat assistant in two places. It currently uses Google Gemini (<code>gemini-3.1-flash-lite</code>), and the provider can be swapped for another one, such as OpenAI or a local model.">Um assistente de conversa em dois lugares. Hoje ele usa o Google Gemini (<code>gemini-3.1-flash-lite</code>), e o provedor pode ser trocado por outro, como OpenAI ou um modelo local.</p>
+        <h3 data-en="Assistant screen">Tela do assistente</h3>
+        <ul>
+          <li data-en="Summarizes the day’s queue, points out urgent exams and deadlines running out, and explains EEG terms.">Resume a fila do dia, aponta urgentes e prazos vencendo e explica termos de EEG.</li>
+          <li data-en="Helps with the system, for example by explaining how to register an exam or what each status means.">Ajuda a usar o sistema, por exemplo explicando como cadastrar um exame ou o que significa cada status.</li>
+          <li data-en="Keeps the conversation history, with search.">Guarda o histórico de conversas, com busca.</li>
+        </ul>
+        <h3 data-en="Viewer panel">Painel no visualizador</h3>
+        <ul>
+          <li data-en="Talks about the open exam: summarizes marks and events, compares with the previous exam and drafts the report.">Conversa sobre o exame aberto: resume marcações e eventos, compara com o exame anterior e monta um rascunho do laudo.</li>
+          <li data-en="Times mentioned in the answer become links to that segment of the trace.">Os horários citados na resposta viram links para o trecho do traçado.</li>
+          <li data-en="The <em>Insert into report</em> button sends the text to the editor. Only physicians see this button.">O botão <em>Inserir no laudo</em> leva o texto para o editor. Só médicos veem esse botão.</li>
+        </ul>
+        <h3 data-en="Safeguards">Garantias</h3>
+        <ul>
+          <li data-en="The assistant only sees what the user’s role can see.">O assistente só vê o que o perfil do usuário pode ver.</li>
+          <li data-en="Patient names, CPF numbers, phone numbers and e-mail addresses are removed on the server before any text reaches the AI provider.">Nome de paciente, CPF, telefone e e-mail são removidos no servidor antes de qualquer texto chegar ao provedor de IA.</li>
+          <li data-en="The assistant only suggests. Nothing goes into the report without the physician’s action and signature.">O assistente só sugere. Nada entra no laudo sem a ação e a assinatura do médico.</li>
+          <li data-en="Without an API key, the assistant stays off and the screens show demo answers.">Sem chave de API configurada, o assistente fica desligado e as telas mostram respostas de demonstração.</li>
+        </ul>
+      </section>
+
+      <section id="security">
+        <h2><span class="doc-ic">{{ svg('lucide:lock', { class: 'h-4 w-4' }) }}</span><span data-en="Security and privacy">Segurança e privacidade</span></h2>
+        <ul>
+          <li data-en="<strong>Access:</strong> sign-in with hashed passwords, cookie sessions and CSRF protection on every change."><strong>Acesso:</strong> login com senha guardada em hash, sessão por cookie e proteção contra CSRF em todas as alterações.</li>
+          <li data-en="<strong>Server-side permissions:</strong> every page and every write is checked against the user’s role."><strong>Permissões no servidor:</strong> cada página e cada gravação é conferida contra o perfil do usuário.</li>
+          <li data-en="<strong>Traceability:</strong> the exam log is protected in the database itself and cannot be changed or deleted, not even by the system. The author of each entry is set by the server, not by the browser."><strong>Rastreabilidade:</strong> o log do exame é protegido no próprio banco de dados e não pode ser alterado nem apagado, nem pelo sistema. O autor de cada registro é definido pelo servidor, não pelo navegador.</li>
+          <li data-en="<strong>LGPD:</strong> versioned consent in the patient record and a de-identified version of the report."><strong>LGPD:</strong> consentimento versionado no cadastro do paciente e versão anonimizada do laudo.</li>
+          <li data-en="<strong>Deletion with a reason:</strong> a deleted exam leaves the queue, but the reason stays on record."><strong>Exclusão com motivo:</strong> um exame excluído sai da fila, mas o motivo fica registrado.</li>
+          <li data-en="<strong>Verification without exposure:</strong> the public page confirms authenticity without showing the clinical content."><strong>Verificação sem exposição:</strong> a página pública confirma a autenticidade sem mostrar o conteúdo clínico.</li>
+          <li data-en="<strong>AI with de-identified data:</strong> patient identifiers are never sent to the provider."><strong>IA com dados anonimizados:</strong> identificadores do paciente nunca são enviados ao provedor.</li>
+        </ul>
+      </section>
+
+      <section id="architecture">
+        <h2><span class="doc-ic">{{ svg('lucide:blocks', { class: 'h-4 w-4' }) }}</span><span data-en="Architecture">Arquitetura</span></h2>
+        <p data-en="A single web application, rendered on the server. There is no separate front-end service, queue or cache: only Node.js and PostgreSQL.">Uma única aplicação web, renderizada no servidor. Não há serviço separado para a interface, fila ou cache: só Node.js e PostgreSQL.</p>
+
+        <h3 data-en="Technologies">Tecnologias</h3>
+        <table>
+          <thead><tr><th data-en="Layer">Camada</th><th data-en="Technology">Tecnologia</th></tr></thead>
+          <tbody>
+            <tr><td data-en="<strong>Server</strong>"><strong>Servidor</strong></td><td data-en="AdonisJS 7, in TypeScript, on Node.js 24.">AdonisJS 7, em TypeScript, sobre Node.js 24.</td></tr>
+            <tr><td data-en="<strong>Database</strong>"><strong>Banco de dados</strong></td><td data-en="PostgreSQL, accessed through the Lucid ORM, with migrations.">PostgreSQL, acessado pelo ORM Lucid, com migrations.</td></tr>
+            <tr><td data-en="<strong>Validation</strong>"><strong>Validação</strong></td><td>VineJS.</td></tr>
+            <tr><td data-en="<strong>Sign-in and security</strong>"><strong>Login e segurança</strong></td><td data-en="AdonisJS Auth (cookie session) and Shield (CSRF and security headers).">AdonisJS Auth (sessão por cookie) e Shield (CSRF e cabeçalhos de segurança).</td></tr>
+            <tr><td data-en="<strong>Pages</strong>"><strong>Páginas</strong></td><td data-en="Edge templates rendered on the server.">Templates Edge renderizados no servidor.</td></tr>
+            <tr><td><strong>CSS</strong></td><td data-en="Tailwind CSS v4, built by Vite. Inter and JetBrains Mono fonts.">Tailwind CSS v4, compilado pelo Vite. Fontes Inter e JetBrains Mono.</td></tr>
+            <tr><td data-en="<strong>Screen JavaScript</strong>"><strong>JavaScript das telas</strong></td><td data-en="Plain JavaScript in the browser, with no framework: one file per screen.">JavaScript puro no navegador, sem framework: um arquivo por tela.</td></tr>
+            <tr><td data-en="<strong>Browser libraries</strong>"><strong>Bibliotecas no navegador</strong></td><td data-en="Quill (report editor), Lucide (icons) and qrcode-generator (report QR code).">Quill (editor do laudo), Lucide (ícones) e qrcode-generator (QR code do laudo).</td></tr>
+            <tr><td data-en="<strong>EEG reading</strong>"><strong>Leitura do EEG</strong></td><td data-en="Its own EDF/EDF+ reader, in JavaScript, running in the browser. Filters, montages and analyses also run there.">Leitor de EDF/EDF+ próprio, em JavaScript, que roda no navegador. Filtros, montagens e análises também rodam ali.</td></tr>
+            <tr><td data-en="<strong>AI (optional)</strong>"><strong>IA (opcional)</strong></td><td data-en="AI SDK with <code>@ai-sdk/google</code> (Gemini).">AI SDK com <code>@ai-sdk/google</code> (Gemini).</td></tr>
+            <tr><td data-en="<strong>Tests</strong>"><strong>Testes</strong></td><td data-en="Japa (unit, functional and browser) with Playwright.">Japa (unitários, funcionais e de navegador) com Playwright.</td></tr>
+          </tbody>
+        </table>
+
+        <h3 data-en="How the parts talk">Como as partes se conversam</h3>
+        <ol>
+          <li data-en="The browser asks for a screen, such as <code>/worklist</code>. The server checks the sign-in and the role’s permission.">O navegador pede uma tela, como <code>/worklist</code>. O servidor confere o login e a permissão do perfil.</li>
+          <li data-en="The server loads from PostgreSQL only what that role can see and returns the Edge page with that data embedded.">O servidor carrega do PostgreSQL só o que aquele perfil pode ver e devolve a página Edge com esses dados embutidos.</li>
+          <li data-en="The screen’s JavaScript draws the interface from that data.">O JavaScript da tela desenha a interface a partir desses dados.</li>
+          <li data-en="Each change goes to the API (<code>/api/state</code>). The server validates it, checks the permission and writes it to the tables.">Cada alteração vai para a API (<code>/api/state</code>). O servidor valida, confere a permissão e grava nas tabelas.</li>
+          <li data-en="EDF files are stored on disk and served only to signed-in users. The browser reads the file and draws the trace.">Os arquivos EDF ficam em disco e só são entregues a usuários logados. O navegador lê o arquivo e desenha o traçado.</li>
+          <li data-en="Every action on an exam goes to the log, which a database trigger protects against changes and deletion.">Cada ação no exame vai para o log, que um trigger do banco protege contra alteração e exclusão.</li>
+        </ol>
+
+        <h3 data-en="Folders">Pastas</h3>
+        <table>
+          <thead><tr><th data-en="Folder">Pasta</th><th data-en="What is there">O que tem</th></tr></thead>
+          <tbody>
+            <tr><td><code>app/controllers</code></td><td data-en="Receive requests: pages, the state API, EDF files, sign-in and report verification.">Recebem as requisições: páginas, API de estado, arquivos EDF, login e verificação do laudo.</td></tr>
+            <tr><td><code>app/services</code></td><td data-en="<code>state_service.ts</code>: maps screen state to database tables and back.">O <code>state_service.ts</code>, que traduz o estado das telas para as tabelas do banco e de volta.</td></tr>
+            <tr><td><code>app/abilities</code></td><td data-en="Roles and permissions (<code>roles.ts</code>), checked on every route.">Perfis e permissões (<code>roles.ts</code>), conferidos em todas as rotas.</td></tr>
+            <tr><td><code>app/models</code></td><td data-en="Lucid models: clinic, user, patient and exam.">Modelos do Lucid: clínica, usuário, paciente e exame.</td></tr>
+            <tr><td><code>app/validators</code>, <code>app/middleware</code></td><td data-en="Input validation and the sign-in middlewares.">Validação dos dados de entrada e os middlewares de login.</td></tr>
+            <tr><td><code>app/api/public</code></td><td data-en="The public API: token check, rate limits, validation and the <code>/api/v1</code> controllers.">A API pública: verificação de token, limites de uso, validação e os controllers de <code>/api/v1</code>.</td></tr>
+            <tr><td><code>app/assistant</code></td><td data-en="The AI assistant: providers, prompt, de-identification and its route.">O assistente de IA: provedores, prompt, anonimização e a rota.</td></tr>
+            <tr><td><code>start</code>, <code>config</code></td><td data-en="Routes (<code>start/routes.ts</code>), environment variables (<code>start/env.ts</code>) and configuration.">Rotas (<code>start/routes.ts</code>), variáveis de ambiente (<code>start/env.ts</code>) e configurações.</td></tr>
+            <tr><td><code>database/migrations</code></td><td data-en="The database schema, one migration per table.">O esquema do banco, uma migration por tabela.</td></tr>
+            <tr><td><code>database/seeders</code>, <code>database/samples</code></td><td data-en="The demo clinic and the public EDF recordings it uses.">A clínica de demonstração e os exames EDF públicos que ela usa.</td></tr>
+            <tr><td><code>resources/views</code></td><td data-en="Edge pages: <code>pages/</code> has one per screen, and <code>components/</code> holds the layouts, header and footer.">Páginas Edge: <code>pages/</code> tem uma por tela, e <code>components/</code> guarda os layouts, o topo e o rodapé.</td></tr>
+            <tr><td><code>resources/css</code></td><td data-en="Tailwind styles: <code>site.css</code> for the home page and docs, and <code>pages/</code> with one file per screen.">Estilos em Tailwind: <code>site.css</code> para a página inicial e a documentação, e <code>pages/</code> com um arquivo por tela.</td></tr>
+            <tr><td><code>resources/js</code></td><td data-en="Code bundled by Vite: the home page script and the browser libraries (editor, icons, QR code).">Código empacotado pelo Vite: o script da página inicial e as bibliotecas do navegador (editor, ícones, QR code).</td></tr>
+            <tr><td><code>public/js</code></td><td data-en="Screen JavaScript: <code>pages/</code> with one file per screen, the EDF reader (<code>edf.js</code>), the viewer tools (<code>vis-*.js</code>) and server communication (<code>store.js</code>, <code>ai.js</code>).">JavaScript das telas: <code>pages/</code> com um arquivo por tela, o leitor de EDF (<code>edf.js</code>), as ferramentas do visualizador (<code>vis-*.js</code>) e a comunicação com o servidor (<code>store.js</code>, <code>ai.js</code>).</td></tr>
+            <tr><td><code>storage/edf</code></td><td data-en="Uploaded EDF files, by clinic and exam.">Arquivos EDF enviados, por clínica e exame.</td></tr>
+            <tr><td><code>tests</code></td><td data-en="Unit, functional and browser tests.">Testes unitários, funcionais e de navegador.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="api">
+        <h2><span class="doc-ic">{{ svg('lucide:plug', { class: 'h-4 w-4' }) }}</span><span data-en="Public API">API pública</span></h2>
+        <p data-en="The public API lets other clinic systems, such as scheduling, the EEG device or the medical record, register patients and exams, send the EDF file and fetch the released report. It is meant for server-to-server calls.">A API pública permite que outros sistemas da clínica, como a agenda, o aparelho de EEG ou o prontuário, cadastrem pacientes e exames, enviem o arquivo EDF e busquem o laudo liberado. Ela é feita para chamadas entre servidores.</p>
+
+        <div class="doc-note">
+          {{ svg('lucide:info', { class: 'mt-0.5 h-4 w-4 shrink-0' }) }}
+          <p data-en="<strong>The API only returns JSON.</strong> The report in PDF is <strong>not supported at the moment</strong>. A request that asks only for another format, such as <code>Accept: application/pdf</code>, receives <code>406 Not Acceptable</code>."><strong>A API responde só em JSON.</strong> O laudo em PDF <strong>não é suportado no momento</strong>. Uma requisição que peça só outro formato, como <code>Accept: application/pdf</code>, recebe <code>406 Not Acceptable</code>.</p>
+        </div>
+
+        <h3 data-en="Base URL">URL base</h3>
+<pre><code>https://&lt;your-server&gt;/api/v1</code></pre>
+        <p data-en="Always use HTTPS. Without it, the token travels in plain text.">Use sempre HTTPS. Sem ele, o token trafega em texto aberto.</p>
+
+        <h3 data-en="Authentication">Autenticação</h3>
+        <p data-en="Every request carries a token in the <code>Authorization</code> header, using the Bearer scheme:">Toda requisição leva um token no cabeçalho <code>Authorization</code>, no esquema Bearer:</p>
+<pre><code>Authorization: Bearer neo_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</code></pre>
+        <ul>
+          <li data-en="The coordinator creates tokens in <strong>Settings › Integrations</strong>. Each token belongs to one clinic and only sees that clinic’s data.">O coordenador cria os tokens em <strong>Configurações › Integrações</strong>. Cada token pertence a uma clínica e só enxerga os dados dela.</li>
+          <li data-en="The token is shown <strong>only once</strong>, when it is created. The system keeps only a hash of it, so a lost token cannot be recovered: create a new one.">O token é mostrado <strong>uma única vez</strong>, na criação. O sistema guarda só um hash dele, então um token perdido não pode ser recuperado: crie outro.</li>
+          <li data-en="Validity: <strong>3 months</strong>, <strong>1 year</strong> or <strong>no expiry</strong>. A token can be deactivated and reactivated at any time; a deactivated token stops working immediately.">Validade: <strong>3 meses</strong>, <strong>1 ano</strong> ou <strong>sem prazo</strong>. O token pode ser desativado e reativado a qualquer momento; desativado, ele para de funcionar na hora.</li>
+          <li data-en="A missing, invalid, expired or deactivated token receives <code>401</code>, with the header <code>WWW-Authenticate: Bearer</code>.">Token ausente, inválido, vencido ou desativado recebe <code>401</code>, com o cabeçalho <code>WWW-Authenticate: Bearer</code>.</li>
+        </ul>
+
+        <h3 data-en="Request headers">Cabeçalhos da requisição</h3>
+        <table>
+          <thead><tr><th data-en="Header">Cabeçalho</th><th data-en="Value">Valor</th><th data-en="When">Quando</th></tr></thead>
+          <tbody>
+            <tr><td><code>Authorization</code></td><td><code>Bearer neo_…</code></td><td data-en="Always.">Sempre.</td></tr>
+            <tr><td><code>Accept</code></td><td><code>application/json</code></td><td data-en="Recommended. Without it, JSON is assumed.">Recomendado. Sem ele, vale JSON.</td></tr>
+            <tr><td><code>Content-Type</code></td><td><code>application/json</code></td><td data-en="Requests with a JSON body.">Requisições com corpo JSON.</td></tr>
+            <tr><td><code>Content-Type</code></td><td><code>multipart/form-data</code></td><td data-en="Sending the EDF file.">Envio do arquivo EDF.</td></tr>
+          </tbody>
+        </table>
+        <p data-en="Every response carries <code>Cache-Control: no-store</code>, so clinical data is not kept in intermediate caches.">Toda resposta leva <code>Cache-Control: no-store</code>, para que dados clínicos não fiquem em caches intermediários.</p>
+
+        <h3 data-en="Endpoints">Endpoints</h3>
+        <table>
+          <thead><tr><th data-en="Method">Método</th><th data-en="Path">Caminho</th><th data-en="What it does">O que faz</th></tr></thead>
+          <tbody>
+            <tr><td><code>POST</code></td><td><code>/patients</code></td><td data-en="Registers a patient with LGPD consent.">Cadastra um paciente com o consentimento LGPD.</td></tr>
+            <tr><td><code>POST</code></td><td><code>/exams</code></td><td data-en="Creates an exam for a patient.">Cria um exame para um paciente.</td></tr>
+            <tr><td><code>POST</code></td><td><code>/exams/{code}/file</code></td><td data-en="Sends the exam’s EDF file.">Envia o arquivo EDF do exame.</td></tr>
+            <tr><td><code>GET</code></td><td><code>/exams/{code}</code></td><td data-en="Returns the exam status.">Retorna o status do exame.</td></tr>
+            <tr><td><code>GET</code></td><td><code>/exams/{code}/report</code></td><td data-en="Returns the released report, in JSON.">Retorna o laudo liberado, em JSON.</td></tr>
+          </tbody>
+        </table>
+        <p data-en="<code>{code}</code> is the exam code returned on creation, such as <code>EX-2513</code>. Dates use ISO 8601 in UTC."><code>{code}</code> é o código do exame devolvido na criação, como <code>EX-2513</code>. Datas seguem a ISO 8601, em UTC.</p>
+
+        <h3><code>POST /api/v1/patients</code></h3>
+        <p data-en="Registers a patient. The record number (<code>mrn</code>) is generated by the server. Consent must be accepted.">Cadastra um paciente. O prontuário (<code>mrn</code>) é gerado pelo servidor. O consentimento precisa ser aceito.</p>
+        <table>
+          <thead><tr><th data-en="Field">Campo</th><th data-en="Type">Tipo</th><th data-en="Required">Obrigatório</th><th data-en="Rules">Regras</th></tr></thead>
+          <tbody>
+            <tr><td><code>name</code></td><td>string</td><td data-en="yes">sim</td><td data-en="2 to 200 characters.">2 a 200 caracteres.</td></tr>
+            <tr><td><code>birthDate</code></td><td>string</td><td data-en="yes">sim</td><td data-en="<code>YYYY-MM-DD</code>, not in the future."><code>AAAA-MM-DD</code>, não pode ser futura.</td></tr>
+            <tr><td><code>sex</code></td><td>string</td><td data-en="yes">sim</td><td><code>F</code>, <code>M</code></td></tr>
+            <tr><td><code>cpf</code></td><td>string</td><td data-en="no">não</td><td data-en="Valid CPF, with or without punctuation. Unique in the clinic.">CPF válido, com ou sem pontuação. Único na clínica.</td></tr>
+            <tr><td><code>phone</code></td><td>string</td><td data-en="no">não</td><td data-en="10 to 20 digits; may include <code>+</code>, spaces, parentheses and hyphens.">10 a 20 dígitos; aceita <code>+</code>, espaços, parênteses e hífen.</td></tr>
+            <tr><td><code>guardian</code></td><td>string</td><td data-en="under 18">menor de 18</td><td data-en="Name of the legal guardian, who signs the consent.">Nome do responsável legal, que assina o consentimento.</td></tr>
+            <tr><td><code>consent.accepted</code></td><td>boolean</td><td data-en="yes">sim</td><td data-en="Must be <code>true</code>.">Precisa ser <code>true</code>.</td></tr>
+            <tr><td><code>consent.channel</code></td><td>string</td><td data-en="yes">sim</td><td data-en="<code>digital</code> or <code>printed</code>."><code>digital</code> ou <code>printed</code>.</td></tr>
+            <tr><td><code>consent.research</code></td><td>boolean</td><td data-en="no">não</td><td data-en="Allows de-identified use in research. Default <code>false</code>.">Autoriza uso anonimizado em pesquisa. Padrão <code>false</code>.</td></tr>
+          </tbody>
+        </table>
+<pre><code>curl -X POST https://&lt;your-server&gt;/api/v1/patients \
+  -H "Authorization: Bearer $NEUROOPEN_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Marina Duarte",
+    "birthDate": "1990-04-12",
+    "sex": "F",
+    "cpf": "529.982.247-25",
+    "consent": { "accepted": true, "channel": "digital" }
+  }'</code></pre>
+        <p data-en="Response <code>201 Created</code>:">Resposta <code>201 Created</code>:</p>
+<pre><code>{
+  "patient": {
+    "mrn": "P-10483",
+    "name": "Marina Duarte",
+    "birthDate": "1990-04-12",
+    "sex": "F",
+    "createdAt": "2026-12-05T13:20:11.000Z"
+  }
+}</code></pre>
+        <table>
+          <thead><tr><th>Status</th><th data-en="When">Quando</th></tr></thead>
+          <tbody>
+            <tr><td><code>201</code></td><td data-en="Patient created.">Paciente criado.</td></tr>
+            <tr><td><code>409</code></td><td data-en="A patient with this CPF already exists. The body brings the existing record in <code>patient.mrn</code>.">Já existe paciente com esse CPF. O corpo traz o prontuário existente em <code>patient.mrn</code>.</td></tr>
+            <tr><td><code>422</code></td><td data-en="Invalid fields, consent not accepted or guardian missing for a minor.">Campos inválidos, consentimento não aceito ou responsável ausente para menor de idade.</td></tr>
+          </tbody>
+        </table>
+
+        <h3><code>POST /api/v1/exams</code></h3>
+        <p data-en="Creates a pending exam in the clinic queue. The exam code is generated by the server.">Cria um exame pendente na fila da clínica. O código do exame é gerado pelo servidor.</p>
+        <table>
+          <thead><tr><th data-en="Field">Campo</th><th data-en="Type">Tipo</th><th data-en="Required">Obrigatório</th><th data-en="Rules">Regras</th></tr></thead>
+          <tbody>
+            <tr><td><code>patientMrn</code></td><td>string</td><td data-en="yes">sim</td><td data-en="Record number of a patient of the clinic.">Prontuário de um paciente da clínica.</td></tr>
+            <tr><td><code>type</code></td><td>string</td><td data-en="yes">sim</td><td><code>routine</code>, <code>prolonged</code>, <code>sleep</code>, <code>video</code></td></tr>
+            <tr><td><code>priority</code></td><td>string</td><td data-en="no">não</td><td data-en="<code>routine</code> (default) or <code>urgent</code>."><code>routine</code> (padrão) ou <code>urgent</code>.</td></tr>
+            <tr><td><code>device</code></td><td>string</td><td data-en="no">não</td><td data-en="EEG device, up to 100 characters.">Aparelho de EEG, até 100 caracteres.</td></tr>
+            <tr><td><code>order.requester</code></td><td>object</td><td data-en="no">não</td><td data-en="<code>name</code> (required in the object) and <code>crm</code>."><code>name</code> (obrigatório no objeto) e <code>crm</code>.</td></tr>
+            <tr><td><code>order.cid</code></td><td>object</td><td data-en="no">não</td><td data-en="<code>code</code> in ICD-10 format, such as <code>G40.9</code>, and <code>label</code>."><code>code</code> no formato CID-10, como <code>G40.9</code>, e <code>label</code>.</td></tr>
+            <tr><td><code>order.insurance</code></td><td>object</td><td data-en="no">não</td><td data-en="<code>name</code> (required in the object), <code>plan</code> and <code>card</code>."><code>name</code> (obrigatório no objeto), <code>plan</code> e <code>card</code>.</td></tr>
+            <tr><td><code>order.tuss</code></td><td>object</td><td data-en="no">não</td><td data-en="<code>code</code> with 8 digits and <code>label</code>."><code>code</code> com 8 dígitos e <code>label</code>.</td></tr>
+            <tr><td><code>order.authorization</code></td><td>string</td><td data-en="no">não</td><td data-en="Insurance authorization number.">Número da autorização do convênio.</td></tr>
+            <tr><td><code>order.indication</code></td><td>string</td><td data-en="no">não</td><td data-en="Clinical indication, up to 2,000 characters.">Indicação clínica, até 2.000 caracteres.</td></tr>
+          </tbody>
+        </table>
+<pre><code>curl -X POST https://&lt;your-server&gt;/api/v1/exams \
+  -H "Authorization: Bearer $NEUROOPEN_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "patientMrn": "P-10483",
+    "type": "routine",
+    "priority": "urgent",
+    "order": {
+      "requester": { "name": "Dr. André Martins", "crm": "123456-SP" },
+      "cid": { "code": "G40.9" }
+    }
+  }'</code></pre>
+        <p data-en="Response <code>201 Created</code>:">Resposta <code>201 Created</code>:</p>
+<pre><code>{
+  "exam": {
+    "code": "EX-2513",
+    "status": "pending",
+    "type": "routine",
+    "priority": "urgent",
+    "patientMrn": "P-10483",
+    "createdAt": "2026-12-05T13:21:40.000Z",
+    "file": null,
+    "report": null
+  }
+}</code></pre>
+        <table>
+          <thead><tr><th>Status</th><th data-en="When">Quando</th></tr></thead>
+          <tbody>
+            <tr><td><code>201</code></td><td data-en="Exam created.">Exame criado.</td></tr>
+            <tr><td><code>422</code></td><td data-en="Invalid fields, or <code>patientMrn</code> not found in the clinic.">Campos inválidos, ou <code>patientMrn</code> não encontrado na clínica.</td></tr>
+          </tbody>
+        </table>
+
+        <h3><code>POST /api/v1/exams/{code}/file</code></h3>
+        <p data-en="Sends the exam’s EDF or EDF+ file, in the <code>file</code> field of a <code>multipart/form-data</code> body. Up to 1 GB, with the <code>.edf</code> extension. The server reads the file header and refuses anything that is not a valid recording. Each exam accepts a single file.">Envia o arquivo EDF ou EDF+ do exame, no campo <code>file</code> de um corpo <code>multipart/form-data</code>. Até 1 GB, com extensão <code>.edf</code>. O servidor lê o cabeçalho do arquivo e recusa o que não for um registro válido. Cada exame aceita um único arquivo.</p>
+<pre><code>curl -X POST https://&lt;your-server&gt;/api/v1/exams/EX-2513/file \
+  -H "Authorization: Bearer $NEUROOPEN_TOKEN" \
+  -F "file=@EX-2513.edf"</code></pre>
+        <p data-en="Response <code>201 Created</code>: the exam, with <code>file</code> filled in.">Resposta <code>201 Created</code>: o exame, com <code>file</code> preenchido.</p>
+<pre><code>{
+  "exam": {
+    "code": "EX-2513",
+    "status": "pending",
+    "file": { "channels": 21, "durationSec": 1260 },
+    ...
+  }
+}</code></pre>
+        <table>
+          <thead><tr><th>Status</th><th data-en="When">Quando</th></tr></thead>
+          <tbody>
+            <tr><td><code>201</code></td><td data-en="File received.">Arquivo recebido.</td></tr>
+            <tr><td><code>404</code></td><td data-en="Exam not found in the clinic.">Exame não encontrado na clínica.</td></tr>
+            <tr><td><code>409</code></td><td data-en="The exam already has a file.">O exame já tem arquivo.</td></tr>
+            <tr><td><code>422</code></td><td data-en="Field missing, wrong extension, over 1 GB, or not a valid EDF (<code>rule: edf</code>).">Campo ausente, extensão errada, acima de 1 GB ou EDF inválido (<code>rule: edf</code>).</td></tr>
+          </tbody>
+        </table>
+
+        <h3><code>GET /api/v1/exams/{code}</code></h3>
+        <p data-en="Returns the exam status. Use it to know when the report is ready: <code>report</code> stays <code>null</code> until the physician signs it.">Retorna o status do exame. Use para saber quando o laudo está pronto: <code>report</code> fica <code>null</code> até o médico assinar.</p>
+<pre><code>{
+  "exam": {
+    "code": "EX-2513",
+    "status": "reported",
+    "type": "routine",
+    "priority": "urgent",
+    "patientMrn": "P-10483",
+    "createdAt": "2026-12-05T13:21:40.000Z",
+    "file": { "channels": 21, "durationSec": 1260 },
+    "report": {
+      "version": 1,
+      "firstSignedAt": "2026-12-05T16:02:09.000Z",
+      "signedAt": "2026-12-05T16:02:09.000Z"
+    }
+  }
+}</code></pre>
+        <table>
+          <thead><tr><th><code>status</code></th><th data-en="Meaning">Significado</th></tr></thead>
+          <tbody>
+            <tr><td><code>pending</code></td><td data-en="Waiting in the queue.">Aguardando na fila.</td></tr>
+            <tr><td><code>in_progress</code></td><td data-en="A physician is writing the report.">Um médico está escrevendo o laudo.</td></tr>
+            <tr><td><code>reported</code></td><td data-en="Report signed and released.">Laudo assinado e liberado.</td></tr>
+          </tbody>
+        </table>
+        <p data-en="Status codes: <code>200</code>, or <code>404</code> if the exam does not exist in the clinic.">Códigos: <code>200</code>, ou <code>404</code> se o exame não existe na clínica.</p>
+
+        <h3><code>GET /api/v1/exams/{code}/report</code></h3>
+        <p data-en="Returns the released report in JSON. The text comes as HTML in <code>html</code>. <code>verification</code> brings the code and the public link that confirm the report is authentic. Each read is recorded in the exam log.">Retorna o laudo liberado em JSON. O texto vem em HTML no campo <code>html</code>. <code>verification</code> traz o código e o link público que confirmam a autenticidade do laudo. Cada leitura fica registrada no log do exame.</p>
+<pre><code>{
+  "report": {
+    "examCode": "EX-2513",
+    "format": "json",
+    "version": 1,
+    "firstSignedAt": "2026-12-05T16:02:09.000Z",
+    "signedAt": "2026-12-05T16:02:09.000Z",
+    "signedBy": { "name": "Dra. Helena Prado", "crm": "CRM-SP 112233" },
+    "conclusion": "normal",
+    "html": "&lt;h3&gt;Impressão diagnóstica&lt;/h3&gt;&lt;p&gt;…&lt;/p&gt;",
+    "addenda": [],
+    "verification": {
+      "code": "7F3A-91C2",
+      "url": "https://&lt;your-server&gt;/verify?c=7F3A91C2",
+      "hash": "7f3a91c2…"
+    }
+  }
+}</code></pre>
+        <table>
+          <thead><tr><th>Status</th><th data-en="When">Quando</th></tr></thead>
+          <tbody>
+            <tr><td><code>200</code></td><td data-en="Report returned.">Laudo retornado.</td></tr>
+            <tr><td><code>404</code></td><td data-en="Exam not found, or report not released yet.">Exame não encontrado, ou laudo ainda não liberado.</td></tr>
+            <tr><td><code>406</code></td><td data-en="The request asked for PDF or another format that is not JSON.">A requisição pediu PDF ou outro formato que não é JSON.</td></tr>
+          </tbody>
+        </table>
+
+        <h3 data-en="Errors">Erros</h3>
+        <p data-en="Every error has the same format. <code>field</code> and <code>rule</code> appear in validation errors.">Todo erro tem o mesmo formato. <code>field</code> e <code>rule</code> aparecem nos erros de validação.</p>
+<pre><code>{
+  "errors": [
+    { "message": "The cpf field must be a valid CPF", "field": "cpf", "rule": "cpf" }
+  ]
+}</code></pre>
+        <table>
+          <thead><tr><th>Status</th><th data-en="Meaning">Significado</th></tr></thead>
+          <tbody>
+            <tr><td><code>200 OK</code></td><td data-en="Success.">Sucesso.</td></tr>
+            <tr><td><code>201 Created</code></td><td data-en="Resource created.">Recurso criado.</td></tr>
+            <tr><td><code>401 Unauthorized</code></td><td data-en="Token missing, invalid, expired or deactivated.">Token ausente, inválido, vencido ou desativado.</td></tr>
+            <tr><td><code>404 Not Found</code></td><td data-en="Route, exam or report not found. Data from other clinics is also answered with 404.">Rota, exame ou laudo não encontrado. Dados de outra clínica também respondem 404.</td></tr>
+            <tr><td><code>406 Not Acceptable</code></td><td data-en="The <code>Accept</code> header does not allow JSON. PDF is not supported at the moment.">O cabeçalho <code>Accept</code> não aceita JSON. PDF não é suportado no momento.</td></tr>
+            <tr><td><code>409 Conflict</code></td><td data-en="Duplicate CPF, or the exam already has a file.">CPF duplicado, ou exame que já tem arquivo.</td></tr>
+            <tr><td><code>422 Unprocessable Entity</code></td><td data-en="Invalid data. See <code>errors[].field</code>.">Dados inválidos. Veja <code>errors[].field</code>.</td></tr>
+            <tr><td><code>429 Too Many Requests</code></td><td data-en="Limit reached. Wait the seconds in <code>Retry-After</code>.">Limite atingido. Espere os segundos do cabeçalho <code>Retry-After</code>.</td></tr>
+            <tr><td><code>500 Internal Server Error</code></td><td data-en="Unexpected failure. Details are not exposed in the response.">Falha inesperada. Os detalhes não são expostos na resposta.</td></tr>
+          </tbody>
+        </table>
+
+        <h3 data-en="Limits">Limites</h3>
+        <ul>
+          <li data-en="<strong>120 requests per minute</strong> per token.">Até <strong>120 requisições por minuto</strong> por token.</li>
+          <li data-en="<strong>20 failed authentications per minute</strong> per IP address. After that, the address is blocked until the minute ends.">Até <strong>20 falhas de autenticação por minuto</strong> por endereço IP. Depois disso, o endereço fica bloqueado até o fim do minuto.</li>
+        </ul>
+
+        <h3 data-en="Good practices">Boas práticas</h3>
+        <ul>
+          <li data-en="Keep the token as a secret on the server, such as in an environment variable. Never put it in a browser, an app, a URL or a log.">Guarde o token como segredo no servidor, como em variável de ambiente. Nunca o coloque em navegador, aplicativo, URL ou log.</li>
+          <li data-en="Create one token per system, with the shortest validity that works. If a token leaks, deactivate it and create another.">Crie um token por sistema, com a menor validade que atenda. Se um token vazar, desative-o e crie outro.</li>
+          <li data-en="Every action through the API goes to the exam log as <strong>API · token name</strong>, so give each token a clear name.">Toda ação feita pela API entra no log do exame como <strong>API · nome do token</strong>, então dê a cada token um nome claro.</li>
+          <li data-en="The API does not accept calls from browsers on other domains (no CORS). Call it from your server.">A API não aceita chamadas de navegador em outro domínio (sem CORS). Chame a partir do seu servidor.</li>
+        </ul>
+      </section>
+
+      <section id="installation">
+        <h2><span class="doc-ic">{{ svg('lucide:server', { class: 'h-4 w-4' }) }}</span><span data-en="Installation">Instalação</span></h2>
+        <p data-en="Requirements: <strong>Node.js 24</strong> or newer and <strong>PostgreSQL</strong>.">Requisitos: <strong>Node.js 24</strong> ou mais recente e <strong>PostgreSQL</strong>.</p>
+<pre><code>git clone {{ repoUrl }}.git neuroopen
+cd neuroopen
+npm install
+cp .env.example .env
+node ace generate:key
+createdb neuroopen
+node ace migration:fresh --seed
+npm run dev</code></pre>
+        <p data-en="The system opens at <code>http://localhost:3333</code>. The <code>--seed</code> option creates a demo clinic with real EEG exams, 30 days of history and one user for each role, all with the password <code>neuroopen</code>. Use this data in development only.">O sistema abre em <code>http://localhost:3333</code>. O comando <code>--seed</code> cria uma clínica de demonstração com exames reais de EEG, 30 dias de histórico e um usuário de cada perfil, todos com a senha <code>neuroopen</code>. Use esses dados só em desenvolvimento.</p>
+        <h3 data-en="Configuration">Configuração</h3>
+        <table>
+          <thead><tr><th data-en="Variable">Variável</th><th data-en="What it is for">Para que serve</th></tr></thead>
+          <tbody>
+            <tr><td><code>DB_HOST</code>, <code>DB_USER</code>, <code>DB_PASSWORD</code>, <code>DB_DATABASE</code></td><td data-en="PostgreSQL connection.">Conexão com o PostgreSQL.</td></tr>
+            <tr><td><code>APP_KEY</code></td><td data-en="Encryption key, generated with <code>node ace generate:key</code>.">Chave de criptografia, gerada com <code>node ace generate:key</code>.</td></tr>
+            <tr><td><code>GEMINI_API_KEY</code></td><td data-en="Turns the AI assistant on. When empty, the assistant stays off.">Liga o assistente de IA. Vazia, o assistente fica desligado.</td></tr>
+            <tr><td><code>AI_PROVIDER</code>, <code>AI_MODEL</code></td><td data-en="AI provider and model. The defaults are <code>google</code> and <code>gemini-3.1-flash-lite</code>.">Provedor e modelo de IA. O padrão é <code>google</code> e <code>gemini-3.1-flash-lite</code>.</td></tr>
+          </tbody>
+        </table>
+        <p data-en="EDF files are stored in <code>storage/edf</code>. Back up this folder together with the database.">Os arquivos EDF ficam em <code>storage/edf</code>. Faça backup dessa pasta junto com o banco de dados.</p>
+        <p data-en="Developer details, such as tests, code structure and how to contribute, are in the <a href='{{ repoUrl }}#readme' target='_blank' rel='noopener' class='text-brand hover:underline'>repository README</a>.">Detalhes para desenvolvedores, como testes, estrutura do código e como contribuir, estão no <a href="{{ repoUrl }}#readme" target="_blank" rel="noopener" class="text-brand hover:underline">README do repositório</a>.</p>
+      </section>
+
+      <section id="scope">
+        <h2><span class="doc-ic">{{ svg('lucide:target', { class: 'h-4 w-4' }) }}</span><span data-en="Scope">Escopo</span></h2>
+        <p data-en="NeuroOpen focuses on the EEG workflow inside the clinic, from registration to a verifiable report. Out of scope:">O NeuroOpen se concentra no fluxo de EEG dentro da clínica, do cadastro ao laudo verificável. Ficam fora do escopo:</p>
+        <ul>
+          <li data-en="billing and invoicing;">faturamento e cobrança;</li>
+          <li data-en="a patient portal;">portal do paciente;</li>
+          <li data-en="DICOM/HL7 integration.">integração DICOM/HL7.</li>
+        </ul>
+        <p data-en="Suggestions and problems can be sent as a <a href='{{ repoUrl }}/issues' target='_blank' rel='noopener' class='text-brand hover:underline'>GitHub issue</a>.">Sugestões e problemas podem ser enviados como <a href="{{ repoUrl }}/issues" target="_blank" rel="noopener" class="text-brand hover:underline">issue no GitHub</a>.</p>
+      </section>
+    </article>
+  </div>
+
+  @!site.footer({ repoUrl, base: '/' })
+@end

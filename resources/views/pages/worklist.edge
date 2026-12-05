@@ -1,0 +1,287 @@
+@layouts.neuro({ title: "Worklist · NeuroOpen", css: 'resources/css/pages/worklist.css', vendor: ["resources/js/icons.js"], scripts: ["store","session","data","pages/worklist","examlog","notifications"], bodyClass: "bg-background text-foreground font-sans antialiased" })
+  @slot('head')
+  <script>
+    (() => {
+      const saved = localStorage.getItem("neuroopen-theme");
+      const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.classList.toggle("dark", dark);
+    })();
+  </script>
+  @end
+  <div class="flex min-h-screen">
+
+    <!-- ============ SIDEBAR ============ -->
+    <aside class="sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto border-r border-border bg-card lg:flex">
+      <div class="flex h-16 items-center gap-2.5 px-5 border-b border-border">
+        <svg viewBox="0 0 64 64" class="h-9 w-9 shrink-0" role="img" aria-label="NeuroOpen"><defs><linearGradient id="no-logo-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d64d8"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="18" fill="url(#no-logo-g)"/><path d="M19 45V19l8 13 4-7 14 20V19" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="leading-tight">
+          <p class="text-[15px] font-semibold tracking-tight">NeuroOpen</p>
+          <p class="text-[11px] text-muted-foreground">EEG · open source</p>
+        </div>
+      </div>
+
+      <nav class="flex-1 space-y-6 p-3">
+        <div class="space-y-1">
+          <p class="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground" data-i18n="nav_section_main"></p>
+          <a href="/dashboard" class="nav-item"><i data-lucide="layout-dashboard" class="h-4 w-4"></i><span data-i18n="nav_dashboard"></span></a>
+          <a href="/worklist" class="nav-item" data-active="true">
+            <i data-lucide="list-checks" class="h-4 w-4"></i><span data-i18n="nav_worklist"></span>
+          </a>
+          <a href="/exams/new" class="nav-item">
+            <i data-lucide="file-plus" class="h-4 w-4"></i><span data-i18n="nav_new"></span>
+          </a>
+          <a href="/patients" class="nav-item"><i data-lucide="users" class="h-4 w-4"></i><span data-i18n="nav_patients"></span></a>
+          <a href="/assistant" class="nav-item"><i data-lucide="sparkles" class="h-4 w-4"></i><span data-i18n="nav_assistant"></span><span class="ml-auto rounded-full bg-gradient-to-r from-[#1d64d8] to-[#7c3aed] px-1.5 text-[10px] font-semibold leading-4 text-white">IA</span></a>
+        </div>
+        <div class="space-y-1">
+          <p class="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground" data-i18n="nav_section_system"></p>
+          <a href="/templates" class="nav-item" data-role="doctor">
+            <i data-lucide="file-text" class="h-4 w-4"></i><span data-i18n="nav_templates"></span>
+          </a>
+          <a href="/templates?tab=ph" class="nav-item" data-role="doctor"><i data-lucide="text-quote" class="h-4 w-4"></i><span data-i18n="nav_phrases"></span></a>
+          <a href="/settings" class="nav-item">
+            <i data-lucide="settings" class="h-4 w-4"></i><span data-i18n="nav_settings"></span>
+          </a>
+        </div>
+      </nav>
+
+      <div class="border-t border-border p-3">
+        <div class="mb-1 flex items-center justify-between gap-2 px-2 pb-2">
+          <div class="flex rounded-md border border-input bg-muted p-0.5 text-xs font-semibold" role="group" aria-label="Idioma">
+            <button class="lang-btn rounded px-2.5 py-1" data-lang="pt">PT</button>
+            <button class="lang-btn rounded px-2.5 py-1" data-lang="en">EN</button>
+          </div>
+          <div class="flex items-center gap-0.5">
+            <button id="notif-btn" class="btn btn-ghost btn-icon relative text-muted-foreground">
+              <i data-lucide="bell" class="h-[18px] w-[18px]"></i>
+              <span data-notif-count class="absolute -right-0.5 -top-0.5 hidden min-w-4 rounded-full bg-destructive px-1 text-center text-[10px] font-semibold leading-4 text-white ring-2 ring-card tabular-nums"></span>
+            </button>
+            <button id="theme-toggle" class="btn btn-ghost btn-icon text-muted-foreground" data-i18n-title="theme_toggle">
+              <i data-lucide="moon" class="h-[18px] w-[18px] dark:hidden"></i>
+              <i data-lucide="sun" class="hidden h-[18px] w-[18px] dark:block"></i>
+            </button>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 rounded-md p-2 hover:bg-accent">
+          <div class="flex h-9 w-9 items-center justify-center rounded-full bg-primary-soft text-sm font-semibold text-primary" data-user-initials>HP</div>
+          <div class="min-w-0 flex-1 leading-tight">
+            <p class="truncate text-sm font-medium" data-user-name>Dra. Helena Prado</p>
+            <p class="truncate text-xs text-muted-foreground" data-user-role></p>
+          </div>
+          <button class="btn btn-ghost btn-icon text-muted-foreground" aria-label="Sair" title="Sair" data-logout>
+            <i data-lucide="log-out" class="h-4 w-4"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ============ CONTEÚDO ============ -->
+    <div class="flex min-w-0 flex-1 flex-col">
+
+      <main class="flex-1 space-y-6 p-4 lg:p-8">
+
+        <!-- Título -->
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 class="text-2xl font-semibold tracking-tight" data-i18n="title"></h1>
+            <p class="mt-1 text-sm text-muted-foreground" data-i18n="subtitle"></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="fl-open" type="button" class="btn btn-outline">
+              <i data-lucide="sliders-horizontal" class="h-4 w-4"></i><span data-i18n="fl_btn"></span>
+              <span id="fl-count" class="hidden rounded-full bg-primary px-1.5 text-[11px] font-semibold leading-5 text-primary-foreground"></span>
+            </button>
+            <a href="/exams/new" class="btn btn-primary">
+              <i data-lucide="plus" class="h-4 w-4"></i><span data-i18n="new_exam"></span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Tabela -->
+        <section class="card overflow-hidden">
+          <!-- Busca -->
+          <div class="flex flex-wrap items-center gap-2 border-b border-border p-4">
+            <div class="relative w-full sm:w-80">
+              <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"></i>
+              <input id="search" type="search" class="input pl-9" data-i18n-placeholder="search_ph" />
+            </div>
+            <div id="quick" class="flex flex-wrap items-center gap-1.5" role="group"></div>
+            <button id="clear" class="btn btn-ghost btn-sm hidden text-muted-foreground">
+              <i data-lucide="x" class="h-3.5 w-3.5"></i><span data-i18n="clear"></span>
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-b border-border text-left text-xs font-medium text-muted-foreground">
+                  <th class="h-10 px-2 font-medium"><button type="button" class="th-sort" data-sort="patient"><span data-i18n="col_patient"></span><span class="sort-ic"></span></button></th>
+                  <th class="h-10 px-2 font-medium"><button type="button" class="th-sort" data-sort="exam"><span data-i18n="col_exam"></span><span class="sort-ic"></span></button></th>
+                  <th class="h-10 px-2 font-medium"><button type="button" class="th-sort" data-sort="status"><span data-i18n="col_status"></span><span class="sort-ic"></span></button></th>
+                  <th class="h-10 whitespace-nowrap px-2 font-medium"><button type="button" class="th-sort" data-sort="due"><span data-i18n="col_due"></span><span class="sort-ic"></span></button></th>
+                  <th class="h-10 px-2 font-medium"><button type="button" class="th-sort" data-sort="doctor"><span data-i18n="col_doctor"></span><span class="sort-ic"></span></button></th>
+                  <th class="sticky-actions h-10 px-4"><span class="sr-only">Ações</span></th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+
+          <!-- Paginação -->
+          <div class="flex flex-col gap-3 border-t border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <p id="showing" class="text-sm text-muted-foreground"></p>
+            <div id="pager" class="flex items-center gap-1"></div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Menu de ações (dropdown compartilhado) -->
+  <div id="menu" class="fixed z-50 hidden w-56 rounded-md border border-border bg-card p-1 shadow-lg"></div>
+
+  <!-- Modal: atribuir / redistribuir exame -->
+  <div id="as-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
+    <div class="card w-full max-w-lg shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="as-title">
+      <div class="flex items-start gap-3 px-5 pt-5">
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary"><i data-lucide="arrow-left-right" class="h-4 w-4"></i></div>
+        <div class="min-w-0 flex-1">
+          <h2 id="as-title" class="text-base font-semibold" data-i18n="as_title"></h2>
+          <p id="as-exam" class="mt-0.5 truncate text-sm text-muted-foreground"></p>
+        </div>
+        <button class="btn btn-ghost btn-icon text-muted-foreground" data-as-close aria-label="Fechar"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <div class="space-y-4 px-5 py-5">
+        <div class="flex items-center gap-2 rounded-md bg-muted/60 px-3 py-2 text-sm">
+          <span class="text-muted-foreground" data-i18n="as_current"></span><span id="as-from" class="font-medium"></span>
+        </div>
+        <fieldset>
+          <legend class="mb-2 text-sm font-medium"><span data-i18n="as_to"></span> <span class="text-destructive">*</span></legend>
+          <div id="as-doctors" class="grid gap-1.5"></div>
+          <p id="as-error" class="mt-1.5 hidden text-xs font-medium text-destructive" data-i18n="as_required"></p>
+        </fieldset>
+        <div>
+          <label for="as-note" class="mb-1.5 block text-sm font-medium"><span data-i18n="as_note"></span> <span class="font-normal text-muted-foreground" data-i18n="optional"></span></label>
+          <input id="as-note" class="input" maxlength="160" data-i18n-placeholder="as_note_ph" />
+        </div>
+        <p class="flex items-center gap-1.5 text-xs text-muted-foreground"><i data-lucide="scroll-text" class="h-3.5 w-3.5"></i><span data-i18n="as_logged"></span></p>
+      </div>
+      <div class="flex justify-end gap-2 border-t border-border px-5 py-3">
+        <button class="btn btn-outline" data-as-close data-i18n="cancel"></button>
+        <button id="as-confirm" class="btn btn-primary"><i data-lucide="check" class="h-4 w-4"></i><span data-i18n="as_confirm"></span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: excluir exame -->
+  <div id="del-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
+    <div class="card w-full max-w-lg shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="del-title">
+      <div class="flex items-start gap-3 px-5 pt-5">
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+          <i data-lucide="trash-2" class="h-4 w-4"></i>
+        </div>
+        <div class="min-w-0 flex-1">
+          <h2 id="del-title" class="text-base font-semibold" data-i18n="del_title"></h2>
+          <p id="del-exam" class="mt-0.5 truncate text-sm text-muted-foreground"></p>
+        </div>
+        <button class="btn btn-ghost btn-icon -mr-2 -mt-1 text-muted-foreground" data-del-close data-i18n-title="close"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+
+      <div class="space-y-4 px-5 py-4">
+        <p id="del-warn" class="hidden items-start gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-[13px] text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+          <i data-lucide="triangle-alert" class="mt-0.5 h-3.5 w-3.5 shrink-0"></i><span data-i18n="del_warn_reported"></span>
+        </p>
+
+        <fieldset id="del-reasons-wrap">
+          <legend class="mb-2 text-sm font-medium"><span data-i18n="del_reason"></span> <span class="text-destructive">*</span></legend>
+          <div id="del-reasons" class="grid grid-cols-1 gap-2 sm:grid-cols-2"></div>
+          <p id="del-error" class="mt-1.5 hidden text-xs font-medium text-destructive" data-i18n="del_reason_required"></p>
+        </fieldset>
+
+        <div>
+          <div class="mb-1.5 flex items-baseline justify-between">
+            <label for="del-note" class="text-sm font-medium"><span data-i18n="del_note"></span> <span class="font-normal text-muted-foreground" data-i18n="optional"></span></label>
+            <span id="del-count" class="text-xs tabular-nums text-muted-foreground">0/500</span>
+          </div>
+          <textarea id="del-note" rows="3" maxlength="500" class="textarea" data-i18n-placeholder="del_note_ph"></textarea>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 border-t border-border px-5 py-3">
+        <button class="btn btn-outline" data-del-close data-i18n="cancel"></button>
+        <button id="del-confirm" class="btn btn-destructive"><i data-lucide="trash-2" class="h-4 w-4"></i><span data-i18n="del_confirm"></span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: filtros -->
+  <div id="fl-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
+    <div class="card w-full max-w-md shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="fl-title">
+      <div class="flex items-center gap-3 border-b border-border px-5 py-4">
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary"><i data-lucide="sliders-horizontal" class="h-4 w-4"></i></span>
+        <h2 id="fl-title" class="flex-1 text-base font-semibold" data-i18n="fl_title"></h2>
+        <button type="button" class="btn btn-ghost btn-icon text-muted-foreground" data-fl-close data-i18n-title="close"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+
+      <div class="space-y-5 px-5 py-4">
+        <div>
+          <label class="fl-label" for="fl-field" data-i18n="fl_period"></label>
+          <select id="fl-field" class="input mb-2">
+            <option value="created" data-i18n="fl_by_created"></option>
+            <option value="released" data-i18n="fl_by_released"></option>
+          </select>
+          <div class="mb-2 flex flex-wrap gap-1.5">
+            <button type="button" class="fl-chip" data-fl-preset="0" data-i18n="fl_today"></button>
+            <button type="button" class="fl-chip" data-fl-preset="7" data-i18n="fl_7d"></button>
+            <button type="button" class="fl-chip" data-fl-preset="30" data-i18n="fl_30d"></button>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="block"><span class="mb-1 block text-xs text-muted-foreground" data-i18n="fl_from"></span><input id="fl-from" type="date" class="input" /></label>
+            <label class="block"><span class="mb-1 block text-xs text-muted-foreground" data-i18n="fl_to"></span><input id="fl-to" type="date" class="input" /></label>
+          </div>
+          <p id="fl-released-hint" class="mt-1.5 hidden text-xs text-muted-foreground" data-i18n="fl_released_hint"></p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <span class="fl-label" data-i18n="col_priority"></span>
+            <div class="flex gap-1.5">
+              <button type="button" class="fl-chip" data-fl-prio="urgent"><i data-lucide="triangle-alert" class="h-3.5 w-3.5"></i><span data-i18n="prio_urgent"></span></button>
+              <button type="button" class="fl-chip" data-fl-prio="routine" data-i18n="prio_routine"></button>
+            </div>
+          </div>
+          <div>
+            <label class="fl-label" for="fl-type" data-i18n="col_exam"></label>
+            <select id="fl-type" class="input"></select>
+          </div>
+        </div>
+
+        <div>
+          <label class="fl-label" for="fl-doctor" data-i18n="col_doctor"></label>
+          <select id="fl-doctor" class="input"></select>
+        </div>
+
+        <div>
+          <span class="fl-label" data-i18n="col_status"></span>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" class="fl-chip" data-fl-status="pending"><span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span><span data-i18n="status_pending"></span></button>
+            <button type="button" class="fl-chip" data-fl-status="in_progress"><span class="h-1.5 w-1.5 rounded-full bg-primary"></span><span data-i18n="status_in_progress"></span></button>
+            <button type="button" class="fl-chip" data-fl-status="review"><span class="h-1.5 w-1.5 rounded-full bg-violet-500"></span><span data-i18n="status_review"></span></button>
+            <button type="button" class="fl-chip" data-fl-status="reported"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span><span data-i18n="status_reported"></span></button>
+          </div>
+        </div>
+        <p id="fl-error" class="hidden text-xs font-medium text-destructive" data-i18n="fl_range_err"></p>
+      </div>
+
+      <div class="flex items-center gap-2 border-t border-border px-5 py-3">
+        <button type="button" id="fl-reset" class="btn btn-ghost mr-auto text-muted-foreground" data-i18n="fl_reset"></button>
+        <button type="button" class="btn btn-outline" data-fl-close data-i18n="cancel"></button>
+        <button type="button" id="fl-apply" class="btn btn-primary"><i data-lucide="check" class="h-4 w-4"></i><span data-i18n="fl_apply"></span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toasts -->
+  <div id="toasts" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2"></div>
+@end
