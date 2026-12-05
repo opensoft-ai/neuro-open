@@ -32,7 +32,18 @@ export default class PagesController {
     const extra = [request.input('id'), request.input('exam')].filter(Boolean).map(String)
     const state = await service.load(extra)
     if (page.history) state['neuroopen-history'] = await service.history(90)
-    if (page.past) state['neuroopen-past'] = await service.pastExams()
+    if (page.past) {
+      const open = state['neuroopen-exams-extra'] as { id: string; mrn?: string }[]
+      const mrns =
+        route!.name === 'viewer'
+          ? [
+              ...new Set(
+                open.filter((e) => !extra.length || extra.includes(e.id)).map((e) => e.mrn!)
+              ),
+            ]
+          : undefined
+      state['neuroopen-past'] = await service.pastExams(mrns?.filter(Boolean))
+    }
     const users = await db.from('users').where('clinic_id', user.clinicId)
     view.share({
       clinicLogo: Clinic.logoOf(state['neuroopen-clinic']),

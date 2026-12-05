@@ -142,6 +142,17 @@ Every demo account uses the password `neuroopen`:
 > [!WARNING]
 > The seeder only runs in development and test environments. Never use the demo accounts or password in production.
 
+### Start a real clinic
+
+On an empty database, create the clinic and its first user. That user is the coordinator and adds the rest of the team in **Settings → Users and roles**.
+
+```bash
+node ace migration:run
+node ace setup --clinic="Clinic name" --name="Dr. Full Name" --email="name@clinic.com"
+```
+
+The password is asked in the terminal. `--role` accepts `doctor` (default), `technician` or `reception`. Then fill in the clinic data and your CRM in **Settings** before signing the first report.
+
 ### Configuration
 
 All settings are environment variables in `.env`. They are validated at startup in `start/env.ts`.

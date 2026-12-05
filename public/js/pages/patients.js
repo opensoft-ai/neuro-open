@@ -5,7 +5,7 @@ const I18N = {
     nav_worklist: "Worklist", nav_new: "Novo exame", nav_templates: "Modelos de laudo", nav_phrases: "Modelos de frase", nav_settings: "Configurações", nav_assistant: "Assistente IA",
     theme_toggle: "Alternar tema claro/escuro",
     title: "Pacientes", subtitle: "Cadastro de pacientes e histórico de exames.", new_exam: "Novo exame",
-    search_ph: "Buscar por nome, prontuário ou CPF…", count: "{n} pacientes", count_1: "1 paciente",
+    search_ph: "Buscar por nome, prontuário ou CPF…", count: "{n} pacientes", count_1: "1 paciente", more: "Mostrar mais {n}",
     col_patient: "Paciente", col_mrn: "Prontuário", col_doc: "CPF", col_phone: "Telefone", col_exams: "Exames", col_last: "Último exame",
     empty: "Nenhum paciente encontrado.", years: "anos", months: "meses", sex_M: "Masculino", sex_F: "Feminino", sex_O: "Outro",
     close: "Fechar", history: "Histórico de exames", exams_n: "{n} exames", exam_1: "1 exame", no_exams: "Nenhum exame registrado.",
@@ -81,7 +81,7 @@ const I18N = {
     nav_worklist: "Worklist", nav_new: "New exam", nav_templates: "Report templates", nav_phrases: "Phrase templates", nav_settings: "Settings", nav_assistant: "AI assistant",
     theme_toggle: "Toggle light/dark theme",
     title: "Patients", subtitle: "Patient records and exam history.", new_exam: "New exam",
-    search_ph: "Search by name, record number or ID…", count: "{n} patients", count_1: "1 patient",
+    search_ph: "Search by name, record number or ID…", count: "{n} patients", count_1: "1 patient", more: "Show {n} more",
     col_patient: "Patient", col_mrn: "Record no.", col_doc: "National ID", col_phone: "Phone", col_exams: "Exams", col_last: "Last exam",
     empty: "No patients found.", years: "y/o", months: "months", sex_M: "Male", sex_F: "Female", sex_O: "Other",
     close: "Close", history: "Exam history", exams_n: "{n} exams", exam_1: "1 exam", no_exams: "No exams on record.",
@@ -164,7 +164,11 @@ queue.forEach((e) => {
     patients.unshift({ name: e.patient, birth: null, age: e.age, sex: e.sex, mrn: e.mrn || "—", doc: e.doc || "", phone: e.phone || "" });
 });
 // pacientes recém-cadastrados ainda não têm exames
-const examsOf = (p) => (p.created ? [] : [...queue.filter((e) => e.mrn === p.mrn), ...NeuroData.pastExamsOf(p.mrn)]).sort((a, b) => a.receivedMin - b.receivedMin);
+const openIds = new Set(queue.map((e) => e.id));
+const past = JSON.parse(NeuroStore.getItem("neuroopen-past") || "{}");
+const queueOf = new Map();
+queue.forEach((e) => queueOf.set(e.mrn, [...(queueOf.get(e.mrn) || []), e]));
+const examsOf = (p) => (p.created ? [] : [...(queueOf.get(p.mrn) || []), ...NeuroData.pastExamsOf(p.mrn, openIds, past)]).sort((a, b) => a.receivedMin - b.receivedMin);
 patients.forEach((p) => (p.exams = examsOf(p)));
 
 const TYPE_ICON = { routine: "activity", prolonged: "timer", sleep: "moon", video: "video" };
@@ -174,7 +178,8 @@ const STATUS_CLS = {
   reported: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300",
 };
 
-const state = { lang: NeuroStore.getItem("neuroopen-lang") || "pt", search: "" };
+const PAGE = 100;
+const state = { lang: NeuroStore.getItem("neuroopen-lang") || "pt", search: "", limit: PAGE };
 const $ = (s) => document.querySelector(s);
 const t = (k, v = {}) => (I18N[state.lang][k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? "");
 const locale = () => (state.lang === "pt" ? "pt-BR" : "en-US");
@@ -289,7 +294,8 @@ function renderRows() {
   const list = patients.filter((p) => !q || norm(p.name).includes(q) || norm(p.social || "").includes(q) || norm(p.mrn).includes(q) || (qd.length >= 3 && p.doc.replace(/\D/g, "").includes(qd)));
   $("#count").textContent = list.length === 1 ? t("count_1") : t("count", { n: list.length });
   const consents = consentMap();
-  $("#rows").innerHTML = list.length ? list.map((p) => {
+  const rest = list.length - state.limit;
+  $("#rows").innerHTML = list.length ? list.slice(0, state.limit).map((p) => {
     const last = p.exams[0];
     const open = p.exams.some((e) => e.status !== "reported");
     return `
@@ -314,7 +320,8 @@ function renderRows() {
         <td class="px-4 py-3">${consentBadge(consentOf(p, consents))}</td>
         <td class="px-4 py-3 text-muted-foreground"><i data-lucide="chevron-right" class="h-4 w-4"></i></td>
       </tr>`;
-  }).join("") : `<tr><td colspan="8" class="px-4 py-14 text-center text-sm text-muted-foreground">${t("empty")}</td></tr>`;
+  }).join("") + (rest > 0 ? `<tr><td colspan="8" class="px-4 py-3 text-center"><button type="button" class="btn btn-ghost btn-sm text-primary" data-more>${t("more", { n: Math.min(rest, PAGE) })}</button></td></tr>` : "")
+    : `<tr><td colspan="8" class="px-4 py-14 text-center text-sm text-muted-foreground">${t("empty")}</td></tr>`;
   lucide.createIcons();
 }
 
@@ -665,10 +672,11 @@ document.addEventListener("change", async (e) => {
   if (await uploadConsentFile(current, file)) { renderSheet(); toast(t("toast_consent_file"), "file-check"); }
   else alert(t("e_consent_upload"));
 });
-$("#search").addEventListener("input", (e) => { state.search = e.target.value; renderRows(); });
+$("#search").addEventListener("input", (e) => { state.search = e.target.value; state.limit = PAGE; renderRows(); });
 document.addEventListener("click", (e) => {
   const lang = e.target.closest("[data-lang]");
   if (lang) { state.lang = lang.dataset.lang; NeuroStore.setItem("neuroopen-lang", state.lang); renderStatic(); renderRows(); renderNp(); renderCm(); if (current) renderSheet(); return; }
+  if (e.target.closest("[data-more]")) { state.limit += PAGE; renderRows(); return; }
   if (e.target.closest('[data-action="open-terms"]')) { openTerms(); return; }
   if (e.target.closest('[data-action="new-patient"]')) { openNewPatient(); return; }
   if (e.target.closest('[data-action="register-consent"]')) { openConsent(); return; }

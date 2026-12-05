@@ -42,9 +42,8 @@
 
   const history = () => read("neuroopen-history", "[]").map((h) => ({ ...h, day: new Date(h.receivedAt).setHours(0, 0, 0, 0) }));
 
-  function pastExamsOf(mrn) {
-    const open = new Set(loadExams().map((e) => e.id));
-    return (read("neuroopen-past", "{}")[mrn] || []).filter((e) => !open.has(e.id));
+  function pastExamsOf(mrn, open = new Set(loadExams().map((e) => e.id)), past = read("neuroopen-past", "{}")) {
+    return (past[mrn] || []).filter((e) => !open.has(e.id));
   }
 
   /** Pacientes: exemplos + cadastrados no navegador (localStorage "neuroopen-patients-extra"). */
@@ -472,18 +471,20 @@
        ao passar o mouse → data completa ("4 de dezembro de 2026 15:06")
      =================================================================== */
   const locOf = (lang) => (lang === "en" ? "en-US" : "pt-BR");
+  const FORMATS = {};
+  const formatter = (lang, opts) => (FORMATS[lang + JSON.stringify(opts)] ??= new Intl.DateTimeFormat(locOf(lang), opts));
   function fmtDay(ms, lang = "pt") {
-    const d = new Date(ms), loc = locOf(lang);
-    const mon = d.toLocaleString(loc, { month: "short" }).replace(".", "");
+    const d = new Date(ms);
+    const mon = formatter(lang, { month: "short" }).format(d).replace(".", "");
     const same = d.getFullYear() === new Date().getFullYear();
     return lang === "en" ? `${mon} ${d.getDate()}${same ? "" : ", " + d.getFullYear()}` : `${d.getDate()} ${mon}${same ? "" : " " + d.getFullYear()}`;
   }
   function fmtShort(ms, lang = "pt") {
     const d = new Date(ms);
     if (d.getFullYear() !== new Date().getFullYear()) return fmtDay(ms, lang);
-    return `${fmtDay(ms, lang)}, ${d.toLocaleTimeString(locOf(lang), { hour: "2-digit", minute: "2-digit" })}`;
+    return `${fmtDay(ms, lang)}, ${formatter(lang, { hour: "2-digit", minute: "2-digit" }).format(d)}`;
   }
-  const fmtFull = (ms, lang = "pt") => new Date(ms).toLocaleString(locOf(lang), { dateStyle: "long", timeStyle: "short" });
+  const fmtFull = (ms, lang = "pt") => formatter(lang, { dateStyle: "long", timeStyle: "short" }).format(new Date(ms));
   function fmtAgo(min, lang = "pt") {
     if (min < 1) return lang === "en" ? "now" : "agora";
     const v = min < 60 ? `${min} min` : min < 1440 ? `${Math.floor(min / 60)} h` : `${Math.floor(min / 1440)} d`;

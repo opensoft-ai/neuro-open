@@ -445,7 +445,7 @@ export default class StateService {
     })
   }
 
-  async pastExams() {
+  async pastExams(mrns?: string[]) {
     const users = await this.usersOf()
     const rows: Row[] = await db
       .from('exams as e')
@@ -453,6 +453,7 @@ export default class StateService {
       .join('reports as r', 'r.exam_id', 'e.id')
       .where('e.clinic_id', this.clinicId)
       .whereNull('e.deleted_at')
+      .if(mrns, (q) => q.whereIn('p.mrn', mrns!))
       .select(
         'e.code',
         'e.type',
@@ -460,7 +461,8 @@ export default class StateService {
         'e.doctor_id',
         'p.mrn',
         'r.first_signed_at',
-        'r.data'
+        db.raw("r.data->'report'->>'conclusion' as conclusion"),
+        db.raw("coalesce(r.data->'report'->>'html', '') ~ '<strong>(Anormal|Abnormal)' as abnormal")
       )
       .orderBy('e.created_at', 'desc')
     const now = Date.now()
@@ -471,9 +473,7 @@ export default class StateService {
         type: r.type,
         status: 'reported',
         doctor: users.nameOf(r.doctor_id),
-        conclusion:
-          r.data?.report?.conclusion ??
-          (/<strong>(Anormal|Abnormal)/.test(r.data?.report?.html ?? '') ? 'abnormal' : 'normal'),
+        conclusion: r.conclusion ?? (r.abnormal ? 'abnormal' : 'normal'),
         receivedMin: Math.round((now - ms(r.created_at)!) / 60000),
         reportedMin: Math.round((now - ms(r.first_signed_at)!) / 60000),
       })
